@@ -1,3 +1,4 @@
+
 <?php
 echo "
 <footer class='universal-footer'>
@@ -45,6 +46,7 @@ echo "
                     <li><a href='register.php'>Register</a></li>
                     <li><a href='login.php'>Login</a></li>
                     <li><a href='enhancement.php'>Enhancement</a></li>
+                    <li><a href='enhancement2.php'>Assignment 2 Enhancements</a></li>
                     <li><a href='acknowledgement.php'>Acknowledgement</a></li>
                 </ul>
             </div>

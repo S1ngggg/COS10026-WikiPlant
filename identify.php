@@ -1,9 +1,88 @@
-<?php require_once __DIR__ . '/includes/session.php'; ?>
-
 <?php
+require_once __DIR__ . '/includes/session.php';
+
+// Require user login for Plant Identification.
+if (empty($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+require_once __DIR__ . '/includes/db_connect.inc.php';
+
 $pageTitle = "Identify - WikiPlant";
 $bodyClass = "identify-page";
-$cssVersion = "identify-conflict-fix-2";
+$cssVersion = "identify-conflict-fix-3";
+
+$searchTerm = '';
+$plants = [];
+$searchError = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
+
+    $searchTerm = trim($_GET['plant_search']);
+
+    if ($searchTerm === '') {
+        $searchError = 'Please enter a plant name to search.';
+    } elseif (mb_strlen($searchTerm) > 100) {
+        $searchError = 'Search term is too long.';
+    } else {
+        $keyword = '%' . $searchTerm . '%';
+
+        $sql = "SELECT plant_id, scientific_name, common_name,
+                       family, genus, description, photo_path
+                FROM plant
+                WHERE scientific_name LIKE ?
+                   OR common_name LIKE ?
+                   OR family LIKE ?
+                   OR genus LIKE ?
+                ORDER BY common_name ASC
+                LIMIT 30";
+
+        $stmt = mysqli_prepare($conn, $sql);
+
+        if ($stmt) {
+            mysqli_stmt_bind_param(
+                $stmt,
+                'ssss',
+                $keyword,
+                $keyword,
+                $keyword,
+                $keyword
+            );
+
+            if (mysqli_stmt_execute($stmt)) {
+                mysqli_stmt_bind_result(
+                    $stmt,
+                    $plantId,
+                    $scientificName,
+                    $commonName,
+                    $family,
+                    $genus,
+                    $description,
+                    $photoPath
+                );
+
+                while (mysqli_stmt_fetch($stmt)) {
+                    $plants[] = [
+                        'plant_id' => $plantId,
+                        'scientific_name' => $scientificName,
+                        'common_name' => $commonName,
+                        'family' => $family,
+                        'genus' => $genus,
+                        'description' => $description,
+                        'photo_path' => $photoPath
+                    ];
+                }
+            } else {
+                $searchError = 'Unable to search plants. Please try again.';
+            }
+
+            mysqli_stmt_close($stmt);
+        } else {
+            $searchError = 'Unable to prepare plant search.';
+        }
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -29,7 +108,104 @@ $cssVersion = "identify-conflict-fix-2";
             most likely species.
         </p>
     </div>
+    <section class="plant-search-section" aria-labelledby="plant-search-heading">
 
+        <h2 id="plant-search-heading">Search Our Plant Database</h2>
+
+        <p>Search for plants using their common name, scientific name, family or genus.</p>
+
+        <form method="get" action="identify.php" class="plant-search-form">
+
+            <label for="plant-search">Enter Plant Name</label>
+
+            <div class="plant-search-controls">
+                <input
+                    type="search"
+                    id="plant-search"
+                    name="plant_search"
+                    value="<?= htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8') ?>"
+                    placeholder="e.g. Snake Plant, Dracaena..."
+                    maxlength="100"
+                    required
+                >
+
+                <button type="submit" class="identify-btn">
+                    Search Plants
+                </button>
+            </div>
+
+        </form>
+
+        <?php if ($searchError !== ''): ?>
+
+            <p class="plant-search-message" role="alert">
+                <?= htmlspecialchars($searchError, ENT_QUOTES, 'UTF-8') ?>
+            </p>
+
+        <?php elseif (isset($_GET['plant_search'])): ?>
+
+            <?php if (count($plants) > 0): ?>
+
+                <h3>Search Results (<?= count($plants) ?>)</h3>
+
+                <div class="plant-search-results">
+
+                    <?php foreach ($plants as $plant): ?>
+
+                        <article class="plant-search-card">
+
+                            <?php if (!empty($plant['photo_path'])): ?>
+                                <img
+                                    src="<?= htmlspecialchars($plant['photo_path'], ENT_QUOTES, 'UTF-8') ?>"
+                                    alt="<?= htmlspecialchars($plant['common_name'], ENT_QUOTES, 'UTF-8') ?>"
+                                    loading="lazy"
+                                >
+                            <?php endif; ?>
+
+                            <div class="plant-search-card-content">
+
+                                <h3>
+                                    <?= htmlspecialchars($plant['common_name'], ENT_QUOTES, 'UTF-8') ?>
+                                </h3>
+
+                                <p>
+                                    <strong>Scientific Name:</strong>
+                                    <em><?= htmlspecialchars($plant['scientific_name'], ENT_QUOTES, 'UTF-8') ?></em>
+                                </p>
+
+                                <p>
+                                    <strong>Family:</strong>
+                                    <?= htmlspecialchars($plant['family'], ENT_QUOTES, 'UTF-8') ?>
+                                </p>
+
+                                <p>
+                                    <strong>Genus:</strong>
+                                    <?= htmlspecialchars($plant['genus'], ENT_QUOTES, 'UTF-8') ?>
+                                </p>
+
+                                <p>
+                                    <?= htmlspecialchars($plant['description'] ?? '', ENT_QUOTES, 'UTF-8') ?>
+                                </p>
+
+                            </div>
+
+                        </article>
+
+                    <?php endforeach; ?>
+
+                </div>
+
+            <?php else: ?>
+
+                <p class="plant-search-message">
+                    No plants found. Please try another keyword.
+                </p>
+
+            <?php endif; ?>
+
+        <?php endif; ?>
+
+    </section>
     <section class="how-it-works card-container" aria-labelledby="photo-upload-heading">
         <h2 id="photo-upload-heading">Choose a plant photo</h2>
 

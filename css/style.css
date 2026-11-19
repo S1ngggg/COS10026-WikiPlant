@@ -8460,3 +8460,829 @@ body.about-sean-page {
         padding: 12px;
     }
 }
+/* Plant Identification - Database Search */
+
+.identify-page .plant-search-section {
+    max-width: 1100px;
+    margin: 55px auto;
+    padding: 35px;
+    background: var(--paper-card);
+    border: 1px solid var(--line);
+}
+
+.identify-page .plant-search-section h2 {
+    margin-bottom: 12px;
+}
+
+.identify-page .plant-search-form {
+    margin-top: 25px;
+}
+
+.identify-page .plant-search-form label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.identify-page .plant-search-controls {
+    display: flex;
+    gap: 12px;
+}
+
+.identify-page .plant-search-controls input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid var(--line);
+    font: inherit;
+}
+
+.identify-page .plant-search-results {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 25px;
+}
+
+.identify-page .plant-search-card {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--paper);
+}
+
+.identify-page .plant-search-card img {
+    display: block;
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+}
+
+.identify-page .plant-search-card-content {
+    padding: 22px;
+}
+
+.identify-page .plant-search-card-content h3 {
+    margin-bottom: 12px;
+}
+
+.identify-page .plant-search-card-content p {
+    margin: 9px 0;
+    line-height: 1.7;
+}
+
+.identify-page .plant-search-message {
+    margin-top: 20px;
+    padding: 15px;
+    background: var(--paper-deep);
+}
+
+@media (max-width: 650px) {
+    .identify-page .plant-search-results {
+        grid-template-columns: 1fr;
+    }
+
+    .identify-page .plant-search-controls {
+        flex-direction: column;
+    }
+
+    .identify-page .plant-search-section {
+        margin: 30px 15px;
+        padding: 20px;
+    }
+}
+
+/* =========================================================
+   USER MANAGEMENT PAGE
+   Uses the existing WikiPlant administration theme.
+   ========================================================= */
+
+.admin-user-management .admin-user-form-card {
+    margin-bottom: 24px;
+    padding: 28px;
+}
+
+.admin-user-management .admin-user-list-card {
+    padding: 22px;
+}
+
+.admin-user-management .admin-user-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.admin-user-management .admin-user-section-heading h2 {
+    margin: 0 0 8px;
+    color: var(--ink);
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 27px;
+    font-weight: 480;
+}
+
+.admin-user-management .admin-user-section-heading p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.admin-user-management .admin-user-section-heading .admin-user-kicker {
+    margin-bottom: 8px;
+    color: var(--sage-deep);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.admin-user-management .admin-user-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 24px;
+}
+
+.admin-user-management .admin-user-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-user-management .admin-user-field label {
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-user-management .admin-user-field input,
+.admin-user-management .admin-user-field textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: #fffdf7;
+    color: var(--ink);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.admin-user-management .admin-user-field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.admin-user-management .admin-user-field input:focus,
+.admin-user-management .admin-user-field textarea:focus {
+    border-color: var(--sage-deep);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(124, 148, 115, .15);
+}
+
+.admin-user-management .admin-user-field input::placeholder,
+.admin-user-management .admin-user-field textarea::placeholder {
+    color: #969582;
+}
+
+.admin-user-management .admin-user-address,
+.admin-user-management .admin-user-password {
+    grid-column: 1 / -1;
+}
+
+.admin-user-management .admin-user-field small {
+    color: var(--ink-soft);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.admin-user-management .admin-user-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line-soft);
+}
+
+.admin-user-management .admin-user-primary-button,
+.admin-user-management .admin-user-cancel-button {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 19px;
+    border: 1px solid var(--sage-deep);
+    border-radius: 4px;
+    font-family: 'Work Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+
+.admin-user-management .admin-user-primary-button {
+    background: var(--sage-deep);
+    color: var(--paper-card);
+}
+
+.admin-user-management .admin-user-primary-button:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+}
+
+.admin-user-management .admin-user-cancel-button {
+    background: transparent;
+    color: var(--sage-deep);
+}
+
+.admin-user-management .admin-user-cancel-button:hover {
+    background: var(--paper-deep);
+}
+
+.admin-user-management .admin-user-count {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 13px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--paper);
+    color: var(--sage-deep);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.admin-user-management .admin-user-actions {
+    min-width: 130px;
+    white-space: nowrap;
+}
+
+.admin-user-management .admin-user-actions form {
+    display: inline;
+    margin: 0;
+}
+
+.admin-user-management .admin-user-edit-button,
+.admin-user-management .admin-user-delete-button {
+    display: inline-flex;
+    min-height: 30px;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 11px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--paper-card);
+    color: var(--sage-deep);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.admin-user-management .admin-user-edit-button:hover {
+    border-color: var(--sage-deep);
+    background: var(--paper-deep);
+}
+
+.admin-user-management .admin-user-delete-button {
+    border-color: #c98e78;
+    color: #934a35;
+}
+
+.admin-user-management .admin-user-delete-button:hover {
+    background: #f4e5dc;
+}
+
+.admin-user-management .admin-user-success {
+    border-color: var(--sage);
+    color: var(--sage-deep);
+}
+
+.admin-user-management .admin-user-list-card .admin-table-scroll {
+    overflow-x: auto;
+}
+
+.admin-user-management .admin-user-list-card .admin-data-table {
+    min-width: 850px;
+}
+
+@media (max-width: 760px) {
+    .admin-user-management .admin-user-form-card {
+        padding: 20px;
+    }
+
+    .admin-user-management .admin-user-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-user-management .admin-user-address,
+    .admin-user-management .admin-user-password {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-user-management .admin-user-form-card,
+    .admin-user-management .admin-user-list-card {
+        padding: 14px;
+    }
+
+    .admin-user-management .admin-user-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-user-management .admin-user-form-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-user-management .admin-user-primary-button,
+    .admin-user-management .admin-user-cancel-button {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   ADMIN RECORDS - PROFESSIONAL UI
+========================================= */
+
+.admin-records-page .admin-workspace {
+    padding: 36px 38px;
+}
+
+.admin-records-page .admin-table-header {
+    margin-bottom: 26px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+}
+
+.admin-records-page .admin-table-header h1 {
+    margin: 5px 0 8px;
+    color: var(--ink);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+}
+
+.admin-records-page .admin-record-count {
+    color: var(--ink-soft);
+    font-size: 13px;
+}
+
+.admin-records-page .admin-site-link {
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper-card);
+    color: var(--sage-deep);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.admin-records-page .admin-site-link:hover {
+    border-color: var(--sage-deep);
+    background: var(--sage);
+}
+
+.admin-records-page .admin-table-card {
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper-card);
+    box-shadow: 0 4px 16px rgba(38, 55, 70, .045);
+}
+
+.admin-records-page .admin-table-card > div:first-child {
+    padding: 24px 26px !important;
+    border-bottom: 1px solid var(--line-soft);
+}
+
+.admin-records-page .admin-table-card h2 {
+    margin: 0 0 7px;
+    color: var(--ink);
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.admin-records-page .admin-table-card > div:first-child p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 13px;
+}
+
+.admin-records-page .admin-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-records-page .admin-data-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--ink);
+    font-size: 13px;
+}
+
+.admin-records-page .admin-data-table th {
+    padding: 15px 16px;
+    background: var(--paper-deep);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .45px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--line);
+}
+
+.admin-records-page .admin-data-table td {
+    max-width: 260px;
+    padding: 15px 16px;
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.55;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--line-soft);
+}
+
+.admin-records-page .admin-data-table tbody tr {
+    transition: background .15s ease;
+}
+
+.admin-records-page .admin-data-table tbody tr:hover {
+    background: rgba(234, 226, 203, .22);
+}
+
+.admin-records-page .admin-data-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.admin-records-page .admin-data-table img {
+    display: block;
+    width: 76px;
+    height: 76px;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper-deep);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.admin-records-page .admin-data-table img:hover {
+    transform: scale(1.04);
+    box-shadow: 0 4px 12px rgba(38, 55, 70, .15);
+}
+
+.admin-records-page .admin-data-table form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 0;
+}
+
+.admin-records-page .admin-data-table button {
+    min-height: 34px;
+    padding: 7px 12px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--paper-card);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.admin-records-page .admin-data-table button:hover {
+    border-color: var(--sage-deep);
+    background: var(--sage);
+}
+
+.admin-records-page .admin-data-table select {
+    min-height: 35px;
+    padding: 6px 28px 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--paper-card);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.admin-records-page .admin-pagination {
+    padding: 17px 24px;
+    border-top: 1px solid var(--line-soft);
+    background: var(--paper-card);
+    font-size: 13px;
+}
+
+.admin-records-page .admin-pagination a {
+    min-width: 82px;
+    padding: 9px 13px;
+    border-radius: 5px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.admin-records-page .admin-message {
+    margin: 0 0 20px;
+    padding: 14px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+/* Contribution review buttons */
+.admin-records-page .admin-data-table form button[value="approved"] {
+    border-color: #8ba98b;
+    background: #edf4ec;
+    color: #315c38;
+}
+
+.admin-records-page .admin-data-table form button[value="approved"]:hover {
+    background: #dcebd9;
+}
+
+.admin-records-page .admin-data-table form button[value="rejected"] {
+    border-color: #c99b91;
+    background: #f8eeeb;
+    color: #8a4035;
+}
+
+.admin-records-page .admin-data-table form button[value="rejected"]:hover {
+    background: #f1ded9;
+}
+
+/* Responsive layout */
+@media (max-width: 760px) {
+    .admin-records-page .admin-workspace {
+        padding: 22px 16px;
+    }
+
+    .admin-records-page .admin-table-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .admin-records-page .admin-table-header h1 {
+        font-size: 24px;
+    }
+
+    .admin-records-page .admin-table-card > div:first-child {
+        padding: 18px !important;
+    }
+
+    .admin-records-page .admin-pagination {
+        padding: 14px;
+    }
+}
+
+/* =========================================
+   EXPLORER - PUBLIC PLANT SEARCH
+========================================= */
+
+.explorer-search-section {
+    padding-top: 45px;
+    padding-bottom: 45px;
+}
+
+.explorer-search-container {
+    padding: 30px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper-card);
+}
+
+.explorer-search-heading {
+    margin-bottom: 25px;
+}
+
+.explorer-search-heading h2 {
+    margin: 8px 0;
+    color: var(--ink);
+}
+
+.explorer-search-heading p {
+    color: var(--ink-soft);
+}
+
+.explorer-search-form {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto;
+    align-items: end;
+    gap: 15px;
+}
+
+.explorer-search-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.explorer-search-field input,
+.explorer-search-field select {
+    width: 100%;
+    min-height: 45px;
+    padding: 10px 12px;
+    box-sizing: border-box;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--paper-card);
+    color: var(--ink);
+    font: inherit;
+}
+
+.explorer-search-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.explorer-search-actions a,
+.explorer-search-actions button {
+    white-space: nowrap;
+}
+
+.explorer-search-results {
+    margin-top: 30px;
+}
+
+.explorer-search-results > h3 {
+    margin-bottom: 18px;
+}
+
+.explorer-search-results .plant-search-results {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.explorer-search-results .plant-search-card {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper-card);
+}
+
+.explorer-search-results .plant-search-card > img {
+    display: block;
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+}
+
+.explorer-search-results .plant-search-card-content {
+    padding: 20px;
+}
+
+.explorer-search-results .plant-search-card-content h3 {
+    margin-top: 0;
+    color: var(--ink);
+}
+
+.explorer-search-results .plant-search-card-content p {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 850px) {
+    .explorer-search-form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .explorer-search-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .explorer-search-container {
+        padding: 20px;
+    }
+
+    .explorer-search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .explorer-search-actions {
+        grid-column: auto;
+        flex-wrap: wrap;
+    }
+
+    .explorer-search-results .plant-search-results {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================
+   ASSIGNMENT 2 - ENHANCEMENTS PAGE
+========================================= */
+
+.enhancement-content {
+    max-width: 1050px;
+    padding-top: 45px;
+    padding-bottom: 65px;
+}
+
+.enhancement-introduction {
+    margin-bottom: 30px;
+}
+
+.enhancement-introduction h2 {
+    color: var(--ink);
+}
+
+.enhancement-introduction p {
+    color: var(--ink-soft);
+    line-height: 1.8;
+}
+
+.enhancement-card {
+    margin-bottom: 25px;
+    padding: 30px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--paper-card);
+}
+
+.enhancement-number {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: var(--sage-deep);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.enhancement-card h2 {
+    margin: 0 0 8px;
+    color: var(--ink);
+    font-size: 24px;
+}
+
+.enhancement-category {
+    margin-bottom: 25px;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.enhancement-card h3 {
+    margin-top: 24px;
+    margin-bottom: 10px;
+    color: var(--sage-deep);
+    font-size: 16px;
+}
+
+.enhancement-card p {
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+.enhancement-card code {
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: var(--paper-deep);
+    color: var(--ink);
+    font-size: 13px;
+}
+
+.enhancement-conclusion {
+    margin-top: 35px;
+    padding: 25px 0;
+    border-top: 1px solid var(--line);
+}
+
+.enhancement-conclusion h2 {
+    color: var(--ink);
+}
+
+.enhancement-conclusion p {
+    color: var(--ink-soft);
+    line-height: 1.8;
+}
+
+@media (max-width: 600px) {
+    .enhancement-card {
+        padding: 20px;
+    }
+
+    .enhancement-card h2 {
+        font-size: 21px;
+    }
+}

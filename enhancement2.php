@@ -1,0 +1,230 @@
+
+<?php
+require_once __DIR__ . '/includes/session.php';
+
+$pageTitle = 'Enhancements - WikiPlant';
+$bodyClass = 'enhancement-page';
+$cssVersion = 'enhancement2-1';
+
+function enhancement_escape($value): string
+{
+    return htmlspecialchars(
+        (string) $value,
+        ENT_QUOTES,
+        'UTF-8'
+    );
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="description"
+        content="Explore the additional PHP and MySQL enhancements implemented in WikiPlant."
+    >
+
+    <title><?= enhancement_escape($pageTitle) ?></title>
+
+    <link
+        rel="stylesheet"
+        href="css/style.css?v=<?= urlencode($cssVersion) ?>"
+    >
+</head>
+
+<body class="<?= enhancement_escape($bodyClass) ?>">
+
+<?php include __DIR__ . '/includes/header.php'; ?>
+
+<main id="main-content">
+
+    <section class="page-header">
+        <div class="wrap">
+            <span class="kicker">Assignment 2</span>
+
+            <h1>Website Enhancements</h1>
+
+            <p>
+                This page presents the additional PHP and MySQL features
+                implemented in WikiPlant to improve plant information
+                management, searching and identification.
+            </p>
+        </div>
+    </section>
+
+    <section class="wrap enhancement-content">
+
+        <div class="enhancement-introduction">
+            <h2>Overview</h2>
+
+            <p>
+                In addition to the essential requirements of Assignment 2,
+                WikiPlant includes additional database-driven features.
+                These enhancements extend the website's functionality
+                by allowing administrators to manage plant information
+                and visitors to search the plant database more conveniently.
+            </p>
+        </div>
+
+        <!-- Enhancement 1 -->
+        <article class="enhancement-card">
+
+            <span class="enhancement-number">Enhancement 01</span>
+
+            <h2>Plants Management Module</h2>
+
+            <p class="enhancement-category">
+                Group Enhancement - PHP and MySQL
+            </p>
+
+            <h3>How it goes beyond the specified requirements</h3>
+
+            <p>
+                The essential requirements provide administrators with
+                pages to view submitted registration, contribution and
+                enquiry records. The Plants Management Module extends
+                these capabilities by allowing administrators to manage
+                the plant information stored in the website database.
+            </p>
+
+            <p>
+                Administrators can add new plant records, view existing
+                records, edit plant information and delete records.
+                This provides a more complete way to maintain the
+                WikiPlant plant collection instead of only viewing
+                database information.
+            </p>
+
+            <h3>Implementation</h3>
+
+            <p>
+                The module uses the existing MySQL <code>plant</code>
+                table, which stores the plant ID, scientific name,
+                common name, family, genus, description and photo path.
+            </p>
+
+            <p>
+                A PHP management page, <code>manage_plants.php</code>,
+                handles Create, View, Edit and Delete operations.
+                Prepared statements are used for database modification,
+                while administrator session authentication restricts
+                access to authorised administrators.
+            </p>
+
+        </article>
+
+        <!-- Enhancement 2 -->
+        <article class="enhancement-card">
+
+            <span class="enhancement-number">Enhancement 02</span>
+
+            <h2>Plants Search Feature</h2>
+
+            <p class="enhancement-category">
+                Group Enhancement - PHP and MySQL
+            </p>
+
+            <h3>How it goes beyond the specified requirements</h3>
+
+            <p>
+                The Plants Search Feature allows public visitors to
+                search the WikiPlant database without logging in.
+                Users can find plant information by entering a keyword
+                and selecting a search category.
+            </p>
+
+            <p>
+                The search supports common names, scientific names,
+                plant families and genera. This makes it easier for
+                visitors to locate relevant plant records without
+                manually browsing every category.
+            </p>
+
+            <h3>Implementation</h3>
+
+            <p>
+                The feature is implemented in <code>explorer.php</code>
+                using PHP and MySQL. The search form sends the keyword
+                and selected category through a GET request.
+            </p>
+
+            <p>
+                PHP processes the search request and retrieves matching
+                records from the existing <code>plant</code> table.
+                Prepared statements are used to handle search keywords,
+                and the results display the plant's names, classification,
+                description and available image.
+            </p>
+
+        </article>
+
+        <!-- Enhancement 3 -->
+        <article class="enhancement-card">
+
+            <span class="enhancement-number">Enhancement 03</span>
+
+            <h2>Plant Identification Database Search</h2>
+
+            <p class="enhancement-category">
+                Individual Enhancement - PHP and MySQL
+            </p>
+
+            <h3>How it goes beyond the specified requirements</h3>
+
+            <p>
+                This feature extends the Identify page by allowing
+                authenticated users to search for existing plant
+                information in the WikiPlant database.
+            </p>
+
+            <p>
+                Users can search using a plant's common name,
+                scientific name, family or genus. The matching
+                information helps users review the classification
+                and characteristics of plants recorded in the database.
+            </p>
+
+            <h3>Implementation</h3>
+
+            <p>
+                The feature is implemented in <code>identify.php</code>.
+                PHP checks the user's login session before allowing
+                access to the page.
+            </p>
+
+            <p>
+                When a user submits a keyword, PHP executes a prepared
+                MySQL query against the <code>plant</code> table and
+                displays the matching plant records, including their
+                scientific names, common names, family, genus,
+                descriptions and available images.
+            </p>
+
+        </article>
+
+        <div class="enhancement-conclusion">
+
+            <h2>Conclusion</h2>
+
+            <p>
+                These enhancements improve WikiPlant by providing
+                additional plant database management and search
+                capabilities. They make the website more useful for
+                administrators and visitors while extending the
+                functionality of the existing PHP and MySQL system.
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+<?php include __DIR__ . '/includes/footer.php'; ?>
+
+</body>
+</html>
