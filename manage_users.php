@@ -8,6 +8,7 @@ if (empty($_SESSION['admin_id'])) {
 }
 
 require_once __DIR__ . '/includes/db_connect.inc.php';
+require_once __DIR__ . '/includes/admin_activity_logger.php';
 
 $adminId = filter_var($_SESSION['admin_id'], FILTER_VALIDATE_INT);
 
@@ -17,32 +18,35 @@ if (!$adminId || $adminId < 1) {
     exit;
 }
 
-// Verify that the administrator still exists.
+// Verify that the administrator still exists and retrieve the database username.
 $adminCheck = mysqli_prepare(
     $conn,
-    'SELECT admin_id FROM `admin` WHERE admin_id = ? LIMIT 1'
+    'SELECT admin_id, username FROM `admin` WHERE admin_id = ? LIMIT 1'
 );
 
 mysqli_stmt_bind_param($adminCheck, 'i', $adminId);
 mysqli_stmt_execute($adminCheck);
-mysqli_stmt_store_result($adminCheck);
+mysqli_stmt_bind_result($adminCheck, $verifiedAdminId, $adminUsername);
 
-if (mysqli_stmt_num_rows($adminCheck) !== 1) {
+if (!mysqli_stmt_fetch($adminCheck)) {
     mysqli_stmt_close($adminCheck);
     unset($_SESSION['admin_id'], $_SESSION['username']);
     header('Location: login.php');
     exit;
 }
 mysqli_stmt_close($adminCheck);
-
 function user_escape($value): string
 {
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
+function user_management_url(): string {
+    return defined('WIKIPLANT_EMBEDDED_USER_MANAGEMENT') ? 'admin.php?table=user' : 'manage_users.php';
+}
+
 function redirect_users(): void
 {
-    header('Location: manage_users.php');
+    header('Location: ' . user_management_url());
     exit;
 }
 
@@ -62,6 +66,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $action = $_POST['action'] ?? '';
+
+    $transactionActive = false;
 
     try {
 
@@ -115,12 +121,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $address
             );
 
+            if (!mysqli_begin_transaction($conn)) {
+                throw new RuntimeException('Unable to start transaction.');
+            }
+            $transactionActive = true;
+
             if (!mysqli_stmt_execute($stmt)) {
                 if (mysqli_stmt_errno($stmt) === 1062) {
                     throw new RuntimeException('Username or email already exists.');
                 }
                 throw new RuntimeException('Unable to create user.');
             }
+
+            $newUserId = mysqli_insert_id($conn);
+
+            if (!admin_log_activity(
+                $conn,
+                $adminId,
+                $adminUsername,
+                'User Management',
+                'CREATE',
+                'User',
+                $newUserId,
+                'Created user: ' . $username
+            )) {
+                throw new RuntimeException('Unable to record user creation.');
+            }
+
+            if (!mysqli_commit($conn)) {
+                throw new RuntimeException('Unable to complete user creation.');
+            }
+            $transactionActive = false;
 
             mysqli_stmt_close($stmt);
             $_SESSION['user_management_message'] = 'User created successfully.';
@@ -207,6 +238,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
             }
 
+            if (!mysqli_begin_transaction($conn)) {
+                throw new RuntimeException('Unable to start transaction.');
+            }
+            $transactionActive = true;
+
             if (!mysqli_stmt_execute($stmt)) {
                 if (mysqli_stmt_errno($stmt) === 1062) {
                     throw new RuntimeException('Username or email already exists.');
@@ -231,18 +267,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
+            if (!admin_log_activity(
+                $conn,
+                $adminId,
+                $adminUsername,
+                'User Management',
+                'UPDATE',
+                'User',
+                $userId,
+                'Updated user: ' . $username
+            )) {
+                throw new RuntimeException('Unable to record user update.');
+            }
+
+            if (!mysqli_commit($conn)) {
+                throw new RuntimeException('Unable to complete user update.');
+            }
+            $transactionActive = false;
             mysqli_stmt_close($stmt);
             $_SESSION['user_management_message'] = 'User updated successfully.';
             redirect_users();
         }
 
-        // DELETE USER
+                // DELETE USER
         elseif ($action === 'delete') {
 
             $userId = filter_var($_POST['user_id'] ?? null, FILTER_VALIDATE_INT);
 
             if (!$userId || $userId < 1) {
                 throw new RuntimeException('Invalid user ID.');
+            }
+
+            if (!mysqli_begin_transaction($conn)) {
+                throw new RuntimeException('Unable to start transaction.');
+            }
+            $transactionActive = true;
+
+            // Retrieve username before deleting the user.
+            $lookup = mysqli_prepare(
+                $conn,
+                'SELECT username FROM `user` WHERE user_id = ? LIMIT 1 FOR UPDATE'
+            );
+
+            mysqli_stmt_bind_param($lookup, 'i', $userId);
+            mysqli_stmt_execute($lookup);
+            mysqli_stmt_bind_result($lookup, $deletedUsername);
+
+            $userExists = mysqli_stmt_fetch($lookup);
+            mysqli_stmt_close($lookup);
+
+            if (!$userExists) {
+                throw new RuntimeException('User not found.');
             }
 
             $stmt = mysqli_prepare(
@@ -261,6 +336,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             mysqli_stmt_close($stmt);
+
+            if (!admin_log_activity(
+                $conn,
+                $adminId,
+                $adminUsername,
+                'User Management',
+                'DELETE',
+                'User',
+                $userId,
+                'Deleted user: ' . $deletedUsername
+            )) {
+                throw new RuntimeException('Unable to record user deletion.');
+            }
+
+            if (!mysqli_commit($conn)) {
+                throw new RuntimeException('Unable to complete user deletion.');
+            }
+            $transactionActive = false;
+
             $_SESSION['user_management_message'] = 'User deleted successfully.';
             redirect_users();
         }
@@ -271,6 +365,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     } catch (Throwable $exception) {
 
+        if ($transactionActive) {
+            mysqli_rollback($conn);
+            $transactionActive = false;
+        }
         error_log('User management error: ' . $exception->getMessage());
 
         if (
@@ -360,7 +458,7 @@ mysqli_close($conn);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Management - WikiPlant</title>
-    <link rel="stylesheet" href="css/style.css?v=user-management-2">
+    <link rel="stylesheet" href="css/style.css?v=user-management-20261120">
 </head>
 
 <body class="admin-page admin-user-management">
@@ -368,7 +466,7 @@ mysqli_close($conn);
 
     
     <?php
-$adminSidebarActive = 'manage-users';
+$adminSidebarActive = defined('WIKIPLANT_EMBEDDED_USER_MANAGEMENT') ? 'user' : 'manage-users';
 $adminSidebarMode = 'database';
 require 'includes/admin_sidebar.inc.php';
 ?>
@@ -417,7 +515,7 @@ require 'includes/admin_sidebar.inc.php';
                 </div>
             </div>
 
-            <form method="post" action="manage_users.php">
+            <form method="post" action="<?= user_escape(user_management_url()) ?>">
 
                 <input type="hidden" name="csrf_token"
                     value="<?= user_escape($_SESSION['csrf_token']) ?>">
@@ -488,7 +586,7 @@ require 'includes/admin_sidebar.inc.php';
                     </button>
 
                     <?php if ($editUser): ?>
-                        <a href="manage_users.php"
+                        <a href="<?= user_escape(user_management_url()) ?>"
                             class="admin-user-cancel-button">
                             Cancel
                         </a>
@@ -554,13 +652,13 @@ require 'includes/admin_sidebar.inc.php';
                                 <td>
                                     <div class="admin-user-form-actions">
 
-                                        <a href="manage_users.php?edit=<?= (int)$user['user_id'] ?>"
+                                        <a href="<?= user_escape(user_management_url() . (str_contains(user_management_url(), '?') ? '&' : '?') . 'edit=' . (int)$user['user_id']) ?>"
                                             class="admin-user-cancel-button">
                                             Edit
                                         </a>
 
-                                        <form method="post" action="manage_users.php"
-                                            onsubmit="return confirm('Are you sure you want to delete this user?');">
+                                        <form method="post" action="<?= user_escape(user_management_url()) ?>"
+                                            >
 
                                             <input type="hidden" name="csrf_token"
                                                 value="<?= user_escape($_SESSION['csrf_token']) ?>">
@@ -571,7 +669,7 @@ require 'includes/admin_sidebar.inc.php';
                                                 value="<?= (int)$user['user_id'] ?>">
 
                                             <button type="submit"
-                                                class="admin-user-cancel-button">
+                                                class="admin-user-delete-button">
                                                 Delete
                                             </button>
 
@@ -589,3 +687,12 @@ require 'includes/admin_sidebar.inc.php';
             </div>
 
         </section>
+
+
+
+
+
+        </main>
+    </div>
+</body>
+</html>

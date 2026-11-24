@@ -1,0 +1,1922 @@
+
+<?php
+require_once __DIR__ . '/includes/session.php';
+
+// Admin authentication
+if (empty($_SESSION['admin_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+require_once __DIR__ . '/includes/db_connect.inc.php';
+require_once __DIR__ . '/includes/admin_activity_logger.php';
+
+$adminId = filter_var($_SESSION['admin_id'], FILTER_VALIDATE_INT);
+
+if (!$adminId || $adminId < 1) {
+    unset($_SESSION['admin_id'], $_SESSION['username']);
+    header('Location: login.php');
+    exit;
+}
+
+// Verify administrator account and retrieve the database username.
+$adminCheck = mysqli_prepare(
+    $conn,
+    'SELECT username FROM `admin` WHERE admin_id = ? LIMIT 1'
+);
+
+if (!$adminCheck) {
+    throw new RuntimeException('Unable to verify administrator account.');
+}
+
+mysqli_stmt_bind_param($adminCheck, 'i', $adminId);
+mysqli_stmt_execute($adminCheck);
+mysqli_stmt_store_result($adminCheck);
+
+if (mysqli_stmt_num_rows($adminCheck) !== 1) {
+    mysqli_stmt_close($adminCheck);
+    unset($_SESSION['admin_id'], $_SESSION['username']);
+    header('Location: login.php');
+    exit;
+}
+
+mysqli_stmt_bind_result($adminCheck, $adminUsername);
+mysqli_stmt_fetch($adminCheck);
+mysqli_stmt_close($adminCheck);
+
+$adminUsername = trim($adminUsername);
+
+if ($adminUsername === '') {
+    throw new RuntimeException('Invalid administrator username.');
+}
+// Output escaping
+function plant_escape($value): string
+{
+    return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
+}
+
+// Read a POST field only when its value is a string.
+function plant_post_string(string $key): string
+{
+    $value = $_POST[$key] ?? '';
+
+    if (!is_string($value)) {
+        http_response_code(400);
+        exit('Invalid form input.');
+    }
+
+    return trim($value);
+}
+
+// Validate optional plant image paths.
+function plant_validate_image_path(string $photoPath): void
+{
+    if ($photoPath === '') {
+        return;
+    }
+
+    $imageRoot = realpath(__DIR__ . '/images');
+
+    $imageFile = realpath(
+        __DIR__ . DIRECTORY_SEPARATOR .
+        str_replace('/', DIRECTORY_SEPARATOR, $photoPath)
+    );
+
+    $validImageFormat = preg_match(
+        '#\Aimages/(?!.*(?:\A|/)\.\.(?:/|\z)).+\.(?:jpe?g|png|webp|gif|avif)\z#iD',
+        $photoPath
+    ) === 1;
+
+    $validImageLocation = (
+        $imageRoot !== false &&
+        $imageFile !== false &&
+        is_file($imageFile) &&
+        strpos(
+            $imageFile,
+            $imageRoot . DIRECTORY_SEPARATOR
+        ) === 0
+    );
+
+    if (!$validImageFormat || !$validImageLocation) {
+        throw new RuntimeException(
+            'Please provide a valid image path inside the images folder.'
+        );
+    }
+}
+
+
+// Handle an optional uploaded plant image.
+function plant_handle_plant_photo(string $currentPhoto = ''): string
+{
+    if (
+        !isset($_FILES['plant_photo']) ||
+        $_FILES['plant_photo']['error'] === UPLOAD_ERR_NO_FILE
+    ) {
+        return $currentPhoto;
+    }
+
+    if ($_FILES['plant_photo']['error'] !== UPLOAD_ERR_OK) {
+        throw new RuntimeException('Unable to upload the plant photo.');
+    }
+
+    if ($_FILES['plant_photo']['size'] > 5 * 1024 * 1024) {
+        throw new RuntimeException('Plant photo must not exceed 5 MB.');
+    }
+
+    $tmpFile = $_FILES['plant_photo']['tmp_name'];
+
+    if (!is_uploaded_file($tmpFile)) {
+        throw new RuntimeException('Invalid uploaded image.');
+    }
+
+    $imageInfo = getimagesize($tmpFile);
+    $mime = $imageInfo['mime'] ?? '';
+
+    $allowedTypes = [
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/webp' => 'webp'
+    ];
+
+    if (!isset($allowedTypes[$mime])) {
+        throw new RuntimeException(
+            'Only JPG, PNG and WEBP images are allowed.'
+        );
+    }
+
+    $uploadDirectory = __DIR__ . '/images/plants/';
+
+    if (
+        !is_dir($uploadDirectory) &&
+        !mkdir($uploadDirectory, 0755, true) &&
+        !is_dir($uploadDirectory)
+    ) {
+        throw new RuntimeException('Unable to create plant image folder.');
+    }
+
+    $filename = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mime];
+    $destination = $uploadDirectory . $filename;
+
+    if (!move_uploaded_file($tmpFile, $destination)) {
+        throw new RuntimeException('Unable to save plant photo.');
+    }
+
+    return 'images/plants/' . $filename;
+}
+// CSRF token
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+// Remove obsolete uploaded plant photos safely.
+function plant_delete_old_photo(string $photoPath): void
+{
+    if (preg_match('#\Aimages/plants/[a-f0-9]{32}\.(?:jpg|png|webp)\z#i', $photoPath) !== 1) {
+        return;
+    }
+    $fullPath = __DIR__ . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $photoPath);
+    if (is_file($fullPath)) {
+        @unlink($fullPath);
+    }
+}
+
+// Redirect after successful operations.
+function redirect_plants(): void
+{
+    header('Location: plant_contribution_management.php');
+    exit;
+}
+
+$message = '';
+$error = '';
+$editPlant = null;
+
+// Process form submissions.
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $token = $_POST['csrf_token'] ?? '';
+
+    if (
+        !is_string($token) ||
+        !hash_equals($_SESSION['csrf_token'], $token)
+    ) {
+        http_response_code(403);
+        exit('Invalid security token. Please refresh the page.');
+    }
+
+    $action = $_POST['action'] ?? '';
+    $transactionActive = false;
+
+    try {
+
+        // REVIEW CONTRIBUTION
+        if ($action === 'review_contribution') {
+
+            $contributionId = filter_var(
+                $_POST['contribute_id'] ?? null,
+                FILTER_VALIDATE_INT
+            );
+
+            $status = trim((string)($_POST['status'] ?? ''));
+
+            if (!$contributionId || $contributionId < 1) {
+                throw new RuntimeException('Invalid contribution ID.');
+            }
+
+            if (!in_array($status, ['approved', 'rejected'], true)) {
+                throw new RuntimeException('Invalid contribution status.');
+            }
+
+            if (!mysqli_begin_transaction($conn)) {
+                throw new RuntimeException('Unable to start contribution review transaction.');
+            }
+
+            $transactionActive = true;
+
+            // Lock and retrieve the pending contribution.
+            $lookup = mysqli_prepare(
+                $conn,
+                'SELECT plant_name, plant_category, other_category,
+                        photo_path, comments, status
+                 FROM `contribute`
+                 WHERE contribute_id = ?
+                 LIMIT 1
+                 FOR UPDATE'
+            );
+
+            if (!$lookup) {
+                throw new RuntimeException('Unable to prepare contribution lookup.');
+            }
+
+            mysqli_stmt_bind_param($lookup, 'i', $contributionId);
+
+            if (!mysqli_stmt_execute($lookup)) {
+                mysqli_stmt_close($lookup);
+                throw new RuntimeException('Unable to retrieve contribution.');
+            }
+
+            mysqli_stmt_bind_result(
+                $lookup,
+                $contributionPlantName,
+                $contributionCategory,
+                $contributionOtherCategory,
+                $contributionPhotoPath,
+                $contributionComments,
+                $currentStatus
+            );
+
+            $contributionExists = mysqli_stmt_fetch($lookup);
+            mysqli_stmt_close($lookup);
+
+            if (!$contributionExists) {
+                throw new RuntimeException('Contribution not found.');
+            }
+
+            if ($currentStatus !== 'pending') {
+                throw new RuntimeException('Contribution has already been reviewed.');
+            }
+
+            // Only approved contributions become Plant Records.
+            if ($status === 'approved') {
+
+                $commonName = $contributionPlantName;
+
+                $insertPlant = mysqli_prepare(
+                    $conn,
+                    'INSERT INTO `plant`
+                    (
+                        common_name,
+                        plant_name,
+                        plant_category,
+                        other_category,
+                        comments,
+                        photo_path
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?)'
+                );
+
+                if (!$insertPlant) {
+                    throw new RuntimeException('Unable to prepare approved plant insertion.');
+                }
+
+                mysqli_stmt_bind_param(
+                    $insertPlant,
+                    'ssssss',
+                    $commonName,
+                    $contributionPlantName,
+                    $contributionCategory,
+                    $contributionOtherCategory,
+                    $contributionComments,
+                    $contributionPhotoPath
+                );
+
+                if (!mysqli_stmt_execute($insertPlant)) {
+                    mysqli_stmt_close($insertPlant);
+                    throw new RuntimeException('Unable to create Plant Record.');
+                }
+
+                $newPlantId = mysqli_insert_id($conn);
+                mysqli_stmt_close($insertPlant);
+
+                if ($newPlantId < 1) {
+                    throw new RuntimeException('Unable to retrieve the new Plant Record ID.');
+                }
+            }
+
+            // Update the contribution status.
+            $updateStatus = mysqli_prepare(
+                $conn,
+                'UPDATE `contribute`
+                 SET status = ?
+                 WHERE contribute_id = ?
+                 AND status = ?'
+            );
+
+            if (!$updateStatus) {
+                throw new RuntimeException('Unable to prepare contribution status update.');
+            }
+
+            $pendingStatus = 'pending';
+
+            mysqli_stmt_bind_param(
+                $updateStatus,
+                'sis',
+                $status,
+                $contributionId,
+                $pendingStatus
+            );
+
+            if (!mysqli_stmt_execute($updateStatus)) {
+                mysqli_stmt_close($updateStatus);
+                throw new RuntimeException('Unable to update contribution status.');
+            }
+
+            if (mysqli_stmt_affected_rows($updateStatus) !== 1) {
+                mysqli_stmt_close($updateStatus);
+                throw new RuntimeException('Contribution status was not updated.');
+            }
+
+            mysqli_stmt_close($updateStatus);
+
+            // Record the review action.
+            $activityAction = $status === 'approved' ? 'APPROVE' : 'REJECT';
+
+            $activityDescription = $status === 'approved'
+                ? 'Approved contribution: ' . $contributionPlantName
+                : 'Rejected contribution: ' . $contributionPlantName;
+
+            if (!admin_log_activity(
+                $conn,
+                $adminId,
+                $adminUsername,
+                'Plant Management',
+                $activityAction,
+                'Contribution',
+                $contributionId,
+                $activityDescription
+            )) {
+                throw new RuntimeException('Unable to record contribution review activity.');
+            }
+
+            if (!mysqli_commit($conn)) {
+                throw new RuntimeException('Unable to complete contribution review.');
+            }
+
+            $transactionActive = false;
+
+            $_SESSION['plant_management_message'] =
+                $status === 'approved'
+                    ? 'Contribution approved and added to Plant Records successfully.'
+                    : 'Contribution rejected successfully.';
+
+            header('Location: plant_contribution_management.php#contribution-management');
+            exit;
+        }
+        // ADD PLANT
+        if ($action === 'add') {
+
+            $plantName = plant_post_string('plant_name');
+            $plantCategory = plant_post_string('plant_category');
+            $otherCategory = plant_post_string('other_category');
+            $comments = plant_post_string('comments');
+            $scientificName = plant_post_string('scientific_name');
+            $family = plant_post_string('family');
+            $genus = plant_post_string('genus');
+            $description = plant_post_string('description');
+
+            $allowedCategories = [
+                'Species',
+                'Families',
+                'Genera',
+                'Others'
+            ];
+
+            $nameLength = function ($value) {
+                return function_exists('mb_strlen')
+                    ? mb_strlen($value, 'UTF-8')
+                    : strlen($value);
+            };
+
+            if (
+                $plantName === '' ||
+                $plantCategory === '' ||
+                $comments === ''
+            ) {
+                throw new RuntimeException(
+                    'Please complete all required plant information.'
+                );
+            }
+
+            if (!in_array($plantCategory, $allowedCategories, true)) {
+                throw new RuntimeException('Invalid plant category.');
+            }
+
+            if ($plantCategory === 'Others') {
+                if ($otherCategory === '') {
+                    throw new RuntimeException(
+                        'Please specify the other plant category.'
+                    );
+                }
+            } else {
+                $otherCategory = '';
+            }
+
+            if (
+                $nameLength($plantName) > 100 ||
+                $nameLength($otherCategory) > 25 ||
+                $nameLength($scientificName) > 100 ||
+                $nameLength($family) > 50 ||
+                $nameLength($genus) > 50 ||
+                $nameLength($comments) > 500
+            ) {
+                throw new RuntimeException(
+                    'One or more fields exceed the maximum allowed length.'
+                );
+            }
+
+            $photoPath = plant_handle_plant_photo();
+
+            if ($photoPath === '') {
+                throw new RuntimeException('Please upload a plant photo.');
+            }
+
+            if (strlen($photoPath) > 255) {
+                throw new RuntimeException('Invalid plant photo path.');
+            }
+
+            // Keep common_name populated for legacy Identify compatibility.
+            $commonName = $plantName;
+
+            if (!mysqli_begin_transaction($conn)) {
+                throw new RuntimeException('Unable to start plant transaction.');
+            }
+
+            $transactionActive = true;
+
+            $stmt = mysqli_prepare(
+                $conn,
+                'INSERT INTO `plant`
+                (
+                    common_name,
+                    scientific_name,
+                    family,
+                    genus,
+                    description,
+                    plant_name,
+                    plant_category,
+                    other_category,
+                    comments,
+                    photo_path
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            );
+
+            if (!$stmt) {
+                throw new RuntimeException('Unable to prepare plant insertion.');
+            }
+
+            mysqli_stmt_bind_param(
+                $stmt,
+                'ssssssssss',
+                $commonName,
+                $scientificName,
+                $family,
+                $genus,
+                $description,
+                $plantName,
+                $plantCategory,
+                $otherCategory,
+                $comments,
+                $photoPath
+            );
+
+            if (!mysqli_stmt_execute($stmt)) {
+                mysqli_stmt_close($stmt);
+                throw new RuntimeException('Unable to add plant.');
+            }
+
+            mysqli_stmt_close($stmt);
+
+            $plantId = mysqli_insert_id($conn);
+
+            if ($plantId < 1) {
+                throw new RuntimeException('Unable to retrieve new plant ID.');
+            }
+
+            admin_log_activity(
+                $conn,
+                $adminId,
+                $adminUsername,
+                'Plant Management',
+                'CREATE',
+                'Plant',
+                $plantId,
+                'Created plant: ' . $plantName
+            );
+
+
+            if (!mysqli_commit($conn)) {
+                throw new RuntimeException('Unable to commit plant transaction.');
+            }
+
+            $transactionActive = false;
+
+            $_SESSION['plant_management_message'] =
+                'Plant added successfully.';
+
+            redirect_plants();
+        }
+        // UPDATE PLANT
+        elseif ($action === 'update') {
+
+            $plantId = filter_var(
+                $_POST['plant_id'] ?? null,
+                FILTER_VALIDATE_INT
+            );
+
+            if (!$plantId || $plantId < 1) {
+                throw new RuntimeException('Invalid plant ID.');
+            }
+
+            $plantName = plant_post_string('plant_name');
+            $plantCategory = plant_post_string('plant_category');
+            $otherCategory = plant_post_string('other_category');
+            $comments = plant_post_string('comments');
+            $scientificName = plant_post_string('scientific_name');
+            $family = plant_post_string('family');
+            $genus = plant_post_string('genus');
+            $description = plant_post_string('description');
+
+            $allowedCategories = [
+                'Species',
+                'Families',
+                'Genera',
+                'Others'
+            ];
+
+            $nameLength = function ($value) {
+                return function_exists('mb_strlen')
+                    ? mb_strlen($value, 'UTF-8')
+                    : strlen($value);
+            };
+
+            if (
+                $plantName === '' ||
+                $plantCategory === '' ||
+                $comments === ''
+            ) {
+                throw new RuntimeException(
+                    'Please complete all required plant information.'
+                );
+            }
+
+            if (!in_array($plantCategory, $allowedCategories, true)) {
+                throw new RuntimeException('Invalid plant category.');
+            }
+
+            if ($plantCategory === 'Others') {
+                if ($otherCategory === '') {
+                    throw new RuntimeException(
+                        'Please specify the other plant category.'
+                    );
+                }
+            } else {
+                $otherCategory = '';
+            }
+
+            if (
+                $nameLength($plantName) > 100 ||
+                $nameLength($otherCategory) > 25 ||
+                $nameLength($scientificName) > 100 ||
+                $nameLength($family) > 50 ||
+                $nameLength($genus) > 50 ||
+                $nameLength($comments) > 500
+            ) {
+                throw new RuntimeException(
+                    'One or more fields exceed the maximum allowed length.'
+                );
+            }
+
+            // Retrieve the existing photo before handling a new upload.
+            $checkPhoto = mysqli_prepare(
+                $conn,
+                'SELECT photo_path
+                 FROM `plant`
+                 WHERE plant_id = ?'
+            );
+
+            if (!$checkPhoto) {
+                throw new RuntimeException(
+                    'Unable to retrieve the existing plant photo.'
+                );
+            }
+
+            mysqli_stmt_bind_param(
+                $checkPhoto,
+                'i',
+                $plantId
+            );
+
+            if (!mysqli_stmt_execute($checkPhoto)) {
+                mysqli_stmt_close($checkPhoto);
+                throw new RuntimeException(
+                    'Unable to retrieve the existing plant photo.'
+                );
+            }
+
+            mysqli_stmt_bind_result(
+                $checkPhoto,
+                $currentPhoto
+            );
+
+            $plantExists = mysqli_stmt_fetch($checkPhoto);
+
+            mysqli_stmt_close($checkPhoto);
+
+            if (!$plantExists) {
+                throw new RuntimeException('Plant record not found.');
+            }
+
+            $currentPhoto = (string)($currentPhoto ?? '');
+
+            // Keep the existing photo when no new photo is uploaded.
+            $photoPath = plant_handle_plant_photo($currentPhoto);
+
+            if (strlen($photoPath) > 255) {
+                throw new RuntimeException('Invalid plant photo path.');
+            }
+
+            // Keep common_name populated for legacy Identify compatibility.
+            $commonName = $plantName;
+
+            if (!mysqli_begin_transaction($conn)) {
+                throw new RuntimeException('Unable to start plant transaction.');
+            }
+
+            $transactionActive = true;
+
+            $stmt = mysqli_prepare(
+                $conn,
+                'UPDATE `plant`
+                 SET common_name = ?,
+                 scientific_name = ?,
+                 family = ?,
+                 genus = ?,
+                 description = ?,
+                     plant_name = ?,
+                     plant_category = ?,
+                     other_category = ?,
+                     comments = ?,
+                     photo_path = ?
+                 WHERE plant_id = ?'
+            );
+
+            if (!$stmt) {
+                throw new RuntimeException(
+                    'Unable to prepare plant update.'
+                );
+            }
+
+            mysqli_stmt_bind_param(
+                $stmt,
+                'ssssssssssi',
+                $commonName,
+                $scientificName,
+                $family,
+                $genus,
+                $description,
+                $plantName,
+                $plantCategory,
+                $otherCategory,
+                $comments,
+                $photoPath,
+                $plantId
+            );
+
+            if (!mysqli_stmt_execute($stmt)) {
+                mysqli_stmt_close($stmt);
+                throw new RuntimeException('Unable to update plant.');
+            }
+
+            mysqli_stmt_close($stmt);
+
+            admin_log_activity(
+                $conn,
+                $adminId,
+                $adminUsername,
+                'Plant Management',
+                'UPDATE',
+                'Plant',
+                $plantId,
+                'Updated plant: ' . $plantName
+            );
+
+
+            if (!mysqli_commit($conn)) {
+                throw new RuntimeException('Unable to commit plant transaction.');
+            }
+
+            $transactionActive = false;
+
+            $_SESSION['plant_management_message'] =
+                'Plant updated successfully.';
+
+            redirect_plants();
+        }
+        // DELETE PLANT
+        elseif ($action === 'delete') {
+
+            $plantId = filter_var(
+                $_POST['plant_id'] ?? null,
+                FILTER_VALIDATE_INT
+            );
+
+            if (!$plantId || $plantId < 1) {
+                throw new RuntimeException('Invalid plant ID.');
+            }
+
+            if (!mysqli_begin_transaction($conn)) {
+                throw new RuntimeException('Unable to start plant transaction.');
+            }
+
+            $transactionActive = true;
+
+            // Retrieve the plant name before deletion.
+            $checkStmt = mysqli_prepare(
+                $conn,
+                'SELECT plant_name, photo_path FROM `plant` WHERE plant_id = ?'
+            );
+
+            if (!$checkStmt) {
+                throw new RuntimeException('Unable to prepare plant lookup.');
+            }
+
+            mysqli_stmt_bind_param($checkStmt, 'i', $plantId);
+
+            if (!mysqli_stmt_execute($checkStmt)) {
+                mysqli_stmt_close($checkStmt);
+                throw new RuntimeException('Unable to retrieve plant record.');
+            }
+
+            mysqli_stmt_bind_result($checkStmt, $deletedPlantName, $deletedPhotoPath);
+
+            if (!mysqli_stmt_fetch($checkStmt)) {
+                mysqli_stmt_close($checkStmt);
+                throw new RuntimeException('Plant record not found.');
+            }
+
+            mysqli_stmt_close($checkStmt);
+
+            // Delete the plant.
+            $stmt = mysqli_prepare(
+                $conn,
+                'DELETE FROM `plant` WHERE plant_id = ?'
+            );
+
+            if (!$stmt) {
+                throw new RuntimeException('Unable to prepare plant deletion.');
+            }
+
+            mysqli_stmt_bind_param($stmt, 'i', $plantId);
+
+            if (!mysqli_stmt_execute($stmt)) {
+                mysqli_stmt_close($stmt);
+                throw new RuntimeException('Unable to delete plant.');
+            }
+
+            if (mysqli_stmt_affected_rows($stmt) !== 1) {
+                mysqli_stmt_close($stmt);
+                throw new RuntimeException('Plant record not found.');
+            }
+
+            mysqli_stmt_close($stmt);
+
+            // Record the deleted plant.
+            admin_log_activity(
+                $conn,
+                $adminId,
+                $adminUsername,
+                'Plant Management',
+                'DELETE',
+                'Plant',
+                $plantId,
+                'Deleted plant: ' . $deletedPlantName
+            );
+
+
+            if (!mysqli_commit($conn)) {
+                throw new RuntimeException('Unable to commit plant transaction.');
+            }
+
+            $transactionActive = false;
+
+            $_SESSION['plant_management_message'] =
+                'Plant deleted successfully.';
+
+            redirect_plants();
+        }
+
+        else {
+            throw new RuntimeException('Invalid operation.');
+        }
+
+    } catch (Throwable $exception) {
+
+        if (!empty($transactionActive)) {
+            mysqli_rollback($conn);
+            $transactionActive = false;
+        }
+
+        error_log(
+            'Plant management error: ' . $exception->getMessage()
+        );
+
+        if ($exception instanceof RuntimeException) {
+            $error = $exception->getMessage();
+        } else {
+            $error = 'An unexpected error occurred. Please try again.';
+        }
+    }
+}
+
+// Display success message.
+if (isset($_SESSION['plant_management_message'])) {
+    $message = $_SESSION['plant_management_message'];
+    unset($_SESSION['plant_management_message']);
+}
+
+// Load plant for editing.
+if (isset($_GET['edit'])) {
+
+    $editId = filter_var($_GET['edit'], FILTER_VALIDATE_INT);
+
+    if ($editId && $editId > 0) {
+
+        $stmt = mysqli_prepare(
+            $conn,
+            'SELECT plant_id, plant_name, plant_category,
+                    other_category, comments, common_name,
+                    scientific_name, family, genus, description, photo_path
+             FROM `plant`
+             WHERE plant_id = ?'
+        );
+
+        if (!$stmt) {
+            throw new RuntimeException('Unable to load plant record.');
+        }
+
+        mysqli_stmt_bind_param($stmt, 'i', $editId);
+        mysqli_stmt_execute($stmt);
+
+        mysqli_stmt_bind_result(
+            $stmt,
+            $editPlantId,
+            $editPlantName,
+            $editPlantCategory,
+            $editOtherCategory,
+            $editComments,
+            $editCommonName,
+            $editScientificName,
+            $editFamily,
+            $editGenus,
+            $editDescription,
+            $editPhotoPath
+        );
+
+        if (mysqli_stmt_fetch($stmt)) {
+            $editPlant = [
+                'plant_id' => $editPlantId,
+                'plant_name' => $editPlantName ?: $editCommonName,
+                'plant_category' => $editPlantCategory ?? '',
+                'other_category' => $editOtherCategory ?? '',
+                'comments' => $editComments ?? '',
+                'common_name' => $editCommonName,
+                'scientific_name' => $editScientificName,
+                'family' => $editFamily,
+                'genus' => $editGenus,
+                'description' => $editDescription,
+                'photo_path' => $editPhotoPath
+            ];
+        }
+
+        mysqli_stmt_close($stmt);
+    }
+
+    if (!$editPlant) {
+        $error = 'Plant record not found.';
+    }
+}
+
+// Search plants.
+$search = trim((string)($_GET['search'] ?? ''));
+
+$plants = [];
+
+if ($search !== '') {
+
+    $keyword = '%' . $search . '%';
+
+    $stmt = mysqli_prepare(
+        $conn,
+        'SELECT plant_id, plant_name, plant_category,
+                other_category, comments, common_name,
+                scientific_name, family, genus, description, photo_path
+         FROM `plant`
+         WHERE COALESCE(NULLIF(plant_name, \'\'), common_name) LIKE ?
+            OR plant_category LIKE ?
+            OR other_category LIKE ?
+            OR comments LIKE ?
+            OR common_name LIKE ?
+            OR scientific_name LIKE ?
+            OR family LIKE ?
+            OR genus LIKE ?
+         ORDER BY plant_id DESC'
+    );
+
+    if (!$stmt) {
+        throw new RuntimeException('Unable to search plant records.');
+    }
+
+    mysqli_stmt_bind_param(
+        $stmt,
+        'ssssssss',
+        $keyword,
+        $keyword,
+        $keyword,
+        $keyword,
+        $keyword,
+        $keyword,
+        $keyword,
+        $keyword
+    );
+
+} else {
+
+    $stmt = mysqli_prepare(
+        $conn,
+        'SELECT plant_id, plant_name, plant_category,
+                other_category, comments, common_name,
+                scientific_name, family, genus, description, photo_path
+         FROM `plant`
+         ORDER BY plant_id DESC'
+    );
+
+    if (!$stmt) {
+        throw new RuntimeException('Unable to load plant records.');
+    }
+}
+
+if (mysqli_stmt_execute($stmt)) {
+
+    mysqli_stmt_bind_result(
+        $stmt,
+        $plantId,
+        $plantName,
+        $plantCategory,
+        $otherCategory,
+        $comments,
+        $commonName,
+        $scientificName,
+        $family,
+        $genus,
+        $description,
+        $photoPath
+    );
+
+    while (mysqli_stmt_fetch($stmt)) {
+
+        $plants[] = [
+            'plant_id' => $plantId,
+            'plant_name' => $plantName ?: $commonName,
+            'plant_category' => $plantCategory ?? '',
+            'other_category' => $otherCategory ?? '',
+            'comments' => $comments ?? '',
+            'common_name' => $commonName,
+            'scientific_name' => $scientificName,
+            'family' => $family,
+            'genus' => $genus,
+            'description' => $description,
+            'photo_path' => $photoPath
+        ];
+    }
+}
+
+mysqli_stmt_close($stmt);
+// Count all plants.
+$countResult = mysqli_query(
+    $conn,
+    'SELECT COUNT(*) AS total FROM `plant`'
+);
+
+$totalPlants = 0;
+
+if ($countResult) {
+    $countRow = mysqli_fetch_assoc($countResult);
+    $totalPlants = (int)$countRow['total'];
+}
+
+$contributions = [];
+$contributionError = '';
+
+$contributionPerPage = 20;
+$contributionPage = filter_var(
+    $_GET['contribution_page'] ?? 1,
+    FILTER_VALIDATE_INT
+);
+
+if (!$contributionPage || $contributionPage < 1) {
+    $contributionPage = 1;
+}
+
+// Count contributions.
+$contributionCountResult = mysqli_query(
+    $conn,
+    'SELECT COUNT(*) AS total FROM `contribute`'
+);
+
+$totalContributions = 0;
+
+if ($contributionCountResult) {
+    $contributionCountRow = mysqli_fetch_assoc($contributionCountResult);
+    $totalContributions = (int)$contributionCountRow['total'];
+} else {
+    $contributionError = 'Unable to load contribution records.';
+}
+
+$totalContributionPages = max(
+    1,
+    (int)ceil($totalContributions / $contributionPerPage)
+);
+
+if ($contributionPage > $totalContributionPages) {
+    $contributionPage = $totalContributionPages;
+}
+
+$contributionOffset = ($contributionPage - 1) * $contributionPerPage;
+
+// Load contribution records.
+if ($contributionError === '') {
+
+    $contributionStmt = mysqli_prepare(
+        $conn,
+        'SELECT contribute_id, contributor_name, plant_name,
+                plant_category, other_category, photo_path,
+                comments, accuracy, status, submitted_at
+         FROM `contribute`
+         ORDER BY contribute_id DESC
+         LIMIT ? OFFSET ?'
+    );
+
+    if ($contributionStmt) {
+
+        mysqli_stmt_bind_param(
+            $contributionStmt,
+            'ii',
+            $contributionPerPage,
+            $contributionOffset
+        );
+
+        if (mysqli_stmt_execute($contributionStmt)) {
+
+            mysqli_stmt_bind_result(
+                $contributionStmt,
+                $contributeId,
+                $contributorName,
+                $contributionPlantName,
+                $contributionCategory,
+                $contributionOtherCategory,
+                $contributionPhotoPath,
+                $contributionComments,
+                $contributionAccuracy,
+                $contributionStatus,
+                $contributionSubmittedAt
+            );
+
+            while (mysqli_stmt_fetch($contributionStmt)) {
+
+                $contributions[] = [
+                    'contribute_id' => $contributeId,
+                    'contributor_name' => $contributorName,
+                    'plant_name' => $contributionPlantName,
+                    'plant_category' => $contributionCategory,
+                    'other_category' => $contributionOtherCategory,
+                    'photo_path' => $contributionPhotoPath,
+                    'comments' => $contributionComments,
+                    'accuracy' => $contributionAccuracy,
+                    'status' => $contributionStatus,
+                    'submitted_at' => $contributionSubmittedAt
+                ];
+            }
+
+        } else {
+            $contributionError = 'Unable to load contribution records.';
+        }
+
+        mysqli_stmt_close($contributionStmt);
+
+    } else {
+        $contributionError = 'Unable to prepare contribution query.';
+    }
+}
+
+mysqli_close($conn);
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Plant &amp; Contribution Management - WikiPlant</title>
+
+    <link rel="stylesheet" href="css/style.css?v=plant-contribution-202611200261120">
+</head>
+
+<body class="admin-page admin-user-management admin-plant-contribution">
+
+<div class="admin-shell">
+
+    <!-- ADMIN SIDEBAR -->
+    <?php
+$adminSidebarActive = 'plant-contribution';
+$adminSidebarMode = 'database';
+require 'includes/admin_sidebar.inc.php';
+?>
+
+
+    <!-- MAIN WORKSPACE -->
+    <main class="admin-workspace">
+
+        <header class="admin-table-header">
+
+            <div>
+                <p class="admin-eyebrow">
+                    WIKIPLANT ADMINISTRATION
+                </p>
+
+                <h1>Plant &amp; Contribution Management</h1>
+
+                <p class="admin-record-count">
+                    <?= $totalPlants ?> plant records
+                </p>
+            </div>
+
+            <a class="admin-site-link" href="admin.php">
+                Back to Database Tables
+            </a>
+
+        </header>
+
+
+        <!-- STATUS MESSAGES -->
+        <?php if ($message !== ''): ?>
+
+            <p class="admin-message" role="status">
+                <?= plant_escape($message) ?>
+            </p>
+
+        <?php endif; ?>
+
+        <?php if ($error !== ''): ?>
+
+            <p class="admin-message" role="alert">
+                <?= plant_escape($error) ?>
+            </p>
+
+        <?php endif; ?>
+
+
+        <!-- ADD / EDIT PLANT -->
+        <section class="admin-table-card admin-user-form-card">
+
+            <div class="admin-user-section-heading">
+
+                <div>
+                    <p class="admin-user-kicker">
+                        Plant Administration
+                    </p>
+
+                    <h2>
+                        <?= $editPlant ? 'Edit Plant' : 'Add New Plant' ?>
+                    </h2>
+
+                    <p>
+                        <?= $editPlant
+                            ? 'Update the selected plant information.'
+                            : 'Add a new plant record to the WikiPlant database.' ?>
+                    </p>
+                </div>
+
+            </div>
+
+            <form method="post" action="plant_contribution_management.php" enctype="multipart/form-data">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?= plant_escape($_SESSION['csrf_token']) ?>"
+                >
+
+                <input
+                    type="hidden"
+                    name="action"
+                    value="<?= $editPlant ? 'update' : 'add' ?>"
+                >
+
+                <?php if ($editPlant): ?>
+
+                    <input
+                        type="hidden"
+                        name="plant_id"
+                        value="<?= (int)$editPlant['plant_id'] ?>"
+                    >
+
+                <?php endif; ?>
+
+
+                <div class="admin-user-form-grid">
+                    <div class="admin-user-field">
+
+                        <label for="plant_name">
+                            Plant's Name <span class="req">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="plant_name"
+                            name="plant_name"
+                            maxlength="100"
+                            required
+                            placeholder="Enter plant name"
+                            value="<?= plant_escape(
+                                $editPlant['plant_name'] ?? ''
+                            ) ?>"
+                        >
+
+                    </div>
+
+
+                    <div class="admin-user-field">
+
+                        <label for="plant_category">
+                            Plant Category <span class="req">*</span>
+                        </label>
+
+                        <select
+                            id="plant_category"
+                            name="plant_category"
+                            required
+                        >
+                            <option value="" <?= empty($editPlant) || empty($editPlant['plant_category']) ? 'selected' : '' ?>>Select plant category</option>
+
+                            <option
+                                value="Species"
+                                <?= ($editPlant['plant_category'] ?? '') === 'Species' ? 'selected' : '' ?>
+                            >Species</option>
+
+                            <option
+                                value="Families"
+                                <?= ($editPlant['plant_category'] ?? '') === 'Families' ? 'selected' : '' ?>
+                            >Families</option>
+
+                            <option
+                                value="Genera"
+                                <?= ($editPlant['plant_category'] ?? '') === 'Genera' ? 'selected' : '' ?>
+                            >Genera</option>
+
+                            <option
+                                value="Others"
+                                <?= ($editPlant['plant_category'] ?? '') === 'Others' ? 'selected' : '' ?>
+                            >Others</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="admin-user-field">
+
+                        <label for="other_category">
+                            If Other, please specify <span class="req">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="other_category"
+                            name="other_category"
+                            maxlength="25"
+                            placeholder="Specify other category if applicable"
+                            value="<?= plant_escape(
+                                $editPlant['other_category'] ?? ''
+                            ) ?>"
+                        >
+
+                        <small>
+                            Required only when Others is selected.
+                        </small>
+
+                    </div>
+
+
+                    <div class="admin-user-field admin-user-address">
+
+                        <label for="plant_photo">
+                            Plant Photo
+                            <?= (!$editPlant || empty($editPlant['photo_path'])) ? '<span class="req">*</span>' : '' ?>
+                        </label>
+
+                        <input
+                            type="file"
+                            id="plant_photo"
+                            name="plant_photo"
+                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            <?= $editPlant ? '' : 'required' ?>
+                        >
+
+                        <small>JPG, PNG or WEBP. Maximum size: 5 MB.</small>
+
+                        <?php if (!empty($editPlant['photo_path'])): ?>
+
+                            <p>Current photo:</p>
+
+                            <img
+                                src="<?= plant_escape($editPlant['photo_path']) ?>"
+                                alt="Current plant photo"
+                                width="100"
+                                height="100"
+                                loading="lazy"
+                            >
+
+                            <p>Select a new file only if you want to replace it.</p>
+
+                        <?php endif; ?>
+
+                    </div>
+
+
+                    <div class="admin-user-field admin-user-address">
+
+                        <label for="comments">
+                            Comments / Observations <span class="req">*</span>
+                        </label>
+
+                        <textarea
+                            id="comments"
+                            name="comments"
+                            rows="4"
+                            maxlength="500"
+                            required
+                            placeholder="Enter comments or observations (maximum 500 characters)"
+                        ><?= plant_escape(
+                            $editPlant['comments'] ?? ''
+                        ) ?></textarea>
+
+                    </div>
+
+                </div>
+
+<div class="admin-user-form-actions">
+
+                    <button
+                        type="submit"
+                        class="admin-user-primary-button"
+                    >
+                        <?= $editPlant ? 'Update Plant' : 'Add Plant' ?>
+                    </button>
+
+                    <?php if ($editPlant): ?>
+
+                        <a
+                            href="plant_contribution_management.php"
+                            class="admin-user-cancel-button"
+                        >
+                            Cancel
+                        </a>
+
+                    <?php endif; ?>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- PLANT RECORDS -->
+        <section id="plant-records" class="admin-table-card admin-user-list-card">
+
+            <div class="admin-user-section-heading">
+
+                <div>
+                    <p class="admin-user-kicker">
+                        Plant Directory
+                    </p>
+
+                    <h2>Plant Records</h2>
+
+                    <p>
+                        View and manage plant information stored in WikiPlant.
+                    </p>
+                </div>
+
+                <span class="admin-user-count">
+                    <?= $totalPlants ?> Plants
+                </span>
+
+            </div>
+
+
+            <!-- SEARCH -->
+            <form method="get" action="plant_contribution_management.php#plant-records"
+                  class="admin-user-form-actions">
+
+                <div class="admin-user-field">
+
+                    <label for="plant-search">
+                        Search Plants
+                    </label>
+
+                    <input
+                        type="search"
+                        id="plant-search"
+                        name="search"
+                        placeholder="Search by plant name, family or genus"
+                        value="<?= plant_escape($search) ?>"
+                    >
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="admin-user-primary-button"
+                >
+                    Search
+                </button>
+
+                <a
+                    href="plant_contribution_management.php"
+                    class="admin-user-cancel-button"
+                >
+                    Reset
+                </a>
+
+            </form>
+
+
+            <div class="admin-table-scroll">
+
+                <table class="admin-data-table">
+
+                    <caption>
+                        WikiPlant Plant Records
+                    </caption>
+
+                    <thead>
+
+                        <tr>
+                            <th>Plant ID</th>
+                            <th>Photo</th>
+                            <th>Plant Information</th>
+                            <th>Comments</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        <?php if (!$plants): ?>
+
+                            <tr>
+                                <td colspan="5">
+                                    No plant records found.
+                                </td>
+                            </tr>
+
+                        <?php endif; ?>
+
+
+                        <?php foreach ($plants as $plant): ?>
+
+                            <tr>
+
+                                <td>
+                                    <?= (int)$plant['plant_id'] ?>
+                                </td>
+
+
+                                <td>
+
+                                    <?php if (!empty($plant['photo_path'])): ?>
+
+                                        <img
+                                            src="<?= plant_escape(
+                                                $plant['photo_path']
+                                            ) ?>"
+                                            alt="<?= plant_escape(
+                                                $plant['common_name']
+                                            ) ?>"
+                                            width="55"
+                                            height="55"
+                                            class="plant-management-photo"
+                                        >
+
+                                    <?php else: ?>
+
+                                        No image
+
+                                    <?php endif; ?>
+
+                                </td>
+
+
+                <td>
+                    <strong><?= plant_escape($plant['plant_name'] ?: $plant['common_name']) ?></strong>
+                    <?php if (!empty($plant['plant_category'])): ?>
+                        <br>
+                        Category: <?= plant_escape($plant['plant_category']) ?>
+                        <?php if ($plant['plant_category'] === 'Others' && !empty($plant['other_category'])): ?>
+                            (<?= plant_escape($plant['other_category']) ?>)
+                        <?php endif; ?>
+                    <?php endif; ?>
+                </td>
+
+                <td>
+                    <?= nl2br(plant_escape($plant['comments'])) ?>
+                </td>
+
+
+
+
+
+
+
+
+
+
+                                <td>
+
+                                    <div class="admin-user-form-actions">
+
+                                        <a
+                                            href="plant_contribution_management.php?edit=<?= (int)$plant['plant_id'] ?>"
+                                            class="admin-user-cancel-button"
+                                        >
+                                            Edit
+                                        </a>
+
+
+                                        <form
+                                            method="post"
+                                            action="plant_contribution_management.php"
+                                            
+                                        >
+
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="<?= plant_escape(
+                                                    $_SESSION['csrf_token']
+                                                ) ?>"
+                                            >
+
+                                            <input
+                                                type="hidden"
+                                                name="action"
+                                                value="delete"
+                                            >
+
+                                            <input
+                                                type="hidden"
+                                                name="plant_id"
+                                                value="<?= (int)$plant['plant_id'] ?>"
+                                            >
+
+                                            <button
+                                                type="submit"
+                                                class="admin-user-cancel-button"
+                                            >
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- CONTRIBUTION MANAGEMENT -->
+        <section
+            id="contribution-management"
+            class="admin-table-card contribution-management-section"
+
+        >
+
+            <div class="admin-user-section-heading">
+                <div>
+                    <p class="admin-user-kicker">
+                        Contribution Administration
+                    </p>
+
+                    <h2>Contribution Management</h2>
+
+                    <p>
+                        Review plant contributions submitted by users.
+                    </p>
+
+                    <p class="admin-record-count">
+                        <?= (int)$totalContributions ?> contribution records
+                    </p>
+                </div>
+            </div>
+
+            <?php if ($contributionError !== ''): ?>
+
+                <p class="admin-message" role="alert">
+                    <?= plant_escape($contributionError) ?>
+                </p>
+
+            <?php elseif (!$contributions): ?>
+
+                <p class="admin-message">
+                    No contribution records found.
+                </p>
+
+            <?php else: ?>
+
+                <div class="admin-table-scroll">
+
+                    <table class="admin-data-table">
+
+                        <caption>WikiPlant Contribution Records</caption>
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Contributor</th>
+                                <th>Plant Information</th>
+                                <th>Photo</th>
+                                <th>Comments</th>
+                                <th>Accuracy</th>
+                                <th>Status</th>
+                                <th>Submitted At</th>
+                                <th>Review</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <?php foreach ($contributions as $contribution): ?>
+
+                                <tr>
+                                    <td>
+                                        <?= (int)$contribution['contribute_id'] ?>
+                                    </td>
+
+                                    <td>
+                                        <?= plant_escape($contribution['contributor_name']) ?>
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            <?= plant_escape($contribution['plant_name']) ?>
+                                        </strong>
+
+                                        <br>
+
+                                        Category:
+                                        <?= plant_escape($contribution['plant_category']) ?>
+
+                                        <?php if (!empty($contribution['other_category'])): ?>
+                                            <br>
+                                            Other:
+                                            <?= plant_escape($contribution['other_category']) ?>
+                                        <?php endif; ?>
+                                    </td>
+
+                                    <td>
+                                        <?php
+                                        $safeContributionPhoto = (
+                                            !empty($contribution['photo_path']) &&
+                                            preg_match(
+                                                '~\Aimages/contributions/[A-Za-z0-9._-]+\z~',
+                                                $contribution['photo_path']
+                                            )
+                                        );
+                                        ?>
+
+                                        <?php if ($safeContributionPhoto): ?>
+
+                                            <img
+                                                src="<?= plant_escape($contribution['photo_path']) ?>"
+                                                alt="Contribution plant photo"
+                                                width="90"
+                                                height="90"
+                                                loading="lazy"
+                                                class="contribution-photo-large"
+                                            >
+
+                                        <?php else: ?>
+
+                                            No image
+
+                                        <?php endif; ?>
+                                    </td>
+
+                                    <td>
+                                        <?= plant_escape($contribution['comments'] ?? '') ?>
+                                    </td>
+
+                                    <td>
+                                        <?= plant_escape($contribution['accuracy'] ?? '') ?>
+                                    </td>
+
+                                    <td>
+                                        <span class="plant-status-badge plant-status-<?= plant_escape(strtolower((string)$contribution['status'])) ?>">
+    <?= plant_escape(ucfirst((string)$contribution['status'])) ?>
+</span>
+                                    </td>
+
+       <td class="contribution-submitted-at">
+            <?php
+        $submittedTimestamp = strtotime(                            
+    (string)($contribution['submitted_at'] ?? '')
+);
+?>
+
+<?php if ($submittedTimestamp !== false): ?>
+    <span class="contribution-date">
+        <?= date('d M Y', $submittedTimestamp) ?>
+    </span>
+    <span class="contribution-time">
+        <?= date('h:i A', $submittedTimestamp) ?>
+    </span>
+<?php else: ?>
+    <?= plant_escape($contribution['submitted_at'] ?? '') ?>
+<?php endif; ?>
+                                    </td>
+
+                                    <td class="contribution-review-cell">
+
+                                        <?php if (in_array(
+                                            $contribution['status'],
+                                            ['pending'],
+                                            true
+                                        )): ?>
+
+                                            <form
+                                                method="post"
+                                                action="plant_contribution_management.php#contribution-management"
+                                                class="admin-user-form-actions"
+                                            >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="csrf_token"
+                                                    value="<?= plant_escape($_SESSION['csrf_token']) ?>"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="action"
+                                                    value="review_contribution"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="contribute_id"
+                                                    value="<?= (int)$contribution['contribute_id'] ?>"
+                                                >
+
+                                                <button
+                                                    type="submit"
+                                                    name="status"
+                                                    value="approved"
+                                                    class="admin-user-cancel-button"
+                                                    
+                                                >
+                                                    Approve
+                                                </button>
+
+                                                <button
+                                                    type="submit"
+                                                    name="status"
+                                                    value="rejected"
+                                                    class="admin-user-cancel-button"
+                                                    
+                                                >
+                                                    Reject
+                                                </button>
+
+                                            </form>
+
+                                        <?php else: ?>
+
+                                            No action required
+
+                                        <?php endif; ?>
+
+                                    </td>
+                                </tr>
+
+                            <?php endforeach; ?>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <?php if ($totalContributionPages > 1): ?>
+
+                    <div class="admin-user-form-actions contribution-pagination-actions">
+
+                        <?php if ($contributionPage > 1): ?>
+
+                            <a
+                                class="admin-user-cancel-button"
+                                href="plant_contribution_management.php?contribution_page=<?= $contributionPage - 1 ?>#contribution-management"
+                            >
+                                Previous
+                            </a>
+
+                        <?php endif; ?>
+
+                        <span>
+                            Page <?= (int)$contributionPage ?>
+                            of <?= (int)$totalContributionPages ?>
+                        </span>
+
+                        <?php if ($contributionPage < $totalContributionPages): ?>
+
+                            <a
+                                class="admin-user-cancel-button"
+                                href="plant_contribution_management.php?contribution_page=<?= $contributionPage + 1 ?>#contribution-management"
+                            >
+                                Next
+                            </a>
+
+                        <?php endif; ?>
+
+                    </div>
+
+                <?php endif; ?>
+
+            <?php endif; ?>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+

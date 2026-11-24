@@ -52,14 +52,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if (mysqli_stmt_fetch($adminStmt) && is_string($adminPassword)) {
                     $adminPasswordIsHashed = !empty(password_get_info($adminPassword)['algo']);
+                    $normalizedAdminPassword = strtolower($password);
+
                     $validAdminLogin = $adminPasswordIsHashed
-                        ? password_verify($password, $adminPassword)
-                        : hash_equals($adminPassword, $password);
+                        ? password_verify($normalizedAdminPassword, $adminPassword)
+                        : hash_equals($adminPassword, $normalizedAdminPassword);
                 }
                 mysqli_stmt_close($adminStmt);
 
                 if ($validAdminLogin && !$adminPasswordIsHashed) {
-                    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+                    $passwordHash = password_hash($normalizedAdminPassword, PASSWORD_DEFAULT);
                     $upgradeStmt = mysqli_prepare(
                         $conn,
                         'UPDATE `admin` SET password = ? WHERE admin_id = ?'
@@ -168,7 +170,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?>">
 
-<?php include __DIR__ . '/includes/header.php'; ?>
+<?php include __DIR__ . '/includes/header.inc'; ?>
 
 <main class="page_main contribution-main account-main">
     <div class="page-header account-intro">
@@ -204,6 +206,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <p class="form-prompt">New to WikiPlant? <a href="register.php">Create an account</a></p>
     </form>
 </main>
-<?php include __DIR__ . '/includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.inc'; ?>
 </body>
 </html>
+

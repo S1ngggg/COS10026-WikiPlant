@@ -22,6 +22,7 @@ $sections = [
 $error = '';
 $success = '';
 $user = null;
+$contributions = [];
 
 try {
     require __DIR__ . '/includes/db_connect.inc.php';
@@ -102,6 +103,52 @@ try {
             }
         }
     }
+
+        // Load contributions belonging to the logged-in user.
+    if ($section === 'contributions') {
+        $contributionStmt = mysqli_prepare(
+            $conn,
+            'SELECT contribute_id, plant_name, plant_category,
+                    other_category, status, submitted_at
+             FROM `contribute`
+             WHERE user_id = ?
+             ORDER BY submitted_at DESC'
+        );
+
+        if (!$contributionStmt) {
+            throw new RuntimeException('Unable to prepare contributions query.');
+        }
+
+        mysqli_stmt_bind_param($contributionStmt, 'i', $userId);
+
+        if (!mysqli_stmt_execute($contributionStmt)) {
+            mysqli_stmt_close($contributionStmt);
+            throw new RuntimeException('Unable to load contributions.');
+        }
+
+        mysqli_stmt_bind_result(
+            $contributionStmt,
+            $contributeId,
+            $plantName,
+            $plantCategory,
+            $otherCategory,
+            $status,
+            $submittedAt
+        );
+
+        while (mysqli_stmt_fetch($contributionStmt)) {
+            $contributions[] = [
+                'contribute_id' => $contributeId,
+                'plant_name' => $plantName,
+                'plant_category' => $plantCategory,
+                'other_category' => $otherCategory,
+                'status' => $status,
+                'submitted_at' => $submittedAt
+            ];
+        }
+
+        mysqli_stmt_close($contributionStmt);
+    }
     mysqli_close($conn);
 } catch (Throwable $exception) {
     error_log('Account error: ' . $exception->getMessage());
@@ -118,7 +165,7 @@ try {
     <link rel="stylesheet" href="css/style.css?v=member-account-1">
 </head>
 <body class="member-account-page">
-<?php include __DIR__ . '/includes/header.php'; ?>
+<?php include __DIR__ . '/includes/header.inc'; ?>
 <main class="member-account-main">
     <div class="member-account-intro">
         <p class="member-eyebrow">A LITTLE SPACE OF YOUR OWN</p>
@@ -163,17 +210,65 @@ try {
                 <div class="member-form-footer"><button class="member-primary" type="submit">Change Password &#8594;</button></div>
             </form>
             <?php elseif ($user && $section === 'contributions'): ?>
-            <div class="member-empty">
-                <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M32 54V29M32 40C13 40 10 26 11 16c15-1 23 8 21 24ZM32 31c0-16 10-22 23-22 1 14-7 24-23 22Z"/></svg>
-                <h3>Your field notes start here.</h3>
-                <p>No plant records are linked to your account yet.</p>
-                <p class="member-help">The contribution form is currently a preview. Personal records will be available when submissions are enabled.</p>
-                <a href="contribute.php" class="member-primary">Explore the contribution form &#8594;</a>
-            </div>
-            <?php endif; ?>
-        </section>
+
+    <?php if (empty($contributions)): ?>
+
+        <div class="member-empty">
+            <h3>Your field notes start here.</h3>
+            <p>You have not submitted any plant contributions yet.</p>
+            <a href="contribute.php" class="member-primary">
+                Submit a Plant Contribution &#8594;
+            </a>
+        </div>
+
+    <?php else: ?>
+
+        <p class="member-section-copy">
+            Here are the plant contributions submitted through your account.
+        </p>
+
+        <div class="member-contributions-list">
+
+            <?php foreach ($contributions as $contribution): ?>
+
+                <article class="member-contribution-item">
+
+                    <h3>
+                        <?= account_text($contribution['plant_name']) ?>
+                    </h3>
+
+                    <p>
+                        <strong>Category:</strong>
+                        <?= account_text($contribution['plant_category']) ?>
+
+                        <?php if ($contribution['plant_category'] === 'Others'
+                            && $contribution['other_category'] !== ''): ?>
+                            (<?= account_text($contribution['other_category']) ?>)
+                        <?php endif; ?>
+                    </p>
+
+                    <p>
+                        <strong>Submitted:</strong>
+                        <?= account_text($contribution['submitted_at']) ?>
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        <?= account_text(ucfirst($contribution['status'])) ?>
+                    </p>
+
+                </article>
+
+            <?php endforeach; ?>
+
+        </div>
+
+    <?php endif; ?>
+
+<?php endif; ?>
     </div>
 </main>
-<?php include __DIR__ . '/includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.inc'; ?>
 </body>
 </html>
+

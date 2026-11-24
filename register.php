@@ -4,6 +4,9 @@
 $pageTitle = 'Register - WikiPlant';
 $bodyClass = 'contribution-page account-page account-register';
 $cssVersion = 'account-paper-1';
+$oldValues = $_SESSION['register_form_values'] ?? [];
+$formError = $_SESSION['register_form_error'] ?? '';
+unset($_SESSION['register_form_values'], $_SESSION['register_form_error']);
 ?>
 
 <!DOCTYPE html>
@@ -19,8 +22,7 @@ $cssVersion = 'account-paper-1';
 
 <body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?>">
 
-<?php include __DIR__ . '/includes/header.php'; ?>
-<?php include __DIR__ . '/includes/db_connect.inc.php';?>
+<?php include __DIR__ . '/includes/header.inc'; ?>
 
 <main class="page_main contribution-main account-main">
 
@@ -38,7 +40,19 @@ $cssVersion = 'account-paper-1';
         </div>
     </div>
 
-    <form class="record-form account-form" action="process.php" method="post">
+    <?php if ($formError !== ''): ?>
+        <p class="admin-message" role="alert" style="max-width: 720px; margin: 0 auto 1.25rem; color: #b42318; background: #fef3f2; border: 1px solid #fecdca; padding: 0.75rem 1rem; border-radius: 8px;">
+            <?= htmlspecialchars($formError, ENT_QUOTES, 'UTF-8') ?>
+        </p>
+    <?php endif; ?>
+
+    <form class="record-form account-form" action="register_process.php" method="post">
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+        >
 
         <fieldset>
             <legend>Personal Details</legend>
@@ -55,6 +69,7 @@ $cssVersion = 'account-paper-1';
                         type="text"
                         id="firstName"
                         name="firstName"
+                        value="<?= htmlspecialchars($oldValues['firstName'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                         pattern="[A-Za-z\s]+"
                         maxlength="25"
                         title="Alphabetical characters only"
@@ -71,6 +86,7 @@ $cssVersion = 'account-paper-1';
                         type="text"
                         id="lastName"
                         name="lastName"
+                        value="<?= htmlspecialchars($oldValues['lastName'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                         pattern="[A-Za-z\s]+"
                         maxlength="25"
                         title="Alphabetical characters only"
@@ -91,6 +107,7 @@ $cssVersion = 'account-paper-1';
                         type="email"
                         id="regEmail"
                         name="regEmail"
+                        value="<?= htmlspecialchars($oldValues['regEmail'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                         placeholder="eg: abc@gmail.com"
                         required
                     >
@@ -105,10 +122,11 @@ $cssVersion = 'account-paper-1';
                         type="tel"
                         id="phoneNumber"
                         name="phoneNumber"
-                        pattern="\d{1,10}"
-                        maxlength="10"
+                        value="<?= htmlspecialchars($oldValues['phoneNumber'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                        pattern="\d{9,15}"
+                        maxlength="15"
                         placeholder="eg: 0123456789"
-                        title="Enter up to 10 digits"
+                        title="Enter 9 to 15 digits"
                         required
                     >
                 </div>
@@ -128,6 +146,7 @@ $cssVersion = 'account-paper-1';
                     type="text"
                     id="streetAddress"
                     name="streetAddress"
+                        value="<?= htmlspecialchars($oldValues['streetAddress'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                     maxlength="40"
                     required
                 >
@@ -144,6 +163,7 @@ $cssVersion = 'account-paper-1';
                         type="text"
                         id="cityTown"
                         name="cityTown"
+                        value="<?= htmlspecialchars($oldValues['cityTown'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                         maxlength="20"
                         required
                     >
@@ -156,20 +176,20 @@ $cssVersion = 'account-paper-1';
 
                     <select id="state" name="state" required>
                         <option value="">-- Select State --</option>
-                        <option value="Johor">Johor</option>
-                        <option value="Kedah">Kedah</option>
-                        <option value="Kelantan">Kelantan</option>
-                        <option value="Melaka">Melaka</option>
-                        <option value="Negeri Sembilan">Negeri Sembilan</option>
-                        <option value="Pahang">Pahang</option>
-                        <option value="Penang">Penang</option>
-                        <option value="Perak">Perak</option>
-                        <option value="Perlis">Perlis</option>
-                        <option value="Sabah">Sabah</option>
-                        <option value="Sarawak">Sarawak</option>
-                        <option value="Selangor">Selangor</option>
-                        <option value="Terengganu">Terengganu</option>
-                        <option value="WP">Federal Territories</option>
+                        <option value="Johor" <?= (($oldValues['state'] ?? '') === 'Johor') ? 'selected' : '' ?>>Johor</option>
+                        <option value="Kedah" <?= (($oldValues['state'] ?? '') === 'Kedah') ? 'selected' : '' ?>>Kedah</option>
+                        <option value="Kelantan" <?= (($oldValues['state'] ?? '') === 'Kelantan') ? 'selected' : '' ?>>Kelantan</option>
+                        <option value="Melaka" <?= (($oldValues['state'] ?? '') === 'Melaka') ? 'selected' : '' ?>>Melaka</option>
+                        <option value="Negeri Sembilan" <?= (($oldValues['state'] ?? '') === 'Negeri Sembilan') ? 'selected' : '' ?>>Negeri Sembilan</option>
+                        <option value="Pahang" <?= (($oldValues['state'] ?? '') === 'Pahang') ? 'selected' : '' ?>>Pahang</option>
+                        <option value="Penang" <?= (($oldValues['state'] ?? '') === 'Penang') ? 'selected' : '' ?>>Penang</option>
+                        <option value="Perak" <?= (($oldValues['state'] ?? '') === 'Perak') ? 'selected' : '' ?>>Perak</option>
+                        <option value="Perlis" <?= (($oldValues['state'] ?? '') === 'Perlis') ? 'selected' : '' ?>>Perlis</option>
+                        <option value="Sabah" <?= (($oldValues['state'] ?? '') === 'Sabah') ? 'selected' : '' ?>>Sabah</option>
+                        <option value="Sarawak" <?= (($oldValues['state'] ?? '') === 'Sarawak') ? 'selected' : '' ?>>Sarawak</option>
+                        <option value="Selangor" <?= (($oldValues['state'] ?? '') === 'Selangor') ? 'selected' : '' ?>>Selangor</option>
+                        <option value="Terengganu" <?= (($oldValues['state'] ?? '') === 'Terengganu') ? 'selected' : '' ?>>Terengganu</option>
+                        <option value="WP" <?= (($oldValues['state'] ?? '') === 'WP') ? 'selected' : '' ?>>Federal Territories</option>
                     </select>
                 </div>
 
@@ -182,6 +202,7 @@ $cssVersion = 'account-paper-1';
                         type="text"
                         id="postcode"
                         name="postcode"
+                        value="<?= htmlspecialchars($oldValues['postcode'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                         pattern="\d{5}"
                         maxlength="5"
                         title="Enter 5 digits"
@@ -204,8 +225,9 @@ $cssVersion = 'account-paper-1';
                     type="text"
                     id="logUser"
                     name="logUser"
+                        value="<?= htmlspecialchars($oldValues['logUser'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                     pattern="[A-Za-z\s]+"
-                    maxlength="10"
+                    maxlength="15"
                     title="Maximum 10 alphabetical characters only"
                     required
                 >
@@ -267,7 +289,13 @@ $cssVersion = 'account-paper-1';
 
 </main>
 
-<?php include __DIR__ . '/includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.inc'; ?>
 
 </body>
 </html>
+
+
+
+
+
+

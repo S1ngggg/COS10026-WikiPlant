@@ -1,4 +1,7 @@
-﻿
+<?php
+require_once __DIR__ . '/includes/session.php';
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -14,7 +17,7 @@
 
 <body class="contribution-page">
 
-    <?php include __DIR__ . '/includes/header.php'; ?>
+    <?php include __DIR__ . '/includes/header.inc'; ?>
 
     <main class="page_main contribution-main">
 
@@ -33,6 +36,11 @@
               method="post"
               enctype="multipart/form-data"
               class="record-form">
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+            >
 
             <fieldset>
                 <legend>Contributor Information</legend>
@@ -43,11 +51,12 @@
                     </label>
 
                     <input type="text"
-                           id="fullname"
-                           name="fullname"
-                           maxlength="25"
-                           title="Maximum 25 characters."
-                           required>
+                            id="fullname"
+                            name="fullname"
+                            value="<?= htmlspecialchars($_SESSION['username'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                            maxlength="25"
+                            title="Maximum 25 characters."
+                            required>
                 </div>
             </fieldset>
 
@@ -178,7 +187,8 @@
 
     </main>
 
-    <?php include __DIR__ . '/includes/footer.php'; ?>
+    <?php include __DIR__ . '/includes/footer.inc'; ?>
 
 </body>
 </html>
+

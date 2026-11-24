@@ -1,4 +1,4 @@
-
+﻿
 <?php
 require_once __DIR__ . '/session.php';
 
@@ -141,16 +141,18 @@ try {
             exit('Invalid security token.');
         }
 
-        $enquiryId = filter_var(
-            $_POST['enquiry_id'] ?? null,
-            FILTER_VALIDATE_INT
-        );
+        $rawEnquiryId = $_POST['enquiry_id'] ?? null;
+
+        $enquiryId = is_string($rawEnquiryId)
+            ? filter_var($rawEnquiryId, FILTER_VALIDATE_INT)
+            : false;
 
         $newStatus = $_POST['status'] ?? '';
 
         if (
             $enquiryId === false
             || $enquiryId < 1
+            || !is_string($newStatus)
             || !in_array(
                 $newStatus,
                 ['pending', 'responded', 'closed'],
@@ -185,13 +187,54 @@ try {
             );
         }
 
+        $updated = mysqli_stmt_affected_rows($updateStmt) === 1 ? 1 : 0;
+
         mysqli_stmt_close($updateStmt);
+
+        // Verify the enquiry exists if no row was changed.
+        if ($updated === 0) {
+            $checkStmt = mysqli_prepare(
+                $conn,
+                "SELECT `enquiry_id` FROM `enquiry` WHERE `enquiry_id` = ? LIMIT 1"
+            );
+
+            if (!$checkStmt) {
+                throw new RuntimeException(
+                    'Unable to verify enquiry record.'
+                );
+            }
+
+            mysqli_stmt_bind_param(
+                $checkStmt,
+                'i',
+                $enquiryId
+            );
+
+            if (!mysqli_stmt_execute($checkStmt)) {
+                throw new RuntimeException(
+                    'Unable to verify enquiry record.'
+                );
+            }
+
+            mysqli_stmt_bind_result($checkStmt, $existingEnquiryId);
+            $enquiryExists = mysqli_stmt_fetch($checkStmt) === true;
+
+            mysqli_stmt_close($checkStmt);
+
+            if (!$enquiryExists) {
+                mysqli_close($conn);
+                http_response_code(404);
+                exit('Enquiry record not found.');
+            }
+        }
+
         mysqli_close($conn);
 
         header(
             'Location: view_enquiry.php?page='
             . $currentPage
-            . '&updated=1'
+            . '&updated='
+            . $updated
         );
         exit;
     }
@@ -211,16 +254,18 @@ try {
             exit('Invalid security token.');
         }
 
-        $contributionId = filter_var(
-            $_POST['contribute_id'] ?? null,
-            FILTER_VALIDATE_INT
-        );
+        $rawContributionId = $_POST['contribute_id'] ?? null;
+
+        $contributionId = is_string($rawContributionId)
+            ? filter_var($rawContributionId, FILTER_VALIDATE_INT)
+            : false;
 
         $newStatus = $_POST['status'] ?? '';
 
         if (
             $contributionId === false
             || $contributionId < 1
+            || !is_string($newStatus)
             || !in_array(
                 $newStatus,
                 ['approved', 'rejected'],
@@ -233,7 +278,7 @@ try {
 
         $updateStmt = mysqli_prepare(
             $conn,
-            "UPDATE `contribute` SET `status` = ? WHERE `contribute_id` = ?"
+            "UPDATE `contribute` SET `status` = ? WHERE `contribute_id` = ? AND `status` = 'pending'"
         );
 
         if (!$updateStmt) {
@@ -255,13 +300,16 @@ try {
             );
         }
 
+        $updated = mysqli_stmt_affected_rows($updateStmt) === 1 ? 1 : 0;
+
         mysqli_stmt_close($updateStmt);
         mysqli_close($conn);
 
         header(
             'Location: view_contribute.php?page='
             . $currentPage
-            . '&updated=1'
+            . '&updated='
+            . $updated
         );
         exit;
     }
@@ -340,6 +388,42 @@ function record_escape($value): string
     );
 }
 
+// Validate contribution image path and actual file location.
+function record_contribution_image_exists(string $photoPath): bool
+{
+    if (!preg_match(
+        '~\Aimages/contributions/[a-f0-9]{32}\.(?:jpg|png|gif|webp)\z~i',
+        $photoPath
+    )) {
+        return false;
+    }
+
+    $projectRoot = dirname(__DIR__);
+
+    $imageRoot = realpath(
+        $projectRoot . DIRECTORY_SEPARATOR
+        . 'images' . DIRECTORY_SEPARATOR
+        . 'contributions'
+    );
+
+    $imageFile = realpath(
+        $projectRoot . DIRECTORY_SEPARATOR
+        . str_replace('/', DIRECTORY_SEPARATOR, $photoPath)
+    );
+
+    if (
+        $imageRoot === false
+        || $imageFile === false
+        || !is_file($imageFile)
+    ) {
+        return false;
+    }
+
+    $allowedPrefix = $imageRoot . DIRECTORY_SEPARATOR;
+
+    return strpos($imageFile, $allowedPrefix) === 0;
+}
+
 $adminUsername = (string) ($_SESSION['username'] ?? 'Admin');
 $adminInitial = strtoupper(substr($adminUsername, 0, 1));
 
@@ -349,7 +433,7 @@ $totalPages = max(
 );
 
 $pageTitle = $config['title'] . ' - WikiPlant';
-$cssVersion = 'admin-records-2';
+$cssVersion = 'admin-records-20261120';
 ?>
 
 <!DOCTYPE html>
@@ -377,7 +461,7 @@ $cssVersion = 'admin-records-2';
 
     <!-- Admin Sidebar -->
     <?php
-$adminSidebarActive = $recordType;
+$adminSidebarActive = ($recordType === 'contribute') ? 'plant-contribution' : $recordType;
 $adminSidebarMode = 'records';
 require __DIR__ . '/admin_sidebar.inc.php';
 ?>
@@ -409,18 +493,30 @@ require __DIR__ . '/admin_sidebar.inc.php';
 
         </header>
 
-        <!-- Success Message -->
+        <!-- Update Feedback Message -->
         <?php if (
             in_array($recordType, ['contribute', 'enquiry'], true)
             && isset($_GET['updated'])
-            && $_GET['updated'] === '1'
+            && in_array($_GET['updated'], ['0', '1'], true)
         ): ?>
 
-            <p class="admin-message" role="status">
+            <p class="admin-message" role="<?= $_GET['updated'] === '1' ? 'status' : 'alert' ?>">
 
-                <?= $recordType === 'contribute'
-                    ? 'Contribution status updated successfully.'
-                    : 'Enquiry status updated successfully.' ?>
+                <?php if ($_GET['updated'] === '1'): ?>
+
+                    <?= $recordType === 'contribute'
+                        ? 'Contribution status updated successfully.'
+                        : 'Enquiry status updated successfully.' ?>
+
+                <?php elseif ($recordType === 'contribute'): ?>
+
+                    Contribution was not updated. It may already have been reviewed or no longer exist.
+
+                <?php else: ?>
+
+                    Enquiry already has the selected status. No changes were made.
+
+                <?php endif; ?>
 
             </p>
 
@@ -429,7 +525,7 @@ require __DIR__ . '/admin_sidebar.inc.php';
         <!-- Records Table -->
         <section class="admin-table-card">
 
-            <div style="padding: 22px;">
+            <div class="admin-records-heading">
 
                 <h2>
                     <?= record_escape($config['title']) ?> Records
@@ -510,10 +606,7 @@ require __DIR__ . '/admin_sidebar.inc.php';
                                                 <?php if (
                                                     $recordType === 'contribute'
                                                     && $column === 'photo_path'
-                                                    && preg_match(
-                                                        '~\Aimages/contributions/[A-Za-z0-9._-]+\z~',
-                                                        $photoPath
-                                                    )
+                                                    && record_contribution_image_exists($photoPath)
                                                 ): ?>
 
                                                     <!-- Contribution Image Preview -->
@@ -527,7 +620,7 @@ require __DIR__ . '/admin_sidebar.inc.php';
                                                             src="<?= record_escape($photoPath) ?>"
                                                             alt="Plant photo for <?= record_escape($record['plant_name'] ?? 'contribution') ?>"
                                                             loading="lazy"
-                                                            style="width: 75px; height: 75px; object-fit: cover; border-radius: 8px;"
+                                                            class="admin-record-photo"
                                                         >
 
                                                     </a>
@@ -556,40 +649,50 @@ require __DIR__ . '/admin_sidebar.inc.php';
 
                                             <td>
 
-                                                <form
-                                                    method="post"
-                                                    action="view_contribute.php"
-                                                >
+                                                <?php if ($record['status'] === 'pending'): ?>
 
-                                                    <input
-                                                        type="hidden"
-                                                        name="csrf_token"
-                                                        value="<?= record_escape($_SESSION['csrf_token']) ?>"
+                                                    <form
+                                                        method="post"
+                                                        action="view_contribute.php"
                                                     >
 
-                                                    <input
-                                                        type="hidden"
-                                                        name="contribute_id"
-                                                        value="<?= (int) $record['contribute_id'] ?>"
-                                                    >
+                                                        <input
+                                                            type="hidden"
+                                                            name="csrf_token"
+                                                            value="<?= record_escape($_SESSION['csrf_token']) ?>"
+                                                        >
 
-                                                    <button
-                                                        type="submit"
-                                                        name="status"
-                                                        value="approved"
-                                                    >
-                                                        Approve
-                                                    </button>
+                                                        <input
+                                                            type="hidden"
+                                                            name="contribute_id"
+                                                            value="<?= (int) $record['contribute_id'] ?>"
+                                                        >
 
-                                                    <button
-                                                        type="submit"
-                                                        name="status"
-                                                        value="rejected"
-                                                    >
-                                                        Reject
-                                                    </button>
+                                                        <button
+                                                            type="submit"
+                                                            name="status"
+                                                            value="approved"
+                                                        >
+                                                            Approve
+                                                        </button>
 
-                                                </form>
+                                                        <button
+                                                            type="submit"
+                                                            name="status"
+                                                            value="rejected"
+                                                        >
+                                                            Reject
+                                                        </button>
+
+                                                    </form>
+
+                                                <?php else: ?>
+
+                                                    <span>
+                                                        <?= record_escape(ucfirst($record['status'])) ?>
+                                                    </span>
+
+                                                <?php endif; ?>
 
                                             </td>
 
@@ -697,3 +800,5 @@ require __DIR__ . '/admin_sidebar.inc.php';
 
 </body>
 </html>
+
+

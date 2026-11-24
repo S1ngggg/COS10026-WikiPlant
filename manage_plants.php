@@ -19,28 +19,66 @@ if (!$adminId || $adminId < 1) {
 }
 
 // Verify administrator account.
-$adminCheck = mysqli_prepare(
-    $conn,
-    'SELECT admin_id FROM `admin` WHERE admin_id = ? LIMIT 1'
-);
+$adminCheck = null;
+$adminExists = false;
 
-mysqli_stmt_bind_param($adminCheck, 'i', $adminId);
-mysqli_stmt_execute($adminCheck);
-mysqli_stmt_store_result($adminCheck);
+try {
+    $adminCheck = mysqli_prepare(
+        $conn,
+        'SELECT admin_id FROM `admin` WHERE admin_id = ? LIMIT 1'
+    );
 
-if (mysqli_stmt_num_rows($adminCheck) !== 1) {
+    if (!$adminCheck) {
+        throw new RuntimeException('Unable to prepare administrator verification.');
+    }
+
+    mysqli_stmt_bind_param($adminCheck, 'i', $adminId);
+    mysqli_stmt_execute($adminCheck);
+    mysqli_stmt_store_result($adminCheck);
+
+    $adminExists = mysqli_stmt_num_rows($adminCheck) === 1;
+
     mysqli_stmt_close($adminCheck);
+    $adminCheck = null;
+
+} catch (Throwable $exception) {
+
+    if ($adminCheck instanceof mysqli_stmt) {
+        mysqli_stmt_close($adminCheck);
+    }
+
+    error_log(
+        'Plant management admin authentication error: ' .
+        $exception->getMessage()
+    );
+
+    http_response_code(500);
+    exit('Unable to verify administrator access. Please try again later.');
+}
+
+if (!$adminExists) {
     unset($_SESSION['admin_id'], $_SESSION['username']);
     header('Location: login.php');
     exit;
 }
 
-mysqli_stmt_close($adminCheck);
-
 // Output escaping
 function plant_escape($value): string
 {
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
+}
+
+// Read a POST field only when its value is a string.
+function plant_post_string(string $key): string
+{
+    $value = $_POST[$key] ?? '';
+
+    if (!is_string($value)) {
+        http_response_code(400);
+        exit('Invalid form input.');
+    }
+
+    return trim($value);
 }
 
 // CSRF token
@@ -79,12 +117,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // ADD PLANT
         if ($action === 'add') {
 
-            $commonName = trim((string)($_POST['common_name'] ?? ''));
-            $scientificName = trim((string)($_POST['scientific_name'] ?? ''));
-            $family = trim((string)($_POST['family'] ?? ''));
-            $genus = trim((string)($_POST['genus'] ?? ''));
-            $description = trim((string)($_POST['description'] ?? ''));
-            $photoPath = trim((string)($_POST['photo_path'] ?? ''));
+            $commonName = plant_post_string('common_name');
+            $scientificName = plant_post_string('scientific_name');
+            $family = plant_post_string('family');
+            $genus = plant_post_string('genus');
+            $description = plant_post_string('description');
+            $photoPath = plant_post_string('photo_path');
+
+            // Validate the optional plant image path.
+            if ($photoPath !== '') {
+                $imageRoot = realpath(__DIR__ . '/images');
+
+                $imageFile = realpath(
+                    __DIR__ . DIRECTORY_SEPARATOR .
+                    str_replace('/', DIRECTORY_SEPARATOR, $photoPath)
+                );
+
+                $validImageFormat = preg_match(
+                    '#\Aimages/(?!.*(?:\A|/)\.\.(?:/|\z)).+\.(?:jpe?g|png|webp|gif|avif)\z#iD',
+                    $photoPath
+                ) === 1;
+
+                $validImageLocation = (
+                    $imageRoot !== false &&
+                    $imageFile !== false &&
+                    is_file($imageFile) &&
+                    strpos(
+                        $imageFile,
+                        $imageRoot . DIRECTORY_SEPARATOR
+                    ) === 0
+                );
+
+                if (!$validImageFormat || !$validImageLocation) {
+                    throw new RuntimeException(
+                        'Please provide a valid image path inside the images folder.'
+                    );
+                }
+            }
 
             if (
                 $commonName === '' ||
@@ -109,36 +178,114 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
             }
 
-            $stmt = mysqli_prepare(
-                $conn,
-                'INSERT INTO `plant`
-                (scientific_name, common_name, family, genus, description, photo_path)
-                VALUES (?, ?, ?, ?, ?, ?)'
-            );
-
-            mysqli_stmt_bind_param(
-                $stmt,
-                'ssssss',
-                $scientificName,
-                $commonName,
-                $family,
-                $genus,
-                $description,
-                $photoPath
-            );
-
-            if (!mysqli_stmt_execute($stmt)) {
-                throw new RuntimeException('Unable to add plant.');
+            // Create plant and activity log in one transaction.
+            if (!mysqli_begin_transaction($conn)) {
+                throw new RuntimeException('Unable to start plant transaction.');
             }
 
-            mysqli_stmt_close($stmt);
+            $stmt = null;
+            $logStmt = null;
+
+            try {
+                $stmt = mysqli_prepare(
+                    $conn,
+                    'INSERT INTO `plant`
+                    (
+                        scientific_name,
+                        common_name,
+                        plant_name,
+                        family,
+                        genus,
+                        description,
+                        photo_path
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?)'
+                );
+
+                if (!$stmt) {
+                    throw new RuntimeException('Unable to prepare plant insertion.');
+                }
+
+                mysqli_stmt_bind_param(
+                    $stmt,
+                    'sssssss',
+                    $scientificName,
+                    $commonName,
+                    $commonName,
+                    $family,
+                    $genus,
+                    $description,
+                    $photoPath
+                );
+
+                if (!mysqli_stmt_execute($stmt)) {
+                    throw new RuntimeException('Unable to add plant.');
+                }
+
+                $plantId = mysqli_insert_id($conn);
+
+                if ($plantId < 1) {
+                    throw new RuntimeException('Unable to retrieve new plant ID.');
+                }
+
+                mysqli_stmt_close($stmt);
+                $stmt = null;
+
+                $logAction = 'CREATE';
+
+                $logStmt = mysqli_prepare(
+                    $conn,
+                    'INSERT INTO `plant_management_log`
+                    (admin_id, plant_id, action, plant_name)
+                    VALUES (?, ?, ?, ?)'
+                );
+
+                if (!$logStmt) {
+                    throw new RuntimeException('Unable to prepare CREATE activity log.');
+                }
+
+                mysqli_stmt_bind_param(
+                    $logStmt,
+                    'iiss',
+                    $adminId,
+                    $plantId,
+                    $logAction,
+                    $commonName
+                );
+
+                if (!mysqli_stmt_execute($logStmt)) {
+                    throw new RuntimeException(
+                        'Unable to save CREATE activity log: ' .
+                        mysqli_stmt_error($logStmt)
+                    );
+                }
+
+                mysqli_stmt_close($logStmt);
+                $logStmt = null;
+
+                if (!mysqli_commit($conn)) {
+                    throw new RuntimeException('Unable to commit plant transaction.');
+                }
+
+            } catch (Throwable $exception) {
+
+                if ($logStmt instanceof mysqli_stmt) {
+                    mysqli_stmt_close($logStmt);
+                }
+
+                if ($stmt instanceof mysqli_stmt) {
+                    mysqli_stmt_close($stmt);
+                }
+
+                mysqli_rollback($conn);
+                throw $exception;
+            }
 
             $_SESSION['plant_management_message'] =
                 'Plant added successfully.';
 
             redirect_plants();
         }
-
         // UPDATE PLANT
         elseif ($action === 'update') {
 
@@ -147,12 +294,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 FILTER_VALIDATE_INT
             );
 
-            $commonName = trim((string)($_POST['common_name'] ?? ''));
-            $scientificName = trim((string)($_POST['scientific_name'] ?? ''));
-            $family = trim((string)($_POST['family'] ?? ''));
-            $genus = trim((string)($_POST['genus'] ?? ''));
-            $description = trim((string)($_POST['description'] ?? ''));
-            $photoPath = trim((string)($_POST['photo_path'] ?? ''));
+            $commonName = plant_post_string('common_name');
+            $scientificName = plant_post_string('scientific_name');
+            $family = plant_post_string('family');
+            $genus = plant_post_string('genus');
+            $description = plant_post_string('description');
+            $photoPath = plant_post_string('photo_path');
+
+            // Validate the optional plant image path.
+            if ($photoPath !== '') {
+                $imageRoot = realpath(__DIR__ . '/images');
+
+                $imageFile = realpath(
+                    __DIR__ . DIRECTORY_SEPARATOR .
+                    str_replace('/', DIRECTORY_SEPARATOR, $photoPath)
+                );
+
+                $validImageFormat = preg_match(
+                    '#\Aimages/(?!.*(?:\A|/)\.\.(?:/|\z)).+\.(?:jpe?g|png|webp|gif|avif)\z#iD',
+                    $photoPath
+                ) === 1;
+
+                $validImageLocation = (
+                    $imageRoot !== false &&
+                    $imageFile !== false &&
+                    is_file($imageFile) &&
+                    strpos(
+                        $imageFile,
+                        $imageRoot . DIRECTORY_SEPARATOR
+                    ) === 0
+                );
+
+                if (!$validImageFormat || !$validImageLocation) {
+                    throw new RuntimeException(
+                        'Please provide a valid image path inside the images folder.'
+                    );
+                }
+            }
 
             if (!$plantId || $plantId < 1) {
                 throw new RuntimeException('Invalid plant ID.');
@@ -181,56 +359,135 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
             }
 
-            $stmt = mysqli_prepare(
-                $conn,
-                'UPDATE `plant`
-                 SET scientific_name = ?,
-                     common_name = ?,
-                     family = ?,
-                     genus = ?,
-                     description = ?,
-                     photo_path = ?
-                 WHERE plant_id = ?'
-            );
-
-            mysqli_stmt_bind_param(
-                $stmt,
-                'ssssssi',
-                $scientificName,
-                $commonName,
-                $family,
-                $genus,
-                $description,
-                $photoPath,
-                $plantId
-            );
-
-            if (!mysqli_stmt_execute($stmt)) {
-                throw new RuntimeException('Unable to update plant.');
+            // Update plant and activity log in one transaction.
+            if (!mysqli_begin_transaction($conn)) {
+                throw new RuntimeException('Unable to start plant transaction.');
             }
 
-            if (mysqli_stmt_affected_rows($stmt) === 0) {
+            $stmt = null;
+            $check = null;
+            $logStmt = null;
 
-                $check = mysqli_prepare(
+            try {
+                $stmt = mysqli_prepare(
                     $conn,
-                    'SELECT plant_id FROM `plant` WHERE plant_id = ?'
+                    'UPDATE `plant`
+                    SET scientific_name = ?,
+                        common_name = ?,
+                        plant_name = ?,
+                        family = ?,
+                        genus = ?,
+                        description = ?,
+                        photo_path = ?
+                    WHERE plant_id = ?'
                 );
 
-                mysqli_stmt_bind_param($check, 'i', $plantId);
-                mysqli_stmt_execute($check);
-                mysqli_stmt_store_result($check);
-
-                $exists = mysqli_stmt_num_rows($check) === 1;
-
-                mysqli_stmt_close($check);
-
-                if (!$exists) {
-                    throw new RuntimeException('Plant record not found.');
+                if (!$stmt) {
+                    throw new RuntimeException('Unable to prepare plant update.');
                 }
+
+                mysqli_stmt_bind_param(
+                    $stmt,
+                    'sssssssi',
+                    $scientificName,
+                    $commonName,
+                    $commonName,
+                    $family,
+                    $genus,
+                    $description,
+                    $photoPath,
+                    $plantId
+                );
+
+                if (!mysqli_stmt_execute($stmt)) {
+                    throw new RuntimeException('Unable to update plant.');
+                }
+
+                if (mysqli_stmt_affected_rows($stmt) === 0) {
+                    mysqli_stmt_close($stmt);
+                    $stmt = null;
+
+                    $check = mysqli_prepare(
+                        $conn,
+                        'SELECT plant_id FROM `plant` WHERE plant_id = ?'
+                    );
+
+                    if (!$check) {
+                        throw new RuntimeException('Unable to verify plant record.');
+                    }
+
+                    mysqli_stmt_bind_param($check, 'i', $plantId);
+
+                    if (!mysqli_stmt_execute($check)) {
+                        throw new RuntimeException('Unable to verify plant record.');
+                    }
+
+                    mysqli_stmt_store_result($check);
+                    $exists = mysqli_stmt_num_rows($check) === 1;
+
+                    mysqli_stmt_close($check);
+                    $check = null;
+
+                    if (!$exists) {
+                        throw new RuntimeException('Plant record not found.');
+                    }
+                } else {
+                    mysqli_stmt_close($stmt);
+                    $stmt = null;
+                }
+
+                $logAction = 'UPDATE';
+
+                $logStmt = mysqli_prepare(
+                    $conn,
+                    'INSERT INTO `plant_management_log`
+                    (admin_id, plant_id, action, plant_name)
+                    VALUES (?, ?, ?, ?)'
+                );
+
+                if (!$logStmt) {
+                    throw new RuntimeException('Unable to prepare UPDATE activity log.');
+                }
+
+                mysqli_stmt_bind_param(
+                    $logStmt,
+                    'iiss',
+                    $adminId,
+                    $plantId,
+                    $logAction,
+                    $commonName
+                );
+
+                if (!mysqli_stmt_execute($logStmt)) {
+                    throw new RuntimeException(
+                        'Unable to save UPDATE activity log: ' .
+                        mysqli_stmt_error($logStmt)
+                    );
+                }
+
+                mysqli_stmt_close($logStmt);
+                $logStmt = null;
+
+                if (!mysqli_commit($conn)) {
+                    throw new RuntimeException('Unable to commit plant transaction.');
+                }
+
+            } catch (Throwable $exception) {
+                if ($logStmt instanceof mysqli_stmt) {
+                    mysqli_stmt_close($logStmt);
+                }
+
+                if ($check instanceof mysqli_stmt) {
+                    mysqli_stmt_close($check);
+                }
+
+                if ($stmt instanceof mysqli_stmt) {
+                    mysqli_stmt_close($stmt);
+                }
+
+                mysqli_rollback($conn);
+                throw $exception;
             }
-
-            mysqli_stmt_close($stmt);
-
             $_SESSION['plant_management_message'] =
                 'Plant updated successfully.';
 
@@ -249,23 +506,117 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Invalid plant ID.');
             }
 
-            $stmt = mysqli_prepare(
-                $conn,
-                'DELETE FROM `plant` WHERE plant_id = ?'
-            );
-
-            mysqli_stmt_bind_param($stmt, 'i', $plantId);
-
-            if (!mysqli_stmt_execute($stmt)) {
-                throw new RuntimeException('Unable to delete plant.');
+            // Delete plant and record activity in one transaction.
+            if (!mysqli_begin_transaction($conn)) {
+                throw new RuntimeException('Unable to start plant transaction.');
             }
 
-            if (mysqli_stmt_affected_rows($stmt) !== 1) {
-                throw new RuntimeException('Plant record not found.');
+            $checkStmt = null;
+            $deleteStmt = null;
+            $logStmt = null;
+
+            try {
+                // Retrieve the plant name before deleting the record.
+                $checkStmt = mysqli_prepare(
+                    $conn,
+                    'SELECT common_name FROM `plant` WHERE plant_id = ?'
+                );
+
+                if (!$checkStmt) {
+                    throw new RuntimeException('Unable to prepare plant lookup.');
+                }
+
+                mysqli_stmt_bind_param($checkStmt, 'i', $plantId);
+
+                if (!mysqli_stmt_execute($checkStmt)) {
+                    throw new RuntimeException('Unable to retrieve plant record.');
+                }
+
+                mysqli_stmt_bind_result($checkStmt, $deletedPlantName);
+
+                if (!mysqli_stmt_fetch($checkStmt)) {
+                    throw new RuntimeException('Plant record not found.');
+                }
+
+                mysqli_stmt_close($checkStmt);
+                $checkStmt = null;
+
+                // Delete the plant after retrieving its name.
+                $deleteStmt = mysqli_prepare(
+                    $conn,
+                    'DELETE FROM `plant` WHERE plant_id = ?'
+                );
+
+                if (!$deleteStmt) {
+                    throw new RuntimeException('Unable to prepare plant deletion.');
+                }
+
+                mysqli_stmt_bind_param($deleteStmt, 'i', $plantId);
+
+                if (!mysqli_stmt_execute($deleteStmt)) {
+                    throw new RuntimeException('Unable to delete plant.');
+                }
+
+                if (mysqli_stmt_affected_rows($deleteStmt) !== 1) {
+                    throw new RuntimeException('Plant record not found.');
+                }
+
+                mysqli_stmt_close($deleteStmt);
+                $deleteStmt = null;
+
+                // Record the deleted plant in the activity log.
+                $logAction = 'DELETE';
+
+                $logStmt = mysqli_prepare(
+                    $conn,
+                    'INSERT INTO `plant_management_log`
+                    (admin_id, plant_id, action, plant_name)
+                    VALUES (?, ?, ?, ?)'
+                );
+
+                if (!$logStmt) {
+                    throw new RuntimeException('Unable to prepare DELETE activity log.');
+                }
+
+                mysqli_stmt_bind_param(
+                    $logStmt,
+                    'iiss',
+                    $adminId,
+                    $plantId,
+                    $logAction,
+                    $deletedPlantName
+                );
+
+                if (!mysqli_stmt_execute($logStmt)) {
+                    throw new RuntimeException(
+                        'Unable to save DELETE activity log: ' .
+                        mysqli_stmt_error($logStmt)
+                    );
+                }
+
+                mysqli_stmt_close($logStmt);
+                $logStmt = null;
+
+                if (!mysqli_commit($conn)) {
+                    throw new RuntimeException('Unable to commit plant transaction.');
+                }
+
+            } catch (Throwable $exception) {
+                if ($checkStmt instanceof mysqli_stmt) {
+                    mysqli_stmt_close($checkStmt);
+                }
+
+                if ($deleteStmt instanceof mysqli_stmt) {
+                    mysqli_stmt_close($deleteStmt);
+                }
+
+                if ($logStmt instanceof mysqli_stmt) {
+                    mysqli_stmt_close($logStmt);
+                }
+
+                mysqli_rollback($conn);
+                throw $exception;
             }
-
-            mysqli_stmt_close($stmt);
-
             $_SESSION['plant_management_message'] =
                 'Plant deleted successfully.';
 
@@ -296,6 +647,7 @@ if (isset($_SESSION['plant_management_message'])) {
     unset($_SESSION['plant_management_message']);
 }
 
+try {
 // Load plant for editing.
 if (isset($_GET['edit'])) {
 
@@ -346,7 +698,14 @@ if (isset($_GET['edit'])) {
 }
 
 // Search plants.
-$search = trim((string)($_GET['search'] ?? ''));
+$searchValue = $_GET['search'] ?? '';
+
+if (!is_string($searchValue)) {
+    http_response_code(400);
+    exit('Invalid search input.');
+}
+
+$search = trim($searchValue);
 
 $plants = [];
 
@@ -428,6 +787,18 @@ if ($countResult) {
     $totalPlants = (int)$countRow['total'];
 }
 
+} catch (Throwable $exception) {
+
+    error_log(
+        'Plant management read error: ' .
+        $exception->getMessage()
+    );
+
+    $error = 'Unable to load plant information. Please try again later.';
+    $plants = [];
+    $totalPlants = 'Unavailable';
+}
+
 mysqli_close($conn);
 ?>
 
@@ -448,7 +819,7 @@ mysqli_close($conn);
 
     <!-- ADMIN SIDEBAR -->
     <?php
-$adminSidebarActive = 'manage-plants';
+$adminSidebarActive = 'plant';
 $adminSidebarMode = 'database';
 require 'includes/admin_sidebar.inc.php';
 ?>
@@ -817,7 +1188,7 @@ require 'includes/admin_sidebar.inc.php';
                                             ) ?>"
                                             width="55"
                                             height="55"
-                                            style="object-fit:cover;border-radius:5px;"
+                                            class="plant-management-photo"
                                         >
 
                                     <?php else: ?>
@@ -871,7 +1242,7 @@ require 'includes/admin_sidebar.inc.php';
                                         <form
                                             method="post"
                                             action="manage_plants.php"
-                                            onsubmit="return confirm('Are you sure you want to delete this plant?');"
+
                                         >
 
                                             <input

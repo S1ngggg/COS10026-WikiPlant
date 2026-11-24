@@ -91,42 +91,123 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `register` (
 // Table: contribute
 mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `contribute` (
     `contribute_id` INT AUTO_INCREMENT PRIMARY KEY,
+    `user_id` INT DEFAULT NULL,
     `contributor_name` VARCHAR(50) NOT NULL,
     `plant_name` VARCHAR(50) NOT NULL,
-    `plant_category` VARCHAR(30) DEFAULT 'Species',
+    `plant_category` VARCHAR(20) NOT NULL,
     `other_category` VARCHAR(25) DEFAULT NULL,
-    `photo_path` VARCHAR(255) DEFAULT NULL,
-    `comments` TEXT DEFAULT NULL,
-    `accuracy` VARCHAR(20) DEFAULT NULL,
+    `photo_path` VARCHAR(255) NOT NULL,
+    `comments` VARCHAR(500) NOT NULL,
+    `accuracy` VARCHAR(20) NOT NULL,
     `status` ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
-    `submitted_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    `submitted_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT `fk_contribute_user`
+        FOREIGN KEY (`user_id`)
+        REFERENCES `user` (`user_id`)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
 ) ENGINE=InnoDB;");
 
 // Migration: Add missing columns to existing contribute table
-$check = mysqli_query(
-    $conn,
-    "SHOW COLUMNS FROM `contribute` LIKE 'other_category'"
-);
-
+$check = mysqli_query($conn, "SHOW COLUMNS FROM `contribute` LIKE 'other_category'");
 if ($check && mysqli_num_rows($check) === 0) {
-    mysqli_query(
-        $conn,
-        "ALTER TABLE `contribute`
-         ADD `other_category` VARCHAR(25) DEFAULT NULL"
-    );
+    mysqli_query($conn, "ALTER TABLE `contribute` ADD `other_category` VARCHAR(25) DEFAULT NULL");
 }
 
+$check = mysqli_query($conn, "SHOW COLUMNS FROM `contribute` LIKE 'accuracy'");
+if ($check && mysqli_num_rows($check) === 0) {
+    mysqli_query($conn, "ALTER TABLE `contribute` ADD `accuracy` VARCHAR(20) DEFAULT NULL");
+}
+
+$check = mysqli_query($conn, "SHOW COLUMNS FROM `contribute` LIKE 'user_id'");
+if ($check && mysqli_num_rows($check) === 0) {
+    mysqli_query($conn, "ALTER TABLE `contribute` ADD `user_id` INT DEFAULT NULL AFTER `contribute_id`");
+}
+
+// Migration: Standardise contribute columns only when definitions differ
 $check = mysqli_query(
     $conn,
-    "SHOW COLUMNS FROM `contribute` LIKE 'accuracy'"
+    "SELECT COUNT(*) AS mismatch_count
+     FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = 'contribute'
+       AND (
+           (`COLUMN_NAME` = 'plant_category' AND (`DATA_TYPE` <> 'varchar' OR `CHARACTER_MAXIMUM_LENGTH` <> 20 OR `IS_NULLABLE` <> 'NO'))
+        OR (`COLUMN_NAME` = 'photo_path' AND (`DATA_TYPE` <> 'varchar' OR `CHARACTER_MAXIMUM_LENGTH` <> 255 OR `IS_NULLABLE` <> 'NO'))
+        OR (`COLUMN_NAME` = 'comments' AND (`DATA_TYPE` <> 'varchar' OR `CHARACTER_MAXIMUM_LENGTH` <> 500 OR `IS_NULLABLE` <> 'NO'))
+        OR (`COLUMN_NAME` = 'accuracy' AND (`DATA_TYPE` <> 'varchar' OR `CHARACTER_MAXIMUM_LENGTH` <> 20 OR `IS_NULLABLE` <> 'NO'))
+       )"
 );
 
-if ($check && mysqli_num_rows($check) === 0) {
-    mysqli_query(
-        $conn,
-        "ALTER TABLE `contribute`
-         ADD `accuracy` VARCHAR(20) DEFAULT NULL"
-    );
+if ($check) {
+    $row = mysqli_fetch_assoc($check);
+
+    if ((int)$row['mismatch_count'] > 0) {
+        $dataCheck = mysqli_query(
+            $conn,
+            "SELECT COUNT(*) AS invalid_rows
+             FROM `contribute`
+             WHERE `plant_category` IS NULL
+                OR CHAR_LENGTH(`plant_category`) > 20
+                OR `photo_path` IS NULL
+                OR `comments` IS NULL
+                OR CHAR_LENGTH(`comments`) > 500
+                OR `accuracy` IS NULL
+                OR CHAR_LENGTH(`accuracy`) > 20"
+        );
+
+        if ($dataCheck) {
+            $dataRow = mysqli_fetch_assoc($dataCheck);
+
+            if ((int)$dataRow['invalid_rows'] === 0) {
+                mysqli_query($conn, "ALTER TABLE `contribute`
+                    MODIFY `plant_category` VARCHAR(20) NOT NULL,
+                    MODIFY `photo_path` VARCHAR(255) NOT NULL,
+                    MODIFY `comments` VARCHAR(500) NOT NULL,
+                    MODIFY `accuracy` VARCHAR(20) NOT NULL");
+            }
+        }
+    }
+}
+
+// Migration: Add user foreign key only when it is missing and all references are valid
+$check = mysqli_query(
+    $conn,
+    "SELECT COUNT(*) AS fk_count
+     FROM information_schema.KEY_COLUMN_USAGE
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = 'contribute'
+       AND COLUMN_NAME = 'user_id'
+       AND REFERENCED_TABLE_NAME = 'user'
+       AND REFERENCED_COLUMN_NAME = 'user_id'"
+);
+
+if ($check) {
+    $row = mysqli_fetch_assoc($check);
+
+    if ((int)$row['fk_count'] === 0) {
+        $orphanCheck = mysqli_query(
+            $conn,
+            "SELECT COUNT(*) AS orphan_count
+             FROM `contribute` c
+             LEFT JOIN `user` u ON c.user_id = u.user_id
+             WHERE c.user_id IS NOT NULL
+               AND u.user_id IS NULL"
+        );
+
+        if ($orphanCheck) {
+            $orphanRow = mysqli_fetch_assoc($orphanCheck);
+
+            if ((int)$orphanRow['orphan_count'] === 0) {
+                mysqli_query($conn, "ALTER TABLE `contribute`
+                    ADD CONSTRAINT `fk_contribute_user`
+                    FOREIGN KEY (`user_id`)
+                    REFERENCES `user` (`user_id`)
+                    ON DELETE SET NULL
+                    ON UPDATE CASCADE");
+            }
+        }
+    }
 }
 
 // Table: enquiry
@@ -143,14 +224,78 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `enquiry` (
 ) ENGINE=InnoDB;");
 
 // Table: plant
+// Table: enquiry_rate_limit
+mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `enquiry_rate_limit` (
+    `rate_limit_id` INT AUTO_INCREMENT PRIMARY KEY,
+    `ip_hash` CHAR(64) NOT NULL UNIQUE,
+    `window_started_at` DATETIME NOT NULL,
+    `attempt_count` INT NOT NULL DEFAULT 0,
+    `blocked_until` DATETIME DEFAULT NULL,
+    `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;");
 mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `plant` (
     `plant_id` INT AUTO_INCREMENT PRIMARY KEY,
-    `scientific_name` VARCHAR(100) NOT NULL,
+    `scientific_name` VARCHAR(100) DEFAULT NULL,
     `common_name` VARCHAR(100) NOT NULL,
-    `family` VARCHAR(50) NOT NULL,
-    `genus` VARCHAR(50) NOT NULL,
+    `family` VARCHAR(50) DEFAULT NULL,
+    `genus` VARCHAR(50) DEFAULT NULL,
     `description` TEXT DEFAULT NULL,
+    `plant_name` VARCHAR(100) DEFAULT NULL,
+    `plant_category` VARCHAR(30) DEFAULT NULL,
+    `other_category` VARCHAR(25) DEFAULT NULL,
+    `comments` TEXT DEFAULT NULL,
     `photo_path` VARCHAR(255) DEFAULT NULL
 ) ENGINE=InnoDB;");
 
+
+// Migration: Ensure plant_name supports 100 characters.
+$plantNameColumnResult = mysqli_query(
+    $conn,
+    "SHOW COLUMNS FROM `plant` LIKE 'plant_name'"
+);
+
+if ($plantNameColumnResult) {
+
+    $plantNameColumn = mysqli_fetch_assoc($plantNameColumnResult);
+
+    if ($plantNameColumn) {
+
+        $columnType = strtolower($plantNameColumn['Type']);
+
+        if (
+            preg_match('/^varchar\((\d+)\)$/', $columnType, $matches) &&
+            (int)$matches[1] < 100
+        ) {
+            if (!mysqli_query(
+                $conn,
+                "ALTER TABLE `plant`
+                 MODIFY `plant_name` VARCHAR(100) DEFAULT NULL"
+            )) {
+                error_log(
+                    'Failed to migrate plant.plant_name: ' .
+                    mysqli_error($conn)
+                );
+            }
+        }
+    }
+
+    mysqli_free_result($plantNameColumnResult);
+}
+// Table: admin_activity_log
+mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `admin_activity_log` (
+    `log_id` INT AUTO_INCREMENT PRIMARY KEY,
+    `admin_id` INT NOT NULL,
+    `admin_username` VARCHAR(50) NOT NULL,
+    `module` VARCHAR(40) NOT NULL,
+    `action` VARCHAR(40) NOT NULL,
+    `target_type` VARCHAR(40) DEFAULT NULL,
+    `target_id` INT DEFAULT NULL,
+    `description` VARCHAR(255) NOT NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT `fk_admin_activity_log_admin`
+        FOREIGN KEY (`admin_id`)
+        REFERENCES `admin` (`admin_id`)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB;");
 ?>

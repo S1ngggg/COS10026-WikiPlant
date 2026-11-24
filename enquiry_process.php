@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/includes/session.php';
 
 // Only accept form submissions using POST
@@ -6,13 +6,47 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit('Please submit the enquiry form first.');
 }
 
-// Receive form data
-$firstName = trim((string) ($_POST['firstName'] ?? ''));
-$lastName = trim((string) ($_POST['lastName'] ?? ''));
-$email = trim((string) ($_POST['email'] ?? ''));
-$phoneNumber = trim((string) ($_POST['phoneNumber'] ?? ''));
-$category = trim((string) ($_POST['categories'] ?? ''));
-$comments = trim((string) ($_POST['problem_review'] ?? ''));
+// Validate CSRF token before processing form data.
+$sessionToken = $_SESSION['csrf_token'] ?? null;
+$submittedToken = $_POST['csrf_token'] ?? '';
+
+if (
+    !is_string($sessionToken) ||
+    !is_string($submittedToken) ||
+    !hash_equals($sessionToken, $submittedToken)
+) {
+    http_response_code(403);
+    exit('Invalid security token. Please refresh the page and try again.');
+}
+// Receive and validate form data types
+$inputFields = [
+    'firstName',
+    'lastName',
+    'email',
+    'phoneNumber',
+    'categories',
+    'problem_review'
+];
+
+$values = [];
+
+foreach ($inputFields as $field) {
+    $value = $_POST[$field] ?? '';
+
+    if (!is_string($value)) {
+        http_response_code(400);
+        exit("Error: Invalid form input.");
+    }
+
+    $values[$field] = trim($value);
+}
+
+$firstName = $values['firstName'];
+$lastName = $values['lastName'];
+$email = $values['email'];
+$phoneNumber = $values['phoneNumber'];
+$category = $values['categories'];
+$comments = $values['problem_review'];
 
 // Validate first name
 if (!preg_match('/\A[A-Za-z ]{1,25}\z/', $firstName)) {
@@ -55,7 +89,23 @@ if ($comments === '') {
 
 // Connect to MySQL Database
 require_once __DIR__ . '/includes/db_connect.inc.php';
+require_once __DIR__ . '/includes/enquiry_rate_limit.inc.php';
 
+$enquiryIpHash = getEnquiryIpHash();
+
+try {
+    if (!recordEnquirySubmission($conn, $enquiryIpHash)) {
+        mysqli_close($conn);
+        renderEnquiryBlockedPage();
+        exit;
+    }
+} catch (Throwable $e) {
+    error_log('Enquiry rate-limit error: ' . $e->getMessage());
+
+    mysqli_close($conn);
+    http_response_code(500);
+    exit('Unable to process your enquiry. Please try again later.');
+}
 try {
     // Prepare SQL INSERT statement
     $sql = "INSERT INTO `enquiry`
@@ -112,7 +162,7 @@ $cssVersion = 'account-paper-1';
 
 <body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?>">
 
-    <?php include __DIR__ . '/includes/header.php'; ?>
+    <?php include __DIR__ . '/includes/header.inc'; ?>
 
     <main class="page_main contribution-main account-main">
 
@@ -131,12 +181,14 @@ $cssVersion = 'account-paper-1';
 
         <div class="form-actions">
             <a href="index.php" class="btn btn-submit">Back to Home</a>
-            <a href="enquiry_form.php" class="btn btn-reset">Submit Another Enquiry</a>
+            <a href="enquiry.php" class="btn btn-reset">Submit Another Enquiry</a>
         </div>
 
     </main>
 
-    <?php include __DIR__ . '/includes/footer.php'; ?>
+    <?php include __DIR__ . '/includes/footer.inc'; ?>
 
 </body>
 </html>
+
+

@@ -1536,7 +1536,7 @@ body.contributor-page {
 .contributor-page .observation-comment-form select,
 .contributor-page .observation-comment-form textarea {
     width: 100%;
-    padding: 10px 12px;
+    padding: 6px 10px;
     border: 1px solid var(--line);
     border-radius: 5px;
     background: var(--paper-card);
@@ -2196,7 +2196,7 @@ body.contributor-page {
 }
 
 .contributor-page .styled_ul li::before {
-    content: "✓";
+    content: "";
 
     position: absolute;
     left: 0;
@@ -2573,7 +2573,7 @@ body.explorer-family-page .family-card:hover {
 
 body.explorer-family-page .family-card .distribution {
     margin: 0 0 8px;
-    padding: 10px 12px;
+    padding: 6px 10px;
     border-left: 3px solid var(--sage-deep);
     border-radius: 0 8px 8px 0;
     background: var(--paper-deep);
@@ -2662,7 +2662,7 @@ body.explorer-genus-page .genus-card>p {
 body.explorer-genus-page .genus-card>.distribution {
     grid-area: distribution;
     margin: 0;
-    padding: 10px 12px;
+    padding: 6px 10px;
     border-left: 3px solid var(--sage-deep);
     border-radius: 0 8px 8px 0;
     background: var(--paper-deep);
@@ -2756,7 +2756,7 @@ body.explorer-species-page .specimen-card>.rank-line {
 body.explorer-species-page .specimen-card>.distribution {
     grid-area: distribution;
     margin: 0;
-    padding: 10px 12px;
+    padding: 6px 10px;
     border-left: 3px solid var(--sage-deep);
     border-radius: 0 8px 8px 0;
     background: var(--paper-deep);
@@ -3715,7 +3715,7 @@ body.explorer-species-page .specimen-card .photo-lightbox>img {
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 3px;
-    padding: 10px 12px;
+    padding: 6px 10px;
 }
 
 .contribution-page textarea {
@@ -3908,7 +3908,8 @@ body.explorer-species-page .specimen-card .photo-lightbox>img {
 }
 
 .cta-text-box .cta-btn,
-.explorer-page .page-header .cta-btn {
+.explorer-page .page-header .cta-btn,
+.explorer-search-actions .cta-btn {
     display: inline-block;
     font-family: 'Work Sans', sans-serif;
     font-size: 1.05rem;
@@ -3923,7 +3924,8 @@ body.explorer-species-page .specimen-card .photo-lightbox>img {
 }
 
 .cta-text-box .cta-btn:hover,
-.explorer-page .page-header .cta-btn:hover {
+.explorer-page .page-header .cta-btn:hover,
+.explorer-search-actions .cta-btn:hover {
     background-color: var(--ink, #2B3323);
     border-color: var(--ink, #2B3323);
     transform: translateY(-2px);
@@ -6695,7 +6697,7 @@ body.about-sean-page {
 }
 
 /* ===================================================
-   How to Identify — 4-step process flow
+   How to Identify - 4-step process flow
    =================================================== */
 
 .how-to-identify {
@@ -7720,7 +7722,7 @@ body.about-sean-page {
 
 .admin-topbar {
     display: flex;
-    min-height: 64px;
+    min-height: 44px;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
@@ -8034,7 +8036,7 @@ body.about-sean-page {
 }
 
 .admin-data-table caption {
-    padding: 10px 12px;
+    padding: 6px 10px;
     background: #f4f6f7;
     color: #66757f;
     font-size: 11px;
@@ -9096,7 +9098,7 @@ body.about-sean-page {
 .explorer-search-field select {
     width: 100%;
     min-height: 45px;
-    padding: 10px 12px;
+    padding: 6px 10px;
     box-sizing: border-box;
     border: 1px solid var(--line);
     border-radius: 5px;
@@ -9284,5 +9286,2774 @@ body.about-sean-page {
 
     .enhancement-card h2 {
         font-size: 21px;
+    }
+}
+
+/* =========================================
+   PLANT & CONTRIBUTION MANAGEMENT
+========================================= */
+
+.admin-plant-contribution .admin-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+/* Plant Records table */
+.admin-plant-contribution .admin-table-scroll:not(#contribution-management .admin-table-scroll) .admin-data-table {
+    min-width: 900px;
+}
+
+/* Contribution Records table */
+.admin-plant-contribution #contribution-management .admin-data-table {
+    width: 100%;
+    min-width: 1120px;
+    table-layout: auto;
+}
+
+/* Prevent unnecessary word splitting */
+.admin-plant-contribution .admin-data-table td {
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+/* Keep status and review information on one line */
+.admin-plant-contribution #contribution-management .admin-data-table td:nth-child(6),
+.admin-plant-contribution #contribution-management .admin-data-table td:nth-child(7),
+.admin-plant-contribution #contribution-management .admin-data-table td:nth-child(9) {
+    white-space: nowrap;
+}
+
+/* Contribution review buttons */
+.admin-plant-contribution #contribution-management .admin-user-form-actions {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.admin-plant-contribution #contribution-management .admin-user-form-actions button {
+    width: 100%;
+    min-width: 0;
+    min-height: 32px;
+    padding: 6px 9px;
+    white-space: nowrap;
+    word-break: keep-all;
+}
+
+/* Plant Edit and Delete buttons */
+.admin-plant-contribution .admin-data-table td:last-child .admin-user-form-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.admin-plant-contribution .admin-data-table td:last-child .admin-user-form-actions button,
+.admin-plant-contribution .admin-data-table td:last-child .admin-user-form-actions a {
+    white-space: nowrap;
+    word-break: keep-all;
+}
+
+
+/* =========================================
+   ADMIN WORKSPACE - UNIFIED LAYOUT
+========================================= */
+
+.admin-workspace,
+.admin-plant-contribution .admin-workspace {
+    width: min(1800px, calc(100% - 94px));
+    max-width: 1800px;
+    margin-left: 94px;
+    margin-right: 0;
+    box-sizing: border-box;
+}
+
+/* Plant & Contribution compact layout */
+.admin-plant-contribution .admin-table-header {
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+}
+
+.admin-plant-contribution .admin-table-header h1 {
+    font-size: clamp(28px, 3vw, 34px);
+}
+
+.admin-plant-contribution .admin-user-form-card {
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.admin-plant-contribution .admin-user-list-card {
+    padding: 18px;
+}
+
+.admin-plant-contribution .admin-user-section-heading {
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.admin-plant-contribution .admin-user-section-heading h2 {
+    font-size: 22px;
+}
+
+.admin-plant-contribution .admin-user-form-grid {
+    gap: 14px 18px;
+}
+
+.admin-plant-contribution .admin-user-field {
+    gap: 6px;
+}
+
+.admin-plant-contribution .admin-user-field input,
+
+/* Plant Category - match the other admin form inputs */
+.admin-plant-contribution .admin-user-field select {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background-color: #fffdf7;
+    color: var(--ink);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    box-sizing: border-box;
+    transition: border-color .2s, box-shadow .2s;
+    cursor: pointer;
+}
+
+.admin-plant-contribution .admin-user-field select:focus {
+    border-color: var(--sage-deep);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(124, 148, 115, .15);
+}
+.admin-plant-contribution .admin-user-field textarea {
+    min-height: 40px;
+    padding: 9px 11px;
+}
+
+
+/* Plant Category - match the other admin form inputs */
+.admin-plant-contribution .admin-user-field select {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background-color: #fffdf7;
+    color: var(--ink);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    box-sizing: border-box;
+    transition: border-color .2s, box-shadow .2s;
+    cursor: pointer;
+}
+
+.admin-plant-contribution .admin-user-field select:focus {
+    border-color: var(--sage-deep);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(124, 148, 115, .15);
+}
+.admin-plant-contribution .admin-user-field textarea {
+    min-height: 84px;
+}
+
+.admin-plant-contribution .admin-user-form-actions {
+    gap: 9px;
+    margin-top: 18px;
+    padding-top: 14px;
+}
+
+.admin-plant-contribution .admin-table-scroll {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+}
+
+.admin-plant-contribution #contribution-management {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.admin-plant-contribution #contribution-management .admin-data-table {
+    width: 100%;
+    min-width: 1120px;
+    table-layout: auto;
+}
+
+.admin-plant-contribution .admin-data-table {
+    font-size: 12px;
+}
+
+.admin-plant-contribution .admin-data-table th,
+.admin-plant-contribution .admin-data-table td {
+    padding: 10px 11px;
+}
+
+.admin-plant-contribution #contribution-management .admin-data-table {
+    min-width: 1120px;
+}
+
+.admin-plant-contribution .admin-data-table img {
+    width: 58px;
+    height: 58px;
+}
+
+/* Tablet and mobile workspace */
+@media (max-width: 760px) {
+    .admin-workspace,
+    .admin-plant-contribution .admin-workspace {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 76px 18px 36px;
+    }
+
+    .admin-plant-contribution .admin-user-form-card,
+    .admin-plant-contribution .admin-user-list-card {
+        padding: 16px;
+    }
+
+    .admin-plant-contribution .admin-user-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-plant-contribution .admin-user-address,
+    .admin-plant-contribution .admin-user-password {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-workspace,
+    .admin-plant-contribution .admin-workspace {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .admin-plant-contribution .admin-user-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+.admin-nav-state,
+.admin-nav-toggle,
+.admin-nav-backdrop {
+    display: none;
+}
+
+@media (max-width: 760px) {
+
+    .admin-nav-toggle {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        z-index: 220;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 94px;
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--paper-card);
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .admin-nav-toggle:focus-visible {
+        outline: 2px solid var(--sage-deep);
+        outline-offset: 3px;
+    }
+
+    .admin-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 202;
+        width: min(280px, 85vw);
+        overflow-y: auto;
+        transform: translateX(-100%);
+        transition: transform .25s ease;
+        box-shadow: none;
+    }
+
+    .admin-sidebar-account,
+    .admin-side-link {
+        min-height: 54px;
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 14px;
+        padding: 12px 18px;
+        font-size: 13px;
+        text-align: left;
+    }
+
+    .admin-sidebar-account {
+        min-height: 76px;
+    }
+
+    .admin-side-link svg {
+        flex: 0 0 24px;
+    }
+
+    .admin-sidebar-bottom {
+        padding-bottom: 12px;
+    }
+
+    .admin-sidebar-bottom form {
+        width: 100%;
+    }
+
+    .admin-sidebar-bottom .admin-side-link {
+        display: flex;
+        text-align: left;
+    }
+
+    .admin-nav-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 201;
+        display: block;
+        background: rgba(0, 0, 0, .45);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .25s ease, visibility .25s ease;
+    }
+
+    .admin-nav-state:checked ~ .admin-sidebar {
+        transform: translateX(0);
+        box-shadow: 8px 0 28px rgba(0, 0, 0, .18);
+    }
+
+    .admin-nav-state:checked ~ .admin-nav-backdrop {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .admin-nav-state:focus-visible ~ .admin-nav-toggle {
+        outline: 2px solid var(--sage-deep);
+        outline-offset: 3px;
+    }
+
+    .admin-workspace {
+        margin-left: 0;
+        padding: 76px 18px 42px;
+    }
+
+    .admin-nav-state:checked {
+        position: fixed;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-sidebar,
+    .admin-nav-backdrop {
+        transition: none;
+    }
+}
+
+
+/* ADMIN HAMBURGER ACCESSIBILITY FIX */
+@media (max-width: 760px) {
+    .admin-nav-state,
+    .admin-nav-state:checked {
+        display: block;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+}
+
+
+
+
+
+
+/* =========================================
+   PLANT & CONTRIBUTION - HORIZONTAL OVERFLOW FIX
+========================================= */
+
+body.admin-plant-contribution {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+body.admin-plant-contribution .admin-shell {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+body.admin-plant-contribution .admin-workspace {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+body.admin-plant-contribution .admin-table-card {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+body.admin-plant-contribution .admin-table-scroll {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+body.admin-plant-contribution #contribution-management .admin-data-table {
+    width: 100%;
+    min-width: 1120px;
+}
+
+
+
+
+/* =========================================
+   FINAL CONTRIBUTION TABLE LAYOUT
+========================================= */
+
+body.admin-plant-contribution #contribution-management .admin-table-scroll {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    box-sizing: border-box;
+}
+
+body.admin-plant-contribution #contribution-management table.admin-data-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+body.admin-plant-contribution #contribution-management .admin-data-table th,
+body.admin-plant-contribution #contribution-management .admin-data-table td {
+    box-sizing: border-box;
+    padding: 10px 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    vertical-align: middle;
+}
+
+/* Allocate all nine columns */
+body.admin-plant-contribution #contribution-management .admin-data-table th:nth-child(1),
+body.admin-plant-contribution #contribution-management .admin-data-table td:nth-child(1) {
+    width: 5%;
+}
+
+body.admin-plant-contribution #contribution-management .admin-data-table th:nth-child(2),
+body.admin-plant-contribution #contribution-management .admin-data-table td:nth-child(2) {
+    width: 12%;
+}
+
+body.admin-plant-contribution #contribution-management .admin-data-table th:nth-child(3),
+body.admin-plant-contribution #contribution-management .admin-data-table td:nth-child(3) {
+    width: 15%;
+}
+
+body.admin-plant-contribution #contribution-management .admin-data-table th:nth-child(4),
+body.admin-plant-contribution #contribution-management .admin-data-table td:nth-child(4) {
+    width: 9%;
+}
+
+body.admin-plant-contribution #contribution-management .admin-data-table th:nth-child(5),
+body.admin-plant-contribution #contribution-management .admin-data-table td:nth-child(5) {
+    width: 17%;
+}
+
+body.admin-plant-contribution #contribution-management .admin-data-table th:nth-child(6),
+body.admin-plant-contribution #contribution-management .admin-data-table td:nth-child(6) {
+    width: 9%;
+}
+
+body.admin-plant-contribution #contribution-management .admin-data-table th:nth-child(7),
+body.admin-plant-contribution #contribution-management .admin-data-table td:nth-child(7) {
+    width: 8%;
+}
+
+body.admin-plant-contribution #contribution-management .admin-data-table th:nth-child(8),
+body.admin-plant-contribution #contribution-management .admin-data-table td:nth-child(8) {
+    width: 15%;
+}
+
+body.admin-plant-contribution #contribution-management .admin-data-table th:nth-child(9),
+body.admin-plant-contribution #contribution-management .admin-data-table td:nth-child(9) {
+    width: 10%;
+}
+
+/* Contribution photos */
+body.admin-plant-contribution #contribution-management .admin-data-table img {
+    display: block;
+    width: 58px;
+    height: 58px;
+    max-width: 100%;
+    object-fit: cover;
+}
+
+/* Review buttons */
+body.admin-plant-contribution #contribution-management .admin-user-form-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+body.admin-plant-contribution #contribution-management .admin-user-form-actions button {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 32px;
+    padding: 6px 4px;
+    box-sizing: border-box;
+    font-size: 11px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Keep horizontal scrolling available on narrow screens */
+@media (max-width: 760px) {
+    body.admin-plant-contribution #contribution-management table.admin-data-table {
+        min-width: 980px;
+    }
+}
+
+
+/* CONTRIBUTION TABLE - FINAL COLUMN REFINEMENT */
+
+body.admin-plant-contribution #contribution-management table.admin-data-table th:nth-child(2),
+body.admin-plant-contribution #contribution-management table.admin-data-table td:nth-child(2) {
+    width: 11%;
+}
+
+body.admin-plant-contribution #contribution-management table.admin-data-table th:nth-child(3),
+body.admin-plant-contribution #contribution-management table.admin-data-table td:nth-child(3) {
+    width: 14%;
+}
+
+body.admin-plant-contribution #contribution-management table.admin-data-table th:nth-child(5),
+body.admin-plant-contribution #contribution-management table.admin-data-table td:nth-child(5) {
+    width: 15%;
+}
+
+body.admin-plant-contribution #contribution-management table.admin-data-table th:nth-child(8),
+body.admin-plant-contribution #contribution-management table.admin-data-table td:nth-child(8) {
+    width: 14%;
+}
+
+body.admin-plant-contribution #contribution-management table.admin-data-table th:nth-child(9),
+body.admin-plant-contribution #contribution-management table.admin-data-table td:nth-child(9) {
+    width: 15%;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+
+
+/* =========================================
+   ADMIN SIDEBAR - BOTTOM BUTTON CONSISTENCY
+========================================= */
+
+.admin-sidebar-bottom > .admin-side-link,
+.admin-sidebar-bottom form > .admin-side-link {
+    display: flex;
+    width: 100%;
+    min-height: 72px;
+    box-sizing: border-box;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 10px 6px;
+    font-family: 'Work Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.admin-sidebar-bottom .admin-side-link svg {
+    display: block;
+    flex: 0 0 25px;
+    width: 25px;
+    height: 25px;
+}
+
+/* Preserve the mobile expanded-sidebar layout */
+@media (max-width: 760px) {
+    .admin-sidebar-bottom > .admin-side-link,
+    .admin-sidebar-bottom form > .admin-side-link {
+        min-height: 54px;
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 14px;
+        padding: 12px 18px;
+        font-size: 14px;
+        text-align: left;
+    }
+}
+
+
+/* =========================================
+   ADMIN TABLE FIT-TO-WIDTH FIX 20261120
+   Keep admin tables within the workspace.
+========================================= */
+
+/* USERS */
+body.admin-user-management .admin-user-list-card .admin-table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+body.admin-user-management .admin-user-list-card table.admin-data-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+body.admin-user-management .admin-user-list-card .admin-data-table th,
+body.admin-user-management .admin-user-list-card .admin-data-table td {
+    padding: 10px 6px;
+    font-size: 11px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    vertical-align: top;
+}
+
+body.admin-user-management .admin-user-list-card .admin-data-table th:nth-child(1),
+body.admin-user-management .admin-user-list-card .admin-data-table td:nth-child(1) {
+    width: 7%;
+}
+
+body.admin-user-management .admin-user-list-card .admin-data-table th:nth-child(2),
+body.admin-user-management .admin-user-list-card .admin-data-table td:nth-child(2) {
+    width: 12%;
+}
+
+body.admin-user-management .admin-user-list-card .admin-data-table th:nth-child(3),
+body.admin-user-management .admin-user-list-card .admin-data-table td:nth-child(3) {
+    width: 17%;
+}
+
+body.admin-user-management .admin-user-list-card .admin-data-table th:nth-child(4),
+body.admin-user-management .admin-user-list-card .admin-data-table td:nth-child(4) {
+    width: 12%;
+}
+
+body.admin-user-management .admin-user-list-card .admin-data-table th:nth-child(5),
+body.admin-user-management .admin-user-list-card .admin-data-table td:nth-child(5) {
+    width: 19%;
+}
+
+body.admin-user-management .admin-user-list-card .admin-data-table th:nth-child(6),
+body.admin-user-management .admin-user-list-card .admin-data-table td:nth-child(6) {
+    width: 17%;
+}
+
+body.admin-user-management .admin-user-list-card .admin-data-table th:nth-child(7),
+body.admin-user-management .admin-user-list-card .admin-data-table td:nth-child(7) {
+    width: 16%;
+}
+
+body.admin-user-management .admin-user-list-card .admin-user-form-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+}
+
+body.admin-user-management .admin-user-list-card .admin-user-form-actions form,
+body.admin-user-management .admin-user-list-card .admin-user-form-actions a,
+body.admin-user-management .admin-user-list-card .admin-user-form-actions button {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 7px 4px;
+    font-size: 10px;
+    text-align: center;
+}
+
+/* REGISTRATIONS AND ENQUIRIES */
+body.admin-records-page .admin-table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+body.admin-records-page table.admin-data-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+body.admin-records-page .admin-data-table th,
+body.admin-records-page .admin-data-table td {
+    padding: 9px 5px;
+    font-size: 10px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    vertical-align: top;
+}
+
+/* Registration table: 11 columns */
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) th:nth-child(1),
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) td:nth-child(1) {
+    width: 5%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) th:nth-child(2),
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) td:nth-child(2),
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) th:nth-child(3),
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) td:nth-child(3) {
+    width: 8%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) th:nth-child(4),
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) td:nth-child(4) {
+    width: 10%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) th:nth-child(5),
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) td:nth-child(5) {
+    width: 13%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) th:nth-child(6),
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) td:nth-child(6) {
+    width: 9%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) th:nth-child(7),
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) td:nth-child(7) {
+    width: 13%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) th:nth-child(8),
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) td:nth-child(8) {
+    width: 10%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) th:nth-child(9),
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) td:nth-child(9) {
+    width: 7%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) th:nth-child(10),
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) td:nth-child(10) {
+    width: 7%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) th:nth-child(11),
+body.admin-records-page .admin-data-table:has(th:nth-child(11)) td:nth-child(11) {
+    width: 10%;
+}
+
+/* Enquiry table: 9 columns */
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) th:nth-child(1),
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) td:nth-child(1) {
+    width: 6%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) th:nth-child(2),
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) td:nth-child(2),
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) th:nth-child(3),
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) td:nth-child(3) {
+    width: 9%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) th:nth-child(4),
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) td:nth-child(4) {
+    width: 15%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) th:nth-child(5),
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) td:nth-child(5) {
+    width: 12%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) th:nth-child(6),
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) td:nth-child(6) {
+    width: 10%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) th:nth-child(7),
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) td:nth-child(7) {
+    width: 19%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) th:nth-child(8),
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) td:nth-child(8) {
+    width: 9%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) th:nth-child(9),
+body.admin-records-page .admin-data-table:has(th:nth-child(9)):not(:has(th:nth-child(11))) td:nth-child(9) {
+    width: 11%;
+}
+
+/* PLANT RECORDS */
+body.admin-plant-contribution #plant-records .admin-table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+body.admin-plant-contribution #plant-records table.admin-data-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+body.admin-plant-contribution #plant-records .admin-data-table th,
+body.admin-plant-contribution #plant-records .admin-data-table td {
+    padding: 9px 5px;
+    font-size: 10px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    vertical-align: top;
+}
+
+body.admin-plant-contribution #plant-records .admin-data-table th:nth-child(1),
+body.admin-plant-contribution #plant-records .admin-data-table td:nth-child(1) {
+    width: 7%;
+}
+
+body.admin-plant-contribution #plant-records .admin-data-table th:nth-child(2),
+body.admin-plant-contribution #plant-records .admin-data-table td:nth-child(2) {
+    width: 9%;
+}
+
+body.admin-plant-contribution #plant-records .admin-data-table th:nth-child(3),
+body.admin-plant-contribution #plant-records .admin-data-table td:nth-child(3) {
+    width: 13%;
+}
+
+body.admin-plant-contribution #plant-records .admin-data-table th:nth-child(4),
+body.admin-plant-contribution #plant-records .admin-data-table td:nth-child(4) {
+    width: 17%;
+}
+
+body.admin-plant-contribution #plant-records .admin-data-table th:nth-child(5),
+body.admin-plant-contribution #plant-records .admin-data-table td:nth-child(5) {
+    width: 13%;
+}
+
+body.admin-plant-contribution #plant-records .admin-data-table th:nth-child(6),
+body.admin-plant-contribution #plant-records .admin-data-table td:nth-child(6) {
+    width: 10%;
+}
+
+body.admin-plant-contribution #plant-records .admin-data-table th:nth-child(7),
+body.admin-plant-contribution #plant-records .admin-data-table td:nth-child(7) {
+    width: 19%;
+}
+
+body.admin-plant-contribution #plant-records .admin-data-table th:nth-child(8),
+body.admin-plant-contribution #plant-records .admin-data-table td:nth-child(8) {
+    width: 12%;
+}
+
+
+/* =========================================
+   USER DIRECTORY POLISH 20261120
+   Scoped only to Registered User Accounts
+========================================= */
+
+body.admin-user-management .admin-user-list-card {
+    padding: 24px;
+    border-radius: 12px;
+}
+
+body.admin-user-management .admin-user-list-card
+.admin-user-section-heading {
+    margin-bottom: 20px;
+    align-items: center;
+}
+
+body.admin-user-management .admin-user-list-card
+.admin-user-section-heading h2 {
+    margin-bottom: 7px;
+    font-size: clamp(22px, 2vw, 27px);
+}
+
+body.admin-user-management .admin-user-list-card
+.admin-user-count {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Table layout */
+body.admin-user-management .admin-user-list-card
+.admin-table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden !important;
+    border: 1px solid var(--line, #ded3b5);
+    border-radius: 7px;
+}
+
+body.admin-user-management .admin-user-list-card
+table.admin-data-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+/* Column proportions */
+body.admin-user-management .admin-user-list-card
+.admin-data-table th:nth-child(1),
+body.admin-user-management .admin-user-list-card
+.admin-data-table td:nth-child(1) {
+    width: 7%;
+}
+
+body.admin-user-management .admin-user-list-card
+.admin-data-table th:nth-child(2),
+body.admin-user-management .admin-user-list-card
+.admin-data-table td:nth-child(2) {
+    width: 11%;
+}
+
+body.admin-user-management .admin-user-list-card
+.admin-data-table th:nth-child(3),
+body.admin-user-management .admin-user-list-card
+.admin-data-table td:nth-child(3) {
+    width: 20%;
+}
+
+body.admin-user-management .admin-user-list-card
+.admin-data-table th:nth-child(4),
+body.admin-user-management .admin-user-list-card
+.admin-data-table td:nth-child(4) {
+    width: 12%;
+}
+
+body.admin-user-management .admin-user-list-card
+.admin-data-table th:nth-child(5),
+body.admin-user-management .admin-user-list-card
+.admin-data-table td:nth-child(5) {
+    width: 19%;
+}
+
+body.admin-user-management .admin-user-list-card
+.admin-data-table th:nth-child(6),
+body.admin-user-management .admin-user-list-card
+.admin-data-table td:nth-child(6) {
+    width: 16%;
+}
+
+body.admin-user-management .admin-user-list-card
+.admin-data-table th:nth-child(7),
+body.admin-user-management .admin-user-list-card
+.admin-data-table td:nth-child(7) {
+    width: 15%;
+}
+
+/* Table cells */
+body.admin-user-management .admin-user-list-card
+.admin-data-table th,
+body.admin-user-management .admin-user-list-card
+.admin-data-table td {
+    box-sizing: border-box;
+    padding: 13px 9px;
+    font-size: 12px;
+    line-height: 1.55;
+    vertical-align: middle;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+body.admin-user-management .admin-user-list-card
+.admin-data-table th {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+body.admin-user-management .admin-user-list-card
+.admin-data-table tbody tr {
+    transition: background-color 0.18s ease;
+}
+
+body.admin-user-management .admin-user-list-card
+.admin-data-table tbody tr:nth-child(even) {
+    background-color: rgba(125, 148, 116, 0.055);
+}
+
+body.admin-user-management .admin-user-list-card
+.admin-data-table tbody tr:hover {
+    background-color: rgba(125, 148, 116, 0.12);
+}
+
+/* Compact Edit and Delete actions */
+body.admin-user-management .admin-user-list-card
+.admin-data-table td:last-child
+.admin-user-form-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 7px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+body.admin-user-management .admin-user-list-card
+.admin-data-table td:last-child
+.admin-user-form-actions form {
+    display: inline-flex;
+    flex: 0 1 auto;
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0;
+}
+
+body.admin-user-management .admin-user-list-card
+.admin-data-table td:last-child
+.admin-user-form-actions a,
+body.admin-user-management .admin-user-list-card
+.admin-data-table td:last-child
+.admin-user-form-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto !important;
+    min-width: 58px;
+    min-height: 31px;
+    margin: 0 !important;
+    padding: 6px 10px !important;
+    border-radius: 5px;
+    font-size: 10px !important;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+/* Slightly tighter spacing on smaller screens */
+@media (max-width: 1000px) {
+    body.admin-user-management .admin-user-list-card {
+        padding: 16px;
+    }
+
+    body.admin-user-management .admin-user-list-card
+    .admin-data-table th,
+    body.admin-user-management .admin-user-list-card
+    .admin-data-table td {
+        padding: 10px 5px;
+        font-size: 10px;
+    }
+
+    body.admin-user-management .admin-user-list-card
+    .admin-data-table td:last-child
+    .admin-user-form-actions {
+        gap: 4px;
+    }
+
+    body.admin-user-management .admin-user-list-card
+    .admin-data-table td:last-child
+    .admin-user-form-actions a,
+    body.admin-user-management .admin-user-list-card
+    .admin-data-table td:last-child
+    .admin-user-form-actions button {
+        min-width: 48px;
+        padding: 5px 6px !important;
+        font-size: 9px !important;
+    }
+}
+
+
+/* =========================================
+   PLANT CONTRIBUTION UI POLISH 20261120
+   Presentation only - existing PHP workflows preserved
+========================================= */
+
+body.admin-plant-contribution .admin-table-card {
+    border-radius: 12px;
+}
+
+body.admin-plant-contribution .admin-user-section-heading {
+    margin-bottom: 18px;
+}
+
+body.admin-plant-contribution .admin-user-section-heading h2 {
+    line-height: 1.25;
+}
+
+/* Add / Edit Plant form spacing */
+body.admin-plant-contribution .admin-user-form-card form {
+    row-gap: 14px;
+}
+
+body.admin-plant-contribution .admin-user-form-card textarea {
+    min-height: 105px;
+}
+
+/* Plant Records search: input and buttons on one row */
+body.admin-plant-contribution #plant-records > form.admin-user-form-actions {
+    display: grid !important;
+    grid-template-columns: minmax(220px, 1fr) auto auto;
+    align-items: end;
+    gap: 10px;
+    margin: 18px 0 16px;
+    padding: 0;
+    border: 0;
+}
+
+body.admin-plant-contribution #plant-records > form.admin-user-form-actions
+.admin-user-field {
+    min-width: 0;
+    margin: 0;
+}
+
+body.admin-plant-contribution #plant-records > form.admin-user-form-actions
+.admin-user-field input {
+    width: 100%;
+    min-width: 0;
+}
+
+body.admin-plant-contribution #plant-records > form.admin-user-form-actions
+.admin-user-primary-button,
+body.admin-plant-contribution #plant-records > form.admin-user-form-actions
+.admin-user-cancel-button {
+    width: auto;
+    min-width: 88px;
+    min-height: 42px;
+    margin: 0;
+    padding: 10px 18px;
+    white-space: nowrap;
+}
+
+/* Plant Records table: fit the available workspace */
+body.admin-plant-contribution #plant-records .admin-table-scroll {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden !important;
+}
+
+body.admin-plant-contribution #plant-records table.admin-data-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100%;
+    table-layout: fixed;
+}
+
+body.admin-plant-contribution #plant-records table.admin-data-table th,
+body.admin-plant-contribution #plant-records table.admin-data-table td {
+    padding: 11px 8px;
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    vertical-align: middle;
+}
+
+body.admin-plant-contribution #plant-records table.admin-data-table th:nth-child(1),
+body.admin-plant-contribution #plant-records table.admin-data-table td:nth-child(1) {
+    width: 7%;
+}
+
+body.admin-plant-contribution #plant-records table.admin-data-table th:nth-child(2),
+body.admin-plant-contribution #plant-records table.admin-data-table td:nth-child(2) {
+    width: 10%;
+}
+
+body.admin-plant-contribution #plant-records table.admin-data-table th:nth-child(3),
+body.admin-plant-contribution #plant-records table.admin-data-table td:nth-child(3) {
+    width: 25%;
+}
+
+body.admin-plant-contribution #plant-records table.admin-data-table th:nth-child(4),
+body.admin-plant-contribution #plant-records table.admin-data-table td:nth-child(4) {
+    width: 38%;
+}
+
+body.admin-plant-contribution #plant-records table.admin-data-table th:nth-child(5),
+body.admin-plant-contribution #plant-records table.admin-data-table td:nth-child(5) {
+    width: 20%;
+}
+
+body.admin-plant-contribution #plant-records table.admin-data-table th:nth-child(6),
+body.admin-plant-contribution #plant-records table.admin-data-table td:nth-child(6) {
+    width: 9%;
+}
+
+body.admin-plant-contribution #plant-records table.admin-data-table th:nth-child(7),
+body.admin-plant-contribution #plant-records table.admin-data-table td:nth-child(7) {
+    width: 23%;
+}
+
+body.admin-plant-contribution #plant-records table.admin-data-table th:nth-child(8),
+body.admin-plant-contribution #plant-records table.admin-data-table td:nth-child(8) {
+    width: 14%;
+}
+
+/* Compact plant record actions */
+body.admin-plant-contribution #plant-records
+.admin-data-table td:last-child .admin-user-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+body.admin-plant-contribution #plant-records
+.admin-data-table td:last-child form {
+    width: auto;
+    margin: 0;
+}
+
+body.admin-plant-contribution #plant-records
+.admin-data-table td:last-child a,
+body.admin-plant-contribution #plant-records
+.admin-data-table td:last-child button {
+    width: auto;
+    min-width: 55px;
+    min-height: 30px;
+    padding: 6px 10px;
+    font-size: 10px;
+}
+
+/* Contribution status badges */
+body.admin-plant-contribution .plant-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+body.admin-plant-contribution .plant-status-pending {
+    color: #805719;
+    background: #f5e8c9;
+    border: 1px solid #e5d1a3;
+}
+
+body.admin-plant-contribution .plant-status-approved {
+    color: #315c3d;
+    background: #e1eee1;
+    border: 1px solid #c3dbc5;
+}
+
+body.admin-plant-contribution .plant-status-rejected {
+    color: #8a4141;
+    background: #f5e2df;
+    border: 1px solid #e8c5c0;
+}
+
+/* Keep contribution review controls compact */
+body.admin-plant-contribution #contribution-management
+.admin-data-table td:last-child form.admin-user-form-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+body.admin-plant-contribution #contribution-management
+.admin-data-table td:last-child button {
+    min-height: 32px;
+    padding: 7px 12px;
+    font-size: 10px;
+}
+
+/* Responsive search layout */
+@media (max-width: 700px) {
+    body.admin-plant-contribution #plant-records > form.admin-user-form-actions {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    body.admin-plant-contribution #plant-records > form.admin-user-form-actions
+    .admin-user-field {
+        grid-column: 1 / -1;
+    }
+}
+/* =========================================================
+   WIKIPLANT ADMIN DASHBOARD STYLES 20261120
+   Scoped exclusively to the Admin Dashboard
+   ========================================================= */
+
+body.admin-dashboard-page {
+    background: #f4f6f3;
+}
+
+body.admin-dashboard-page .admin-dashboard-workspace {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 36px 40px 48px;
+    box-sizing: border-box;
+}
+
+body.admin-dashboard-page .admin-dashboard-header {
+    margin-bottom: 30px;
+    align-items: center;
+}
+
+body.admin-dashboard-page .admin-dashboard-header h1 {
+    margin: 5px 0 8px;
+    color: #243a2d;
+    font-size: clamp(27px, 3vw, 36px);
+    font-weight: 750;
+    letter-spacing: -0.8px;
+}
+
+body.admin-dashboard-page .admin-dashboard-header .admin-record-count {
+    color: #718075;
+    line-height: 1.6;
+}
+
+/* Main statistics */
+
+body.admin-dashboard-page .dashboard-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+body.admin-dashboard-page .dashboard-stat-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 23px;
+    background: #ffffff;
+    border: 1px solid #e7ece7;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(34, 55, 40, 0.045);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.admin-dashboard-page .dashboard-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(34, 55, 40, 0.08);
+}
+
+body.admin-dashboard-page .dashboard-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    margin-bottom: 18px;
+    background: #edf4ed;
+    border-radius: 11px;
+    font-size: 21px;
+}
+
+body.admin-dashboard-page .dashboard-stat-card p {
+    margin: 0 0 8px;
+    color: #68766c;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+body.admin-dashboard-page .dashboard-stat-card strong {
+    color: #263d2e;
+    font-size: clamp(27px, 3vw, 34px);
+    line-height: 1.2;
+    font-weight: 750;
+}
+
+body.admin-dashboard-page .dashboard-stat-card > span:last-child {
+    margin-top: 8px;
+    color: #98a29a;
+    font-size: 11px;
+}
+
+body.admin-dashboard-page .dashboard-stat-pending .dashboard-stat-icon {
+    background: #fff4df;
+}
+
+/* General dashboard panels */
+
+body.admin-dashboard-page .dashboard-panel {
+    min-width: 0;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #e7ece7;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(34, 55, 40, 0.04);
+    margin-bottom: 22px;
+}
+
+body.admin-dashboard-page .dashboard-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+body.admin-dashboard-page .dashboard-section-heading h2 {
+    margin: 0 0 6px;
+    color: #2b4032;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+body.admin-dashboard-page .dashboard-section-heading p {
+    margin: 0;
+    color: #929d94;
+    font-size: 12px;
+}
+
+body.admin-dashboard-page .dashboard-section-heading > a {
+    color: #477653;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+body.admin-dashboard-page .dashboard-section-heading > a:hover {
+    color: #294b32;
+    text-decoration: underline;
+}
+
+/* Contribution status */
+
+body.admin-dashboard-page .dashboard-status-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+body.admin-dashboard-page .dashboard-status-item {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 17px 19px;
+    border-radius: 10px;
+}
+
+body.admin-dashboard-page .dashboard-status-item span {
+    font-size: 12px;
+    font-weight: 650;
+}
+
+body.admin-dashboard-page .dashboard-status-item strong {
+    font-size: 26px;
+    line-height: 1.2;
+}
+
+body.admin-dashboard-page .status-approved {
+    color: #326b45;
+    background: #edf6ee;
+}
+
+body.admin-dashboard-page .status-pending {
+    color: #8a641e;
+    background: #fff6e6;
+}
+
+body.admin-dashboard-page .status-rejected {
+    color: #914b45;
+    background: #fbefed;
+}
+
+/* Additional statistics */
+
+body.admin-dashboard-page .dashboard-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+body.admin-dashboard-page .dashboard-mini-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 21px 23px;
+    background: #ffffff;
+    border: 1px solid #e7ece7;
+    border-radius: 14px;
+}
+
+body.admin-dashboard-page .dashboard-mini-card > span {
+    color: #718075;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+body.admin-dashboard-page .dashboard-mini-card strong {
+    color: #2c4433;
+    font-size: 28px;
+    font-weight: 750;
+}
+
+body.admin-dashboard-page .dashboard-mini-card a {
+    color: #477653;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+body.admin-dashboard-page .dashboard-mini-card a:hover {
+    text-decoration: underline;
+}
+
+/* Recent activity */
+
+body.admin-dashboard-page .dashboard-recent-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+body.admin-dashboard-page .dashboard-recent-grid .dashboard-panel {
+    margin-bottom: 22px;
+}
+
+body.admin-dashboard-page .dashboard-recent-list {
+    display: flex;
+    flex-direction: column;
+}
+
+body.admin-dashboard-page .dashboard-recent-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 0;
+    border-top: 1px solid #edf0ed;
+}
+
+body.admin-dashboard-page .dashboard-recent-item > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+body.admin-dashboard-page .dashboard-recent-item strong {
+    overflow-wrap: anywhere;
+    color: #35483a;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+body.admin-dashboard-page .dashboard-recent-item > div > span {
+    color: #929d94;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+body.admin-dashboard-page .dashboard-status-label {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+body.admin-dashboard-page .dashboard-status-label.status-approved,
+body.admin-dashboard-page .dashboard-status-label.status-responded,
+body.admin-dashboard-page .dashboard-status-label.status-closed {
+    color: #326b45;
+    background: #edf6ee;
+}
+
+body.admin-dashboard-page .dashboard-status-label.status-pending {
+    color: #8a641e;
+    background: #fff6e6;
+}
+
+body.admin-dashboard-page .dashboard-status-label.status-rejected {
+    color: #914b45;
+    background: #fbefed;
+}
+
+body.admin-dashboard-page .dashboard-empty {
+    padding: 22px 0;
+    color: #929d94;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1100px) {
+    body.admin-dashboard-page .dashboard-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 760px) {
+    body.admin-dashboard-page .admin-dashboard-workspace {
+        padding: 25px 18px 35px;
+    }
+
+    body.admin-dashboard-page .dashboard-recent-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    body.admin-dashboard-page .dashboard-section-heading {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    body.admin-dashboard-page .dashboard-stat-grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    body.admin-dashboard-page .dashboard-stat-card {
+        padding: 19px;
+    }
+
+    body.admin-dashboard-page .dashboard-status-grid {
+        grid-template-columns: 1fr;
+    }
+
+    body.admin-dashboard-page .dashboard-quick-grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    body.admin-dashboard-page .dashboard-panel {
+        padding: 18px;
+    }
+
+
+    body.admin-dashboard-page .dashboard-recent-item {
+        align-items: flex-start;
+    }
+}
+
+/* =========================================================
+   END WIKIPLANT ADMIN DASHBOARD STYLES
+   ========================================================= */
+
+
+/* =========================================================
+   WIKIPLANT DASHBOARD LAYOUT FIX 20261120
+   Fix workspace overlap and compact dashboard sidebar
+   ========================================================= */
+
+/* Compact sidebar - Dashboard only */
+body.admin-dashboard-page .admin-sidebar {
+    width: 84px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+body.admin-dashboard-page .admin-sidebar-account,
+body.admin-dashboard-page .admin-side-link {
+    min-width: 0;
+    width: 100%;
+    padding-right: 5px;
+    padding-left: 5px;
+    font-size: 11px;
+    line-height: 1.3;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+body.admin-dashboard-page .admin-side-link {
+    gap: 7px;
+}
+
+body.admin-dashboard-page .admin-side-link svg {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+}
+
+/* Reserve the correct space for the fixed sidebar */
+body.admin-dashboard-page .admin-workspace.admin-dashboard-workspace {
+    width: calc(100% - 84px);
+    max-width: none;
+    margin-left: 84px;
+    margin-right: 0;
+    padding: 36px clamp(22px, 3vw, 48px) 48px;
+    min-width: 0;
+}
+
+/* Prevent dashboard sections from forcing horizontal overflow */
+body.admin-dashboard-page .dashboard-stat-grid,
+body.admin-dashboard-page .dashboard-status-grid,
+body.admin-dashboard-page .dashboard-quick-grid,
+body.admin-dashboard-page .dashboard-recent-grid,
+body.admin-dashboard-page .dashboard-action-links {
+    min-width: 0;
+}
+
+body.admin-dashboard-page .dashboard-stat-card,
+body.admin-dashboard-page .dashboard-panel,
+body.admin-dashboard-page .dashboard-mini-card {
+    min-width: 0;
+}
+
+/* Smaller screens retain the existing mobile navigation behavior */
+@media (max-width: 760px) {
+    body.admin-dashboard-page .admin-sidebar {
+        width: min(280px, 85vw);
+    }
+
+    body.admin-dashboard-page .admin-workspace.admin-dashboard-workspace {
+        width: 100%;
+        margin: 0;
+        padding: 76px 18px 36px;
+    }
+}
+
+@media (max-width: 480px) {
+    body.admin-dashboard-page .admin-workspace.admin-dashboard-workspace {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+}
+
+/* =========================================================
+   END WIKIPLANT DASHBOARD LAYOUT FIX
+   ========================================================= */
+
+/* =========================================================
+   WIKIPLANT GLOBAL ADMIN SIDEBAR SIZE 20261120
+   Apply consistent sidebar width across all admin pages
+   ========================================================= */
+
+@media (min-width: 761px) {
+    .admin-page .admin-sidebar {
+        width: 84px;
+    }
+
+    .admin-page .admin-sidebar-account,
+    .admin-page .admin-side-link {
+        width: 100%;
+        min-width: 0;
+        padding-right: 5px;
+        padding-left: 5px;
+        font-size: 11px;
+        line-height: 1.3;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .admin-page .admin-side-link {
+        gap: 7px;
+    }
+
+    .admin-page .admin-side-link svg {
+        flex: 0 0 24px;
+        width: 24px;
+        height: 24px;
+    }
+
+    .admin-page .admin-workspace {
+        margin-left: 84px;
+    }
+}
+
+/* =========================================================
+   END GLOBAL ADMIN SIDEBAR SIZE
+   ========================================================= */
+/* ENQUIRIES TABLE LAYOUT FIX */
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) {
+    width: 1300px;
+    min-width: 1300px;
+    table-layout: fixed;
+}
+
+body.admin-records-page .admin-table-scroll:has(table.admin-data-table th:nth-child(10)):not(:has(table.admin-data-table th:nth-child(11))) {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) th,
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) td {
+    padding: 12px 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    vertical-align: top;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
+/* Enquiry column widths: 10 columns */
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) th:nth-child(1),
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) td:nth-child(1) {
+    width: 5%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) th:nth-child(2),
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) td:nth-child(2),
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) th:nth-child(3),
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) td:nth-child(3) {
+    width: 8%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) th:nth-child(4),
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) td:nth-child(4) {
+    width: 15%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) th:nth-child(5),
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) td:nth-child(5) {
+    width: 10%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) th:nth-child(6),
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) td:nth-child(6) {
+    width: 9%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) th:nth-child(7),
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) td:nth-child(7) {
+    width: 18%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) th:nth-child(8),
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) td:nth-child(8) {
+    width: 8%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) th:nth-child(9),
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) td:nth-child(9) {
+    width: 10%;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) th:nth-child(10),
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) td:nth-child(10) {
+    width: 9%;
+}
+
+/* END ENQUIRIES TABLE LAYOUT FIX */
+/* =========================================
+   ADMIN DATABASE ENQUIRY RESPONSIVE FIX
+========================================= */
+
+@media (min-width: 761px) {
+    body.admin-database-enquiry-page .admin-workspace {
+        width: min(1800px, calc(100% - 84px));
+        max-width: 1800px;
+        margin-left: 84px;
+        margin-right: 0;
+        box-sizing: border-box;
+    }
+}
+
+body.admin-database-enquiry-page .admin-table-card {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+body.admin-database-enquiry-page .admin-table-scroll {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+}
+
+body.admin-database-enquiry-page .admin-data-table {
+    width: 100%;
+    min-width: 1120px;
+    table-layout: auto;
+    border-collapse: collapse;
+}
+
+body.admin-database-enquiry-page .admin-data-table th,
+body.admin-database-enquiry-page .admin-data-table td {
+    padding: 12px 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    vertical-align: top;
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
+/* END ADMIN DATABASE ENQUIRY RESPONSIVE FIX */
+/* ENQUIRIES TABLE WIDTH CORRECTION */
+body.admin-records-page .admin-table-scroll:has(table.admin-data-table th:nth-child(10)):not(:has(table.admin-data-table th:nth-child(11))) {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    box-sizing: border-box;
+}
+
+body.admin-records-page .admin-data-table:has(th:nth-child(10)):not(:has(th:nth-child(11))) {
+    width: 100%;
+    min-width: 1120px;
+    max-width: none;
+    table-layout: fixed;
+}
+
+/* END ENQUIRIES TABLE WIDTH CORRECTION */
+
+/* =========================================================
+   WIKIPLANT ADMIN TABLE - UNIFIED STANDARD
+   Shared visual design for all Admin Dashboard tables.
+   Page-specific column widths and functionality are preserved.
+========================================================= */
+
+.admin-page .admin-table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    box-sizing: border-box;
+    border: 1px solid var(--line-soft);
+    border-radius: 5px;
+}
+
+.admin-page table.admin-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--ink);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 12px;
+}
+
+.admin-page table.admin-data-table th,
+.admin-page table.admin-data-table td {
+    box-sizing: border-box;
+    height: 44px;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: middle;
+    line-height: 1.4;
+}
+
+.admin-page table.admin-data-table th {
+    background: var(--sage);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.admin-page table.admin-data-table tbody tr:nth-child(even) {
+    background: rgba(234, 226, 203, .32);
+}
+
+.admin-page table.admin-data-table tbody tr:hover {
+    background: rgba(125, 148, 116, .10);
+}
+
+.admin-page table.admin-data-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.admin-page table.admin-data-table td img {
+    display: block;
+    width: 44px;
+    height: 44px;
+    max-width: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.admin-page table.admin-data-table td form {
+    margin: 0;
+}
+
+.admin-page table.admin-data-table td select,
+.admin-page table.admin-data-table td button {
+    box-sizing: border-box;
+    min-height: 34px;
+    max-width: 100%;
+    font: inherit;
+}
+
+.admin-page table.admin-data-table td select {
+    padding: 6px 8px;
+}
+
+.admin-page table.admin-data-table td button {
+    padding: 6px 10px;
+}
+
+@media (max-width: 760px) {
+    .admin-page .admin-table-scroll {
+        overflow-x: auto;
+    }
+
+    .admin-page table.admin-data-table {
+        min-width: 720px;
+    }
+}
+/* CONTRIBUTION MANAGEMENT TABLE - DATE AND TIME */
+.admin-plant-contribution .contribution-date,
+.admin-plant-contribution .contribution-time {
+    display: block;
+}
+
+.admin-plant-contribution .contribution-time {
+    color: #777766;
+    font-size: 11px;
+}
+
+
+/* END WIKIPLANT ADMIN TABLE - UNIFIED STANDARD */
+
+/* =========================================================
+   RUBRIC FIX 01 - INLINE CSS MIGRATION
+========================================================= */
+
+.ack-source-disabled {
+    pointer-events: none;
+}
+
+.admin-records-heading {
+    padding: 22px;
+}
+
+.admin-record-photo {
+    width: 75px;
+    height: 75px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.plant-form-card {
+    margin-bottom: 28px;
+}
+
+.plant-form-heading,
+.plant-records-heading {
+    padding: 24px;
+}
+
+.plant-form-body {
+    padding: 0 24px 24px;
+}
+
+.plant-management-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.plant-form-full {
+    grid-column: 1 / -1;
+}
+
+.plant-form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.plant-management-form-grid input,
+.plant-management-form-grid textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 7px;
+    padding: 11px 12px;
+    border: 1px solid var(--line, #ccc);
+    border-radius: 5px;
+    background: var(--paper-card, #fff);
+    color: var(--ink, #222);
+    font: inherit;
+}
+
+.plant-management-form-grid label {
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.plant-management-form-grid small {
+    display: block;
+    margin-top: 5px;
+    color: var(--ink-soft, #666);
+    font-size: 12px;
+}
+
+.plant-management-photo {
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.plant-row-actions {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.contribution-management-section {
+    margin-top: 30px;
+}
+
+.contribution-photo-large {
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.contribution-pagination-actions {
+    margin-top: 20px;
+}
+
+@media (max-width: 650px) {
+    .plant-management-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* END RUBRIC FIX 01 */
+
+/* FINAL OVERRIDE - CONTRIBUTION MANAGEMENT TABLE */
+body.admin-plant-contribution #contribution-management .admin-table-scroll {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+}
+
+body.admin-plant-contribution #contribution-management table.admin-data-table {
+    width: 100% !important;
+    min-width: 1280px !important;
+    max-width: none !important;
+    table-layout: fixed !important;
+}
+
+/* Column widths: total 100% */
+body.admin-plant-contribution #contribution-management table.admin-data-table th:nth-child(1),
+body.admin-plant-contribution #contribution-management table.admin-data-table td:nth-child(1) {
+    width: 5% !important;
+}
+
+body.admin-plant-contribution #contribution-management table.admin-data-table th:nth-child(2),
+body.admin-plant-contribution #contribution-management table.admin-data-table td:nth-child(2) {
+    width: 11% !important;
+}
+
+body.admin-plant-contribution #contribution-management table.admin-data-table th:nth-child(3),
+body.admin-plant-contribution #contribution-management table.admin-data-table td:nth-child(3) {
+    width: 14% !important;
+}
+
+body.admin-plant-contribution #contribution-management table.admin-data-table th:nth-child(4),
+body.admin-plant-contribution #contribution-management table.admin-data-table td:nth-child(4) {
+    width: 9% !important;
+}
+
+body.admin-plant-contribution #contribution-management table.admin-data-table th:nth-child(5),
+body.admin-plant-contribution #contribution-management table.admin-data-table td:nth-child(5) {
+    width: 15% !important;
+}
+
+body.admin-plant-contribution #contribution-management table.admin-data-table th:nth-child(6),
+body.admin-plant-contribution #contribution-management table.admin-data-table td:nth-child(6) {
+    width: 9% !important;
+}
+
+body.admin-plant-contribution #contribution-management table.admin-data-table th:nth-child(7),
+body.admin-plant-contribution #contribution-management table.admin-data-table td:nth-child(7) {
+    width: 8% !important;
+}
+
+body.admin-plant-contribution #contribution-management table.admin-data-table th:nth-child(8),
+body.admin-plant-contribution #contribution-management table.admin-data-table td:nth-child(8) {
+    width: 14% !important;
+}
+
+body.admin-plant-contribution #contribution-management table.admin-data-table th:nth-child(9),
+body.admin-plant-contribution #contribution-management table.admin-data-table td:nth-child(9) {
+    width: 15% !important;
+}
+
+/* Submitted date and time */
+body.admin-plant-contribution #contribution-management td.contribution-submitted-at {
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+}
+
+/* Review buttons */
+body.admin-plant-contribution #contribution-management td.contribution-review-cell {
+    white-space: normal !important;
+    overflow-wrap: normal !important;
+}
+
+body.admin-plant-contribution #contribution-management td.contribution-review-cell form {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 7px !important;
+    width: 100% !important;
+}
+
+body.admin-plant-contribution #contribution-management td.contribution-review-cell button {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* END FINAL CONTRIBUTION TABLE OVERRIDE */
+
+
+.location-icon { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; vertical-align: middle; margin-right: 5px; }
+
+/* =========================================================
+   WIKIPLANT DASHBOARD - PROFESSIONAL LAYOUT REDESIGN
+   ========================================================= */
+
+body.admin-dashboard-page .admin-dashboard-workspace {
+    max-width: 1600px;
+    padding: 38px 42px 50px;
+}
+
+body.admin-dashboard-page .admin-dashboard-header {
+    margin-bottom: 30px;
+}
+
+body.admin-dashboard-page .admin-dashboard-header h1 {
+    font-size: clamp(27px, 3vw, 34px);
+    letter-spacing: -0.7px;
+    margin: 5px 0 9px;
+}
+
+body.admin-dashboard-page .dashboard-stat-grid {
+    gap: 18px;
+    margin-bottom: 26px;
+}
+
+body.admin-dashboard-page .dashboard-stat-card {
+    min-height: 145px;
+    justify-content: center;
+    padding: 23px 25px;
+    border-radius: 13px;
+    border-color: #e5ebe5;
+    box-shadow: 0 2px 9px rgba(34, 55, 40, 0.035);
+}
+
+body.admin-dashboard-page .dashboard-stat-card p {
+    font-size: 12px;
+    letter-spacing: 0.2px;
+}
+
+body.admin-dashboard-page .dashboard-stat-card strong {
+    font-size: 32px;
+    letter-spacing: -0.8px;
+}
+
+body.admin-dashboard-page .dashboard-panel {
+    padding: 27px 29px;
+    border-radius: 13px;
+    box-shadow: 0 2px 9px rgba(34, 55, 40, 0.035);
+}
+
+body.admin-dashboard-page .dashboard-section-heading {
+    padding-bottom: 15px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #edf0ed;
+}
+
+body.admin-dashboard-page .dashboard-section-heading h2 {
+    font-size: 18px;
+    letter-spacing: -0.2px;
+}
+
+body.admin-dashboard-page .dashboard-section-heading p {
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Enquiry records */
+
+body.admin-dashboard-page > .admin-shell .dashboard-panel > .dashboard-recent-list {
+    gap: 0;
+}
+
+body.admin-dashboard-page .dashboard-panel > .dashboard-recent-list .dashboard-recent-item {
+    align-items: flex-start;
+    gap: 20px;
+    padding: 19px 17px;
+    margin: 0;
+    border: 1px solid #e9eee9;
+    border-radius: 10px;
+    background: #fcfdfb;
+}
+
+body.admin-dashboard-page .dashboard-panel > .dashboard-recent-list .dashboard-recent-item + .dashboard-recent-item {
+    margin-top: 11px;
+}
+
+body.admin-dashboard-page .dashboard-panel > .dashboard-recent-list .dashboard-recent-item > div {
+    flex: 1;
+    gap: 8px;
+}
+
+body.admin-dashboard-page .dashboard-panel > .dashboard-recent-list .dashboard-recent-item strong {
+    color: #294333;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+body.admin-dashboard-page .dashboard-panel > .dashboard-recent-list .dashboard-recent-item p {
+    margin: 0;
+    color: #68766c;
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+body.admin-dashboard-page .dashboard-panel > .dashboard-recent-list .dashboard-status-label {
+    margin-top: 1px;
+    padding: 6px 11px;
+    font-size: 10px;
+    letter-spacing: 0.2px;
+}
+
+/* Additional statistics */
+
+body.admin-dashboard-page .dashboard-quick-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 13px;
+    margin: 25px 0;
+}
+
+body.admin-dashboard-page .dashboard-mini-card {
+    min-height: 105px;
+    justify-content: center;
+    gap: 12px;
+    padding: 18px;
+    border-radius: 11px;
+    box-shadow: 0 2px 8px rgba(34, 55, 40, 0.025);
+}
+
+body.admin-dashboard-page .dashboard-mini-card > span {
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+body.admin-dashboard-page .dashboard-mini-card strong {
+    font-size: 27px;
+}
+
+/* Recent contributions */
+
+body.admin-dashboard-page .dashboard-recent-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+}
+
+body.admin-dashboard-page .dashboard-recent-grid .dashboard-panel {
+    margin-bottom: 0;
+}
+
+body.admin-dashboard-page .dashboard-recent-item {
+    padding: 16px 5px;
+}
+
+body.admin-dashboard-page .dashboard-recent-item strong {
+    font-size: 13px;
+}
+
+body.admin-dashboard-page .dashboard-recent-item > div > span {
+    font-size: 11px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1100px) {
+    body.admin-dashboard-page .dashboard-quick-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    body.admin-dashboard-page .admin-dashboard-workspace {
+        padding: 25px 18px 35px;
+    }
+
+    body.admin-dashboard-page .dashboard-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body.admin-dashboard-page .dashboard-panel {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    body.admin-dashboard-page .dashboard-stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    body.admin-dashboard-page .dashboard-quick-grid {
+        grid-template-columns: 1fr;
+    }
+
+    body.admin-dashboard-page .dashboard-panel > .dashboard-recent-list .dashboard-recent-item {
+        flex-direction: column;
+        gap: 12px;
+    }
+}
+
+/* =========================================================
+   END PROFESSIONAL DASHBOARD REDESIGN
+   ========================================================= */
+
+
+/* =========================================================
+   WIKIPLANT FORM UNIFICATION
+   Website Register and Admin Create/Edit User
+   ========================================================= */
+
+.admin-user-management .admin-user-form-card {
+    max-width: 800px;
+    padding: 30px 28px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--paper-card);
+    box-shadow: 4px 5px 0 var(--shadow);
+}
+
+.admin-user-management .admin-user-section-heading {
+    margin-bottom: 24px;
+}
+
+.admin-user-management .admin-user-section-heading h2 {
+    font-family: Cambria, Georgia, serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+}
+
+.admin-user-management .admin-user-section-heading p {
+    font-size: 0.92rem;
+}
+
+.admin-user-management .admin-user-form-grid {
+    gap: 18px;
+}
+
+.admin-user-management .admin-user-field {
+    gap: 8px;
+}
+
+.admin-user-management .admin-user-field label {
+    margin-bottom: 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.admin-user-management .admin-user-field input,
+.admin-user-management .admin-user-field textarea {
+    min-height: 46px;
+    padding: 11px 14px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 0.98rem;
+}
+
+.admin-user-management .admin-user-field textarea {
+    min-height: 100px;
+}
+
+.admin-user-management .admin-user-field input:focus,
+.admin-user-management .admin-user-field textarea:focus {
+    border-color: var(--sage-deep);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(124, 148, 115, .15);
+}
+
+.admin-user-management .admin-user-field input::placeholder,
+.admin-user-management .admin-user-field textarea::placeholder {
+    color: #8A8D81;
+    opacity: 1;
+}
+
+.admin-user-management .admin-user-form-actions {
+    margin-top: 10px;
+    padding-top: 18px;
+    gap: 14px;
+}
+
+.admin-user-management .admin-user-primary-button,
+.admin-user-management .admin-user-cancel-button {
+    min-height: 48px;
+    padding: 12px 26px;
+    border-radius: 3px;
+    font-family: 'Work Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.admin-user-management .admin-user-primary-button {
+    min-width: 144px;
+}
+
+.admin-user-management .admin-user-cancel-button {
+    min-width: 114px;
+}
+
+@media (max-width: 760px) {
+    .admin-user-management .admin-user-form-card {
+        padding: 26px 24px;
+    }
+
+    .admin-user-management .admin-user-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-user-management .admin-user-address,
+    .admin-user-management .admin-user-password {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-user-management .admin-user-form-card {
+        padding: 20px;
+    }
+
+    .admin-user-management .admin-user-form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-user-management .admin-user-primary-button,
+    .admin-user-management .admin-user-cancel-button {
+        width: 100%;
+    }
+}
+
+
+/* =========================================================
+   WIKIPLANT - UNIFIED FEEDBACK MESSAGES
+   Success / Error / Information
+   ========================================================= */
+
+.admin-message,
+.member-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 20px;
+    padding: 15px 18px;
+    border: 1px solid;
+    border-radius: 6px;
+    background: var(--paper-card);
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+/* Success */
+.admin-message[role="status"],
+.member-message:not(.member-error) {
+    border-color: var(--sage);
+    background: #f1f6ef;
+    color: var(--sage-deep);
+}
+
+/* Error */
+.admin-message[role="alert"],
+.member-message.member-error {
+    border-color: var(--clay);
+    background: #fbf1ee;
+    color: var(--clay-deep);
+}
+
+/* Neutral information message */
+.admin-message:not([role]) {
+    border-color: var(--paper-deep);
+    background: var(--paper);
+    color: var(--ink-soft);
+}
+
+
+/* Center the Create/Edit User form card */
+.admin-user-management .admin-user-form-card {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+
+
+/* =========================================
+   ACTIVITY LOG FILTER STYLES
+========================================= */
+
+.admin-activity-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.admin-activity-filters label {
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.admin-activity-filters select,
+.admin-activity-filters input[type="search"] {
+    min-height: 40px;
+    box-sizing: border-box;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--paper-card);
+    color: var(--ink);
+    font: inherit;
+}
+
+.admin-activity-filters select {
+    min-width: 125px;
+    cursor: pointer;
+}
+
+.admin-activity-filters input[type="search"] {
+    flex: 1 1 210px;
+    min-width: 160px;
+}
+
+.admin-activity-filters select:focus,
+.admin-activity-filters input[type="search"]:focus {
+    border-color: var(--sage-deep);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(124, 148, 115, .15);
+}
+
+.admin-activity-filters button {
+    min-height: 40px;
+    padding: 9px 17px;
+    border: 1px solid var(--sage-deep);
+    border-radius: 5px;
+    background: var(--sage-deep);
+    color: #ffffff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.admin-activity-filters button:hover {
+    background: var(--sage);
+    transform: translateY(-1px);
+}
+
+.admin-activity-filters > a {
+    display: inline-flex;
+    min-height: 40px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 15px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.admin-activity-filters > a:hover {
+    border-color: var(--sage-deep);
+    background: rgba(124, 148, 115, .12);
+}
+
+@media (max-width: 600px) {
+    .admin-activity-filters {
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .admin-activity-filters input[type="search"] {
+        flex-basis: 100%;
+        width: 100%;
+    }
+
+    .admin-activity-filters button,
+    .admin-activity-filters > a {
+        flex: 1 1 auto;
     }
 }
