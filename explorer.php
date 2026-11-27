@@ -168,7 +168,7 @@ mysqli_close($conn);
 
 <body class="<?= explorer_escape($bodyClass) ?>">
 
-<?php include __DIR__ . '/includes/header.php'; ?>
+<?php include __DIR__ . '/includes/header.inc'; ?>
 
 <main id="main-content">
 
@@ -468,7 +468,8 @@ mysqli_close($conn);
 
 </main>
 
-<?php include __DIR__ . '/includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.inc'; ?>
 
 </body>
 </html>
+

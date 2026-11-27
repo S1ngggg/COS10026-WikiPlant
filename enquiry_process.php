@@ -6,6 +6,20 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit('Please submit the enquiry form first.');
 }
 
+// Return validation failures to the original form in its normal site layout.
+$reject = static function ($message) {
+    $safeFields = ['firstName', 'lastName', 'email', 'phoneNumber', 'categories', 'problem_review'];
+    $values = [];
+    foreach ($safeFields as $field) {
+        $value = $_POST[$field] ?? '';
+        $values[$field] = is_string($value) ? $value : '';
+    }
+    $_SESSION['enquiry_form_values'] = $values;
+    $_SESSION['enquiry_form_error'] = $message;
+    header('Location: enquiry.php');
+    exit;
+};
+
 // Validate CSRF token before processing form data.
 $sessionToken = $_SESSION['csrf_token'] ?? null;
 $submittedToken = $_POST['csrf_token'] ?? '';
@@ -15,8 +29,7 @@ if (
     !is_string($submittedToken) ||
     !hash_equals($sessionToken, $submittedToken)
 ) {
-    http_response_code(403);
-    exit('Invalid security token. Please refresh the page and try again.');
+    $reject('Invalid security token. Please refresh the page and try again.');
 }
 // Receive and validate form data types
 $inputFields = [
@@ -34,8 +47,7 @@ foreach ($inputFields as $field) {
     $value = $_POST[$field] ?? '';
 
     if (!is_string($value)) {
-        http_response_code(400);
-        exit("Error: Invalid form input.");
+        $reject('Invalid form input.');
     }
 
     $values[$field] = trim($value);
@@ -50,23 +62,23 @@ $comments = $values['problem_review'];
 
 // Validate first name
 if (!preg_match('/\A[A-Za-z ]{1,25}\z/', $firstName)) {
-    exit('Please enter a valid first name.');
+    $reject('Please enter a valid first name.');
 }
 
 // Validate last name
 if (!preg_match('/\A[A-Za-z ]{1,25}\z/', $lastName)) {
-    exit('Please enter a valid last name.');
+    $reject('Please enter a valid last name.');
 }
 
 // Validate email
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)
     || strlen($email) > 100) {
-    exit('Please enter a valid email address.');
+    $reject('Please enter a valid email address.');
 }
 
 // Validate phone number
 if (!preg_match('/\A[0-9]{1,10}\z/', $phoneNumber)) {
-    exit('Please enter a valid phone number.');
+    $reject('Please enter a valid phone number.');
 }
 
 // Validate enquiry category
@@ -79,12 +91,12 @@ $allowedCategories = [
 ];
 
 if (!in_array($category, $allowedCategories, true)) {
-    exit('Please select a valid enquiry category.');
+    $reject('Please select a valid enquiry category.');
 }
 
 // Validate comments
 if ($comments === '') {
-    exit('Please enter your question or comment.');
+    $reject('Please enter your question or comment.');
 }
 
 // Connect to MySQL Database
@@ -103,8 +115,7 @@ try {
     error_log('Enquiry rate-limit error: ' . $e->getMessage());
 
     mysqli_close($conn);
-    http_response_code(500);
-    exit('Unable to process your enquiry. Please try again later.');
+    $reject('Unable to process your enquiry. Please try again later.');
 }
 try {
     // Prepare SQL INSERT statement
@@ -138,8 +149,7 @@ try {
 } catch (mysqli_sql_exception $e) {
     error_log("Enquiry database error: " . $e->getMessage());
 
-    http_response_code(500);
-    exit("Unable to save your enquiry. Please try again.");
+    $reject('Unable to save your enquiry. Please try again.');
 }
 
 // Close database connection

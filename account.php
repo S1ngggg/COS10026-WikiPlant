@@ -40,8 +40,14 @@ try {
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!is_string($_POST['csrf_token'] ?? null)
-            || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+        $sessionToken = $_SESSION['csrf_token'] ?? null;
+        $submittedToken = $_POST['csrf_token'] ?? null;
+
+        if (
+            !is_string($sessionToken) ||
+            !is_string($submittedToken) ||
+            !hash_equals($sessionToken, $submittedToken)
+        ) {
             http_response_code(403);
             $error = 'Your form has expired. Please refresh this page and try again.';
         } elseif ($section === 'profile') {

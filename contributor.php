@@ -16,7 +16,7 @@
 
 <body class="contributor-page">
 
-    <?php include __DIR__ . '/includes/header.php'; ?>
+    <?php include __DIR__ . '/includes/header.inc'; ?>
 
     <!-- Main Content -->
     <main id="main" class="page_main">
@@ -24,12 +24,12 @@
         <!-- Page Introduction -->
         <section class="page-intro" aria-labelledby="page-title">
 
-            <p class="eyebrow">PEOPLE · PLANTS · PLACE</p>
+            <p class="eyebrow">PEOPLE Â· PLANTS Â· PLACE</p>
 
             <h1 id="page-title">Community contributions</h1>
 
             <p class="intro-copy">
-                Local observations help build a richer picture of Malaysia’s
+                Local observations help build a richer picture of Malaysiaâ€™s
                 plant life. Explore sample records from the WikiPlant community
                 and learn how to share an observation responsibly.
             </p>
@@ -38,12 +38,12 @@
 
                 <a class="intro-button" href="contribute.php">
                     Share an observation
-                    <span aria-hidden="true">→</span>
+                    <span aria-hidden="true">â†’</span>
                 </a>
 
                 <a class="text-link" href="#recent-observations">
                     Browse field notes
-                    <span aria-hidden="true">↓</span>
+                    <span aria-hidden="true">â†“</span>
                 </a>
 
             </div>
@@ -137,9 +137,9 @@
                                 </p>
 
                                 <p class="feed_desc">
-                                    “Trifoliate leaves and small white flowers,
+                                    â€œTrifoliate leaves and small white flowers,
                                     followed by fruit far smaller than its
-                                    cultivated relatives.”
+                                    cultivated relatives.â€
                                 </p>
 
                             </div>
@@ -160,7 +160,7 @@
 
                                     <input type="hidden"
                                            name="Observation"
-                                           value="Wild strawberry (Fragaria vesca) — Bryan Tan">
+                                           value="Wild strawberry (Fragaria vesca) â€” Bryan Tan">
 
                                     <div class="comment-field">
                                         <label for="comment-name-strawberry">
@@ -227,9 +227,9 @@
                                 </p>
 
                                 <p class="feed_desc">
-                                    “Dark lance-shaped leaves and a single white
+                                    â€œDark lance-shaped leaves and a single white
                                     spathe curling around a pale spadix.
-                                    Tolerant of low light.”
+                                    Tolerant of low light.â€
                                 </p>
 
                             </div>
@@ -250,7 +250,7 @@
 
                                     <input type="hidden"
                                            name="Observation"
-                                           value="Peace lily (Spathiphyllum wallisii) — Sarah Lim">
+                                           value="Peace lily (Spathiphyllum wallisii) â€” Sarah Lim">
 
                                     <div class="comment-field">
                                         <label for="comment-name-peace-lily">
@@ -309,12 +309,12 @@
                     <p>
                         Share a clear photo and a few details about what
                         you observed. Your record can help others learn
-                        about Malaysia’s plant diversity.
+                        about Malaysiaâ€™s plant diversity.
                     </p>
 
                     <a href="contribute.php" class="brutal_btn">
                         Open contribution form
-                        <span aria-hidden="true">→</span>
+                        <span aria-hidden="true">â†’</span>
                     </a>
 
                     <p class="login-note">
@@ -462,7 +462,7 @@
 
                             <span class="flip-prompt">
                                 Tap to view plant contribution
-                                <span aria-hidden="true">↻</span>
+                                <span aria-hidden="true">â†»</span>
                             </span>
 
                         </span>
@@ -488,13 +488,13 @@
                             <p><i>Fragaria vesca</i></p>
 
                             <p class="contribution-note">
-                                “Trifoliate leaves and small white flowers,
+                                â€œTrifoliate leaves and small white flowers,
                                 followed by fruit far smaller than its
-                                cultivated relatives.”
+                                cultivated relatives.â€
                             </p>
 
                             <label class="flip-return" for="bryan-card">
-                                ↻ Back to contributor
+                                â†» Back to contributor
                             </label>
 
                             <a href="explorer-species.php#fragaria">
@@ -533,7 +533,7 @@
 
                             <span class="flip-prompt">
                                 Tap to view plant contribution
-                                <span aria-hidden="true">↻</span>
+                                <span aria-hidden="true">â†»</span>
                             </span>
 
                         </span>
@@ -559,13 +559,13 @@
                             <p><i>Spathiphyllum wallisii</i></p>
 
                             <p class="contribution-note">
-                                “Dark lance-shaped leaves and a single white
+                                â€œDark lance-shaped leaves and a single white
                                 spathe curling around a pale spadix.
-                                Tolerant of low light.”
+                                Tolerant of low light.â€
                             </p>
 
                             <label class="flip-return" for="sarah-card">
-                                ↻ Back to contributor
+                                â†» Back to contributor
                             </label>
 
                             <a href="explorer-species.php#spathiphyllum">
@@ -604,7 +604,7 @@
 
                             <span class="flip-prompt">
                                 Tap to view plant contribution
-                                <span aria-hidden="true">↻</span>
+                                <span aria-hidden="true">â†»</span>
                             </span>
 
                         </span>
@@ -630,13 +630,13 @@
                             <p><i>Lathyrus oleraceus</i></p>
 
                             <p class="contribution-note">
-                                “The cultivated garden pea, traditionally
+                                â€œThe cultivated garden pea, traditionally
                                 known as <i>Pisum sativum</i>, is an annual
-                                legume grown for its edible seeds and pods.”
+                                legume grown for its edible seeds and pods.â€
                             </p>
 
                             <label class="flip-return" for="daniel-card">
-                                ↻ Back to contributor
+                                â†» Back to contributor
                             </label>
 
                             <a href="explorer-species.php#lathyrus-oleraceus">
@@ -655,7 +655,8 @@
 
     </main>
 
-    <?php include __DIR__ . '/includes/footer.php'; ?>
+    <?php include __DIR__ . '/includes/footer.inc'; ?>
 
 </body>
 </html>
+

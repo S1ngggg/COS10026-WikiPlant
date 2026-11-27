@@ -15,7 +15,7 @@
 
 <body class="about-page about-terry-page">
 
-    <?php include __DIR__ . '/includes/header.php'; ?>
+    <?php include __DIR__ . '/includes/header.inc'; ?>
 
     <main class="about-main">
 
@@ -230,7 +230,8 @@
 
     </main>
 
-    <?php include __DIR__ . '/includes/footer.php'; ?>
+    <?php include __DIR__ . '/includes/footer.inc'; ?>
 
 </body>
 </html>
+

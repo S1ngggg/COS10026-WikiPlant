@@ -11943,6 +11943,11 @@ body.admin-dashboard-page .dashboard-recent-item > div > span {
     color: var(--ink-soft);
 }
 
+.account-form-message {
+    max-width: 720px;
+    margin: 0 auto 1.25rem;
+}
+
 
 /* Center the Create/Edit User form card */
 .admin-user-management .admin-user-form-card {

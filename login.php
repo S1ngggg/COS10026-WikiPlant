@@ -9,6 +9,19 @@ $loginError = '';
 $username = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Validate CSRF token before processing login credentials.
+    $sessionToken = $_SESSION['csrf_token'] ?? null;
+    $submittedToken = $_POST['csrf_token'] ?? '';
+
+    if (
+        !is_string($sessionToken) ||
+        !is_string($submittedToken) ||
+        !hash_equals($sessionToken, $submittedToken)
+    ) {
+        http_response_code(403);
+        exit('Invalid security token. Please refresh the page and try again.');
+    }
+
     require_once __DIR__ . '/includes/db_connect.inc.php';
 
     $usernameInput = $_POST['loginId'] ?? '';
@@ -56,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     $validAdminLogin = $adminPasswordIsHashed
                         ? password_verify($normalizedAdminPassword, $adminPassword)
-                        : hash_equals($adminPassword, $normalizedAdminPassword);
+                        : (strcasecmp($adminPassword, $password) === 0);
                 }
                 mysqli_stmt_close($adminStmt);
 
@@ -188,6 +201,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <form action="login.php" method="post" class="record-form account-form">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
         <?php if ($loginError !== ''): ?>
         <p class="member-message member-error" role="alert"><?= htmlspecialchars($loginError, ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>

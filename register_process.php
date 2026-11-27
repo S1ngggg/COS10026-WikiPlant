@@ -171,8 +171,7 @@ try {
 
     if ($usernameExists || $emailExists) {
         mysqli_close($conn);
-        http_response_code(409);
-        exit($usernameExists ? 'This username is already registered.' : 'This email address is already registered.');
+        $reject($usernameExists ? 'This username is already registered.' : 'This email address is already registered.');
     }
 
     $passwordHash = password_hash($password, PASSWORD_DEFAULT);
@@ -238,8 +237,7 @@ try {
     }
     error_log('Registration failed: ' . $error->getMessage());
     mysqli_close($conn);
-    http_response_code(500);
-    exit('The registration could not be saved. Please try again later.');
+    $reject('The registration could not be saved. Please try again later.');
 }
 
 mysqli_close($conn);

@@ -1,4 +1,4 @@
-﻿
+
 <?php
 require_once __DIR__ . '/session.php';
 
@@ -131,11 +131,13 @@ try {
         $recordType === 'enquiry'
         && $_SERVER['REQUEST_METHOD'] === 'POST'
     ) {
-        $csrfToken = $_POST['csrf_token'] ?? '';
+        $sessionToken = $_SESSION['csrf_token'] ?? null;
+        $submittedToken = $_POST['csrf_token'] ?? null;
 
         if (
-            !is_string($csrfToken)
-            || !hash_equals($_SESSION['csrf_token'], $csrfToken)
+            !is_string($sessionToken) ||
+            !is_string($submittedToken) ||
+            !hash_equals($sessionToken, $submittedToken)
         ) {
             http_response_code(403);
             exit('Invalid security token.');
@@ -244,11 +246,13 @@ try {
         $recordType === 'contribute'
         && $_SERVER['REQUEST_METHOD'] === 'POST'
     ) {
-        $csrfToken = $_POST['csrf_token'] ?? '';
+        $sessionToken = $_SESSION['csrf_token'] ?? null;
+        $submittedToken = $_POST['csrf_token'] ?? null;
 
         if (
-            !is_string($csrfToken)
-            || !hash_equals($_SESSION['csrf_token'], $csrfToken)
+            !is_string($sessionToken) ||
+            !is_string($submittedToken) ||
+            !hash_equals($sessionToken, $submittedToken)
         ) {
             http_response_code(403);
             exit('Invalid security token.');

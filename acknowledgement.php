@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/includes/session.php'; ?>
+﻿<?php require_once __DIR__ . '/includes/session.php'; ?>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -14,7 +14,7 @@
 
 <body class="blank-page acknowledgement-page">
 
-    <?php include __DIR__ . '/includes/header.php'; ?>
+    <?php include __DIR__ . '/includes/header.inc'; ?>
 
     <main class="blank-main acknowledgement-main" aria-label="Acknowledgement">
         <div class="wrap">
@@ -37,7 +37,7 @@
                             <p class="ack-source-description">WikiPlant Logo.</p>
                             <a class="ack-source-button"
                                href="#"
-                               style="pointer-events: none;">
+                               class="ack-source-disabled">
                                 Custom designed by the WikiPlant team
                             </a>
                         </li>
@@ -448,7 +448,7 @@
                     <h3 class="ack-page-heading">All Pages</h3>
                     <ul class="ack-list">
                         <li>
-                            <p class="ack-source-description">Right arrow symbol (→).</p>
+                            <p class="ack-source-description">Right arrow symbol (â†’).</p>
                             <a class="ack-source-button"
                                href="https://www.compart.com/en/unicode/U+2192"
                                target="_blank" rel="noopener noreferrer">
@@ -457,7 +457,7 @@
                             </a>
                         </li>
                         <li>
-                            <p class="ack-source-description">Up-right arrow symbol (↗).</p>
+                            <p class="ack-source-description">Up-right arrow symbol (â†—).</p>
                             <a class="ack-source-button"
                                href="https://www.compart.com/en/unicode/U+2197"
                                target="_blank" rel="noopener noreferrer">
@@ -493,7 +493,7 @@
                             </a>
                         </li>
                         <li>
-                            <p class="ack-source-description">Checkmark symbol (✓).</p>
+                            <p class="ack-source-description">Checkmark symbol (âœ“).</p>
                             <a class="ack-source-button"
                                href="https://wumbo.net/symbols/checkmark/"
                                target="_blank" rel="noopener noreferrer">
@@ -503,7 +503,7 @@
                         </li>
                         <li>
                             <p class="ack-source-description">
-                                Clockwise open circle arrow symbol (↻).
+                                Clockwise open circle arrow symbol (â†»).
                             </p>
                             <a class="ack-source-button"
                                href="https://www.compart.com/en/unicode/U+21BB"
@@ -522,7 +522,7 @@
                             </a>
                         </li>
                         <li>
-                            <p class="ack-source-description">Copyright symbol (©) reference.</p>
+                            <p class="ack-source-description">Copyright symbol (Â©) reference.</p>
                             <a class="ack-source-button"
                                href="https://www.britannica.com/topic/copyright-symbol"
                                target="_blank" rel="noopener noreferrer">
@@ -593,7 +593,8 @@
         </div>
     </main>
 
-    <?php include __DIR__ . '/includes/footer.php'; ?>
+    <?php include __DIR__ . '/includes/footer.inc'; ?>
 
 </body>
 </html>
+

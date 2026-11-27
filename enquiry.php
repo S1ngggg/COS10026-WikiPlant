@@ -3,6 +3,10 @@ require_once __DIR__ . '/includes/session.php';
 require_once __DIR__ . '/includes/db_connect.inc.php';
 require_once __DIR__ . '/includes/enquiry_rate_limit.inc.php';
 
+$enquiryValues = $_SESSION['enquiry_form_values'] ?? [];
+$enquiryError = $_SESSION['enquiry_form_error'] ?? '';
+unset($_SESSION['enquiry_form_values'], $_SESSION['enquiry_form_error']);
+
 $enquiryIpHash = getEnquiryIpHash();
 
 try {
@@ -71,6 +75,11 @@ $cssVersion = 'account-paper-1';
         method="post"
         action="enquiry_process.php"
     >
+        <?php if ($enquiryError !== ''): ?>
+            <p class="admin-message account-form-message" role="alert">
+                <?= htmlspecialchars($enquiryError, ENT_QUOTES, 'UTF-8') ?>
+            </p>
+        <?php endif; ?>
         <input
             type="hidden"
             name="csrf_token"
@@ -89,6 +98,7 @@ $cssVersion = 'account-paper-1';
                         type="text"
                         id="firstName"
                         name="firstName"
+                        value="<?= htmlspecialchars($enquiryValues['firstName'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                         pattern="[A-Za-z\s]+"
                         maxlength="25"
                         title="Maximum 25 alphabetical characters only"
@@ -105,6 +115,7 @@ $cssVersion = 'account-paper-1';
                         type="text"
                         id="lastName"
                         name="lastName"
+                        value="<?= htmlspecialchars($enquiryValues['lastName'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                         pattern="[A-Za-z\s]+"
                         maxlength="25"
                         title="Maximum 25 alphabetical characters only"
@@ -123,6 +134,7 @@ $cssVersion = 'account-paper-1';
                         type="email"
                         id="email"
                         name="email"
+                        value="<?= htmlspecialchars($enquiryValues['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                         placeholder="name@domain.com"
                         required
                     >
@@ -137,6 +149,7 @@ $cssVersion = 'account-paper-1';
                         type="tel"
                         id="phoneNumber"
                         name="phoneNumber"
+                        value="<?= htmlspecialchars($enquiryValues['phoneNumber'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                         pattern="\d{1,10}"
                         maxlength="10"
                         placeholder="e.g. 0123456789"
@@ -155,14 +168,14 @@ $cssVersion = 'account-paper-1';
                 </label>
 
                 <select id="categories" name="categories" required>
-                    <option value="" disabled selected>
+                    <option value="" disabled <?= empty($enquiryValues['categories']) ? 'selected' : '' ?>>
                         -- Select Product / Service --
                     </option>
-                    <option value="families">Plant Families</option>
-                    <option value="genera">Plant Genera</option>
-                    <option value="species">Plant Species</option>
-                    <option value="identification">Identification Tool</option>
-                    <option value="others">Others / General Support</option>
+                    <option value="families" <?= ($enquiryValues['categories'] ?? '') === 'families' ? 'selected' : '' ?>>Plant Families</option>
+                    <option value="genera" <?= ($enquiryValues['categories'] ?? '') === 'genera' ? 'selected' : '' ?>>Plant Genera</option>
+                    <option value="species" <?= ($enquiryValues['categories'] ?? '') === 'species' ? 'selected' : '' ?>>Plant Species</option>
+                    <option value="identification" <?= ($enquiryValues['categories'] ?? '') === 'identification' ? 'selected' : '' ?>>Identification Tool</option>
+                    <option value="others" <?= ($enquiryValues['categories'] ?? '') === 'others' ? 'selected' : '' ?>>Others / General Support</option>
                 </select>
             </div>
 
@@ -178,7 +191,7 @@ $cssVersion = 'account-paper-1';
                     cols="40"
                     placeholder="Write down your questions or comments here..."
                     required
-                ></textarea>
+                ><?= htmlspecialchars($enquiryValues['problem_review'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
             </div>
         </fieldset>
 

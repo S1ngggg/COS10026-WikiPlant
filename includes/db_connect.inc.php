@@ -44,7 +44,7 @@ if (!$check_admin) {
 }
 
 if (mysqli_num_rows($check_admin) === 0) {
-    $default_admin_password = password_hash('Admin', PASSWORD_DEFAULT);
+    $default_admin_password = password_hash('admin', PASSWORD_DEFAULT);
     $insert_admin = mysqli_prepare(
         $conn,
         "INSERT INTO `admin` (`username`, `password`) VALUES ('Admin', ?)"
@@ -69,9 +69,20 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `user` (
     `email` VARCHAR(100) NOT NULL UNIQUE,
     `phone` VARCHAR(15) DEFAULT NULL,
     `address` TEXT DEFAULT NULL,
-    `profile_picture` VARCHAR(255) DEFAULT 'images/default-avatar.jpg',
+    `profile_picture` VARCHAR(255) DEFAULT 'images/default-avatar.svg',
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;");
+
+// Migration: replace the retired JPEG default avatar in existing databases.
+$profilePictureColumn = mysqli_query($conn, "SHOW COLUMNS FROM `user` LIKE 'profile_picture'");
+if ($profilePictureColumn && ($profilePicture = mysqli_fetch_assoc($profilePictureColumn))) {
+    if (($profilePicture['Default'] ?? null) === 'images/default-avatar.jpg') {
+        mysqli_query(
+            $conn,
+            "ALTER TABLE `user` MODIFY `profile_picture` VARCHAR(255) DEFAULT 'images/default-avatar.svg'"
+        );
+    }
+}
 
 // Table: register
 mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `register` (
@@ -281,10 +292,24 @@ if ($plantNameColumnResult) {
 
     mysqli_free_result($plantNameColumnResult);
 }
+// Table: plant_management_log
+mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `plant_management_log` (
+    `log_id` INT AUTO_INCREMENT PRIMARY KEY,
+    `admin_id` INT NOT NULL,
+    `plant_id` INT DEFAULT NULL,
+    `action` ENUM('CREATE', 'UPDATE', 'DELETE') NOT NULL,
+    `plant_name` VARCHAR(100) NOT NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT `fk_plant_management_log_admin`
+        FOREIGN KEY (`admin_id`)
+        REFERENCES `admin` (`admin_id`)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB;");
 // Table: admin_activity_log
 mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `admin_activity_log` (
     `log_id` INT AUTO_INCREMENT PRIMARY KEY,
-    `admin_id` INT NOT NULL,
+    `admin_id` INT DEFAULT NULL,
     `admin_username` VARCHAR(50) NOT NULL,
     `module` VARCHAR(40) NOT NULL,
     `action` VARCHAR(40) NOT NULL,
@@ -292,10 +317,14 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `admin_activity_log` (
     `target_id` INT DEFAULT NULL,
     `description` VARCHAR(255) NOT NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY `idx_activity_admin` (`admin_id`),
+    KEY `idx_activity_module` (`module`),
+    KEY `idx_activity_action` (`action`),
+    KEY `idx_activity_created` (`created_at`),
     CONSTRAINT `fk_admin_activity_log_admin`
         FOREIGN KEY (`admin_id`)
         REFERENCES `admin` (`admin_id`)
-        ON DELETE CASCADE
+        ON DELETE SET NULL
         ON UPDATE CASCADE
 ) ENGINE=InnoDB;");
 ?>

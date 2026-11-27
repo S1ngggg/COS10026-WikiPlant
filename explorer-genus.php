@@ -1,7 +1,7 @@
 <?php require_once __DIR__ . '/includes/session.php'; ?>
 
 <?php
-$pageTitle = 'Explore Genera — WikiPlant';
+$pageTitle = 'Explore Genera &mdash; WikiPlant';
 $bodyClass = 'explorer-page explorer-genus-page';
 $cssVersion = '1';
 ?>
@@ -17,13 +17,13 @@ $cssVersion = '1';
 
 <body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?>">
 
-<?php include __DIR__ . '/includes/header.php'; ?>
+<?php include __DIR__ . '/includes/header.inc'; ?>
 
 <main id="main-content">
 
     <div class="page-header explorer-index-header">
         <div class="wrap">
-            <span class="kicker">Section A · Rank 2</span>
+            <span class="kicker">Section A &middot; Rank 2</span>
             <h1>Genera in the index</h1>
             <p>
                 A genus groups plants close enough to share a first name in their scientific classification.
@@ -49,7 +49,7 @@ $cssVersion = '1';
             <div class="family-section-head">
                 <h2 class="sci">Araceae</h2>
                 <span class="fam-common">
-                    <a href="explorer-family.php#araceae">← back to family record</a>
+                    <a href="explorer-family.php#araceae">â† back to family record</a>
                 </span>
             </div>
 
@@ -84,7 +84,7 @@ $cssVersion = '1';
                         light in dense tropical habitats.
                     </p>
 
-                    <div class="distribution">📍 Native range example: Panama</div>
+                    <div class="distribution"><svg class="location-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>  Native range example: Panama</div>
 
                     <div class="rank-line">
                         <span class="tag">
@@ -132,7 +132,7 @@ $cssVersion = '1';
                         tropical look.
                     </p>
 
-                    <div class="distribution">📍 Native range example: Colombia</div>
+                    <div class="distribution"><svg class="location-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Native range example: Colombia</div>
 
                     <div class="rank-line">
                         <span class="tag">
@@ -159,7 +159,7 @@ $cssVersion = '1';
             <div class="family-section-head">
                 <h2 class="sci">Rosaceae</h2>
                 <span class="fam-common">
-                    <a href="explorer-family.php#rosaceae">← back to family record</a>
+                    <a href="explorer-family.php#rosaceae">â† back to family record</a>
                 </span>
             </div>
 
@@ -194,7 +194,7 @@ $cssVersion = '1';
                     </p>
 
                     <div class="distribution">
-                        📍 Example native range (Rosa banksiae): China
+                        <svg class="location-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>  Example native range (Rosa banksiae): China
                     </div>
 
                     <div class="rank-line">
@@ -242,7 +242,7 @@ $cssVersion = '1';
                         cultivated strawberry breeding.
                     </p>
 
-                    <div class="distribution">📍 Native range example: Europe</div>
+                    <div class="distribution"><svg class="location-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>  Native range example: Europe</div>
 
                     <div class="rank-line">
                         <span class="tag">
@@ -269,7 +269,7 @@ $cssVersion = '1';
             <div class="family-section-head">
                 <h2 class="sci">Fabaceae</h2>
                 <span class="fam-common">
-                    <a href="explorer-family.php#fabaceae">← back to family record</a>
+                    <a href="explorer-family.php#fabaceae">â† back to family record</a>
                 </span>
             </div>
 
@@ -304,7 +304,7 @@ $cssVersion = '1';
                     </p>
 
                     <div class="distribution">
-                        📍 Example native range (garden pea): Europe
+                        <svg class="location-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>  Example native range (garden pea): Europe
                     </div>
 
                     <div class="rank-line">
@@ -353,7 +353,7 @@ $cssVersion = '1';
                         flowers attract pollinators.
                     </p>
 
-                    <div class="distribution">📍 Native range example: Europe</div>
+                    <div class="distribution"><svg class="location-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>  Native range example: Europe</div>
 
                     <div class="rank-line">
                         <span class="tag">
@@ -380,7 +380,7 @@ $cssVersion = '1';
             <div class="family-section-head">
                 <h2 class="sci">Asparagaceae</h2>
                 <span class="fam-common">
-                    <a href="explorer-family.php#asparagaceae">← back to family record</a>
+                    <a href="explorer-family.php#asparagaceae">â† back to family record</a>
                 </span>
             </div>
 
@@ -416,7 +416,7 @@ $cssVersion = '1';
                     </p>
 
                     <div class="distribution">
-                        📍 Native range example: Socotra Archipelago
+                        <svg class="location-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>  Native range example: Socotra Archipelago
                     </div>
 
                     <div class="rank-line">
@@ -464,7 +464,7 @@ $cssVersion = '1';
                         popular as apartment plants and easy-care garden specimens.
                     </p>
 
-                    <div class="distribution">📍 Native range example: South Africa</div>
+                    <div class="distribution"><svg class="location-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>  Native range example: South Africa</div>
 
                     <div class="rank-line">
                         <span class="tag">
@@ -501,7 +501,8 @@ $cssVersion = '1';
 
 </main>
 
-<?php include __DIR__ . '/includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.inc'; ?>
 
 </body>
 </html>
+

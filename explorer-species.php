@@ -1,14 +1,14 @@
 <?php require_once __DIR__ . '/includes/session.php'; ?>
 
 <?php
-$pageTitle = 'Explore Species — WikiPlant';
+$pageTitle = 'Explore Species &mdash; WikiPlant';
 $bodyClass = 'explorer-page explorer-species-page';
 
 $plantGroups = [
     [
         'family_id' => 'araceae',
         'family' => 'Araceae',
-        'family_description' => 'The arum family — leaves that shelter a spadix and spathe.',
+        'family_description' => 'The arum family &mdash; leaves that shelter a spadix and spathe.',
         'genera' => [
             [
                 'id' => 'genus-monstera',
@@ -75,7 +75,7 @@ $plantGroups = [
     [
         'family_id' => 'rosaceae',
         'family' => 'Rosaceae',
-        'family_description' => 'The rose family — five-petalled flowers, often with thorns.',
+        'family_description' => 'The rose family &mdash; five-petalled flowers, often with thorns.',
         'genera' => [
             [
                 'id' => 'genus-rosa',
@@ -142,7 +142,7 @@ $plantGroups = [
     [
         'family_id' => 'fabaceae',
         'family' => 'Fabaceae',
-        'family_description' => 'The legume family — pod fruits and nitrogen-fixing roots.',
+        'family_description' => 'The legume family &mdash; pod fruits and nitrogen-fixing roots.',
         'genera' => [
             [
                 'id' => 'genus-lathyrus',
@@ -288,17 +288,17 @@ $plantGroups = [
 
 <body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?>">
 
-<?php include __DIR__ . '/includes/header.php'; ?>
+<?php include __DIR__ . '/includes/header.inc'; ?>
 
 <main id="main-content">
 
     <div class="page-header explorer-index-header">
         <div class="wrap">
-            <span class="kicker">Section A · Rank 3</span>
+            <span class="kicker">Section A &middot; Rank 3</span>
             <h1>Species in the index</h1>
 
             <p>
-                The full specimen record — every plant logged individually, with its complete
+                The full specimen record &mdash; every plant logged individually, with its complete
                 classification and an accession number. Follow a tag up to its genus or family record.
             </p>
 
@@ -434,7 +434,7 @@ $plantGroups = [
                                 </div>
 
                                 <div class="distribution">
-                                    📍 Native: <?= htmlspecialchars($plant['native'], ENT_QUOTES, 'UTF-8') ?>
+                                    <svg class="location-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>  Native: <?= htmlspecialchars($plant['native'], ENT_QUOTES, 'UTF-8') ?>
                                 </div>
 
                                 <div class="map-frame">
@@ -480,7 +480,8 @@ $plantGroups = [
 
 </main>
 
-<?php include __DIR__ . '/includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.inc'; ?>
 
 </body>
 </html>
+

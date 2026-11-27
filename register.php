@@ -41,7 +41,7 @@ unset($_SESSION['register_form_values'], $_SESSION['register_form_error']);
     </div>
 
     <?php if ($formError !== ''): ?>
-        <p class="admin-message" role="alert" style="max-width: 720px; margin: 0 auto 1.25rem; color: #b42318; background: #fef3f2; border: 1px solid #fecdca; padding: 0.75rem 1rem; border-radius: 8px;">
+        <p class="admin-message account-form-message" role="alert">
             <?= htmlspecialchars($formError, ENT_QUOTES, 'UTF-8') ?>
         </p>
     <?php endif; ?>

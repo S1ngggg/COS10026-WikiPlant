@@ -57,10 +57,14 @@ $editUser = null;
 // Process form submissions.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $token = $_POST['csrf_token'] ?? '';
+    $sessionToken = $_SESSION['csrf_token'] ?? null;
+    $submittedToken = $_POST['csrf_token'] ?? null;
 
-    if (!is_string($token) ||
-        !hash_equals($_SESSION['csrf_token'], $token)) {
+    if (
+        !is_string($sessionToken) ||
+        !is_string($submittedToken) ||
+        !hash_equals($sessionToken, $submittedToken)
+    ) {
         http_response_code(403);
         exit('Invalid security token. Please refresh the page.');
     }

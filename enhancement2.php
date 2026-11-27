@@ -38,7 +38,7 @@ function enhancement_escape($value): string
 
 <body class="<?= enhancement_escape($bodyClass) ?>">
 
-<?php include __DIR__ . '/includes/header.php'; ?>
+<?php include __DIR__ . '/includes/header.inc'; ?>
 
 <main id="main-content">
 
@@ -51,7 +51,7 @@ function enhancement_escape($value): string
             <p>
                 This page presents the additional PHP and MySQL features
                 implemented in WikiPlant to improve plant information
-                management, searching and identification.
+                management, searching, identification and reliability.
             </p>
         </div>
     </section>
@@ -65,8 +65,9 @@ function enhancement_escape($value): string
                 In addition to the essential requirements of Assignment 2,
                 WikiPlant includes additional database-driven features.
                 These enhancements extend the website's functionality
-                by allowing administrators to manage plant information
-                and visitors to search the plant database more conveniently.
+                by allowing administrators to manage plant information,
+                visitors to search the plant database more conveniently,
+                and the team to verify important web pages automatically.
             </p>
         </div>
 
@@ -78,7 +79,7 @@ function enhancement_escape($value): string
             <h2>Plants Management Module</h2>
 
             <p class="enhancement-category">
-                Group Enhancement - PHP and MySQL
+                Group Enhancement selected for assessment - PHP and MySQL
             </p>
 
             <h3>How it goes beyond the specified requirements</h3>
@@ -125,7 +126,7 @@ function enhancement_escape($value): string
             <h2>Plants Search Feature</h2>
 
             <p class="enhancement-category">
-                Group Enhancement - PHP and MySQL
+                Supporting feature - not submitted as one of the two assessed group enhancements
             </p>
 
             <h3>How it goes beyond the specified requirements</h3>
@@ -167,6 +168,45 @@ function enhancement_escape($value): string
 
             <span class="enhancement-number">Enhancement 03</span>
 
+            <h2>Web UI Testing Tool</h2>
+
+            <p class="enhancement-category">
+                Group Enhancement selected for assessment - Automated Browser Testing
+            </p>
+
+            <h3>How it goes beyond the specified requirements</h3>
+
+            <p>
+                This enhancement provides repeatable automated checks for
+                key WikiPlant user-interface workflows. Instead of relying
+                only on manual checking, the team can run the same browser
+                checks after each change and identify regressions early.
+            </p>
+
+            <h3>Implementation</h3>
+
+            <p>
+                The project uses Playwright with Google Chrome. The test
+                suite in <code>tests/public-pages.spec.js</code> checks
+                public pages, required forms, plant search results and
+                guest access control for protected pages.
+            </p>
+
+            <p>
+                After Apache and MySQL are started in XAMPP, run
+                <code>npm run test:e2e</code> from the project folder.
+                The instructions are recorded in <code>tests/README.md</code>.
+                Failure screenshots, traces and the HTML report are generated
+                locally but excluded from Git.
+            </p>
+
+        </article>
+
+        <!-- Enhancement 4 -->
+        <article class="enhancement-card">
+
+            <span class="enhancement-number">Enhancement 04</span>
+
             <h2>Plant Identification Database Search</h2>
 
             <p class="enhancement-category">
@@ -206,16 +246,64 @@ function enhancement_escape($value): string
 
         </article>
 
+        <!-- Enhancement 5 -->
+        <article class="enhancement-card">
+
+            <span class="enhancement-number">Enhancement 05</span>
+
+            <h2>Anti-Spam Protection</h2>
+
+            <p class="enhancement-category">
+                Supporting feature - not submitted as one of the two assessed group enhancements
+            </p>
+
+            <h3>How it goes beyond the specified requirements</h3>
+
+            <p>
+                This feature protects the WikiPlant enquiry system
+                against repeated submissions by temporarily restricting
+                visitors who exceed the submission limit.
+            </p>
+
+            <p>
+                Visitors can submit up to five enquiries within
+                a ten-minute period. Further submissions are temporarily
+                blocked for ten minutes.
+            </p>
+
+            <h3>Implementation</h3>
+
+            <p>
+                The feature is implemented through
+                <code>includes/enquiry_rate_limit.inc.php</code>
+                and integrated into <code>enquiry_process.php</code>.
+            </p>
+
+            <p>
+                PHP uses a hashed IP address to identify submission
+                activity. MySQL transactions, row locking and prepared
+                statements are used to manage submission records and
+                enforce the rate limit.
+            </p>
+
+            <p>
+                When the submission limit is exceeded, the system
+                displays a temporary access restriction page with
+                HTTP status code 429.
+            </p>
+
+        </article>
         <div class="enhancement-conclusion">
 
             <h2>Conclusion</h2>
 
             <p>
                 These enhancements improve WikiPlant by providing
-                additional plant database management and search
-                capabilities. They make the website more useful for
-                administrators and visitors while extending the
-                functionality of the existing PHP and MySQL system.
+                additional plant management, searching, automated testing,
+                identification and spam protection capabilities. They make the website
+                more useful for administrators and visitors while
+                improving the functionality, accessibility and
+                reliability of the existing PHP and MySQL system.
             </p>
 
         </div>
@@ -224,7 +312,8 @@ function enhancement_escape($value): string
 
 </main>
 
-<?php include __DIR__ . '/includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.inc'; ?>
 
 </body>
 </html>
+

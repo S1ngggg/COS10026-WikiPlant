@@ -17,6 +17,20 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 
 // ==========================================
+// Return validation failures to the form with the user's safe text inputs.
+$reject = static function ($message, $status = 400) {
+    $safeFields = ['fullname', 'plantname', 'plant_category', 'other_category', 'comments', 'accuracy'];
+    $values = [];
+    foreach ($safeFields as $field) {
+        $value = $_POST[$field] ?? '';
+        $values[$field] = is_string($value) ? $value : '';
+    }
+    $_SESSION['contribution_form_values'] = $values;
+    $_SESSION['contribution_form_error'] = $message;
+    header('Location: contribute.php');
+    exit;
+};
+
 // Validate CSRF token before database operations.
 $sessionToken = $_SESSION['csrf_token'] ?? null;
 $submittedToken = $_POST['csrf_token'] ?? '';
@@ -26,19 +40,13 @@ if (
     !is_string($submittedToken) ||
     !hash_equals($sessionToken, $submittedToken)
 ) {
-    http_response_code(403);
-    exit('Invalid security token. Please refresh the page and try again.');
+    $reject('Invalid security token. Please refresh the page and try again.');
 }
 
 // Connect to database after request and CSRF validation.
 // Database connection will be established after input and image validation.
 // 3. Get form data
 // ==========================================
-
-$reject = static function ($message, $status = 400) {
-    http_response_code($status);
-    exit($message);
-};
 
 $inputFields = [
     'fullname',
