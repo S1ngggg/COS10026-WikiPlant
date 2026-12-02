@@ -46,7 +46,7 @@ unset($_SESSION['register_form_values'], $_SESSION['register_form_error']);
         </p>
     <?php endif; ?>
 
-    <form class="record-form account-form" action="register_process.php" method="post">
+    <form class="record-form account-form" action="register_process.php" method="post" enctype="multipart/form-data">
 
         <input
             type="hidden"
@@ -131,6 +131,24 @@ unset($_SESSION['register_form_values'], $_SESSION['register_form_error']);
                     >
                 </div>
 
+            </div>
+
+            <div class="field-group">
+                <label for="profilePicture">
+                    Profile Picture <span class="optional">(optional)</span>
+                </label>
+
+                <input
+                    type="file"
+                    id="profilePicture"
+                    name="profilePicture"
+                    accept="image/jpeg,image/png,image/webp"
+                    aria-describedby="profile-picture-help"
+                >
+
+                <p id="profile-picture-help" class="member-help">
+                    JPG, PNG or WebP only, maximum 2 MB. A default avatar is used if no picture is selected.
+                </p>
             </div>
         </fieldset>
 

@@ -1,5 +1,6 @@
 
 <?php
+/** Describes the PHP and MySQL enhancements implemented for Assignment 2. */
 require_once __DIR__ . '/includes/session.php';
 
 $pageTitle = 'Enhancements - WikiPlant';
@@ -67,7 +68,7 @@ function enhancement_escape($value): string
                 These enhancements extend the website's functionality
                 by allowing administrators to manage plant information,
                 visitors to search the plant database more conveniently,
-                and the team to verify important web pages automatically.
+                and the team to verify important web pages systematically.
             </p>
         </div>
 
@@ -171,7 +172,7 @@ function enhancement_escape($value): string
             <h2>Web UI Testing Tool</h2>
 
             <p class="enhancement-category">
-                Group Enhancement selected for assessment - Automated Browser Testing
+                Group Enhancement selected for assessment - Web UI Testing Tool
             </p>
 
             <h3>How it goes beyond the specified requirements</h3>
@@ -179,25 +180,24 @@ function enhancement_escape($value): string
             <p>
                 This enhancement provides repeatable automated checks for
                 key WikiPlant user-interface workflows. Instead of relying
-                only on manual checking, the team can run the same browser
-                checks after each change and identify regressions early.
+                only on manual checking, the team can replay the same browser
+                checks and identify regressions early.
             </p>
 
             <h3>Implementation</h3>
 
             <p>
-                The project uses Playwright with Google Chrome. The test
-                suite in <code>tests/public-pages.spec.js</code> checks
-                public pages, required forms, plant search results and
-                guest access control for protected pages.
+                The team uses Selenium IDE as an external record-and-playback
+                testing tool. It records browser interactions without adding
+                JavaScript, Node.js packages or test-source files to the
+                WikiPlant website folder.
             </p>
 
             <p>
-                After Apache and MySQL are started in XAMPP, run
-                <code>npm run test:e2e</code> from the project folder.
-                The instructions are recorded in <code>tests/README.md</code>.
-                Failure screenshots, traces and the HTML report are generated
-                locally but excluded from Git.
+                After Apache and MySQL are started in XAMPP, Selenium IDE can
+                record and replay key workflows such as administrator login,
+                protected-page access and plant database search. The team will
+                demonstrate this process in its Web UI Testing tutorial video.
             </p>
 
         </article>

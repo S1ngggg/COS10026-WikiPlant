@@ -1,4 +1,5 @@
 <?php
+/** Displays the enquiry form and rate-limit feedback. */
 require_once __DIR__ . '/includes/session.php';
 require_once __DIR__ . '/includes/db_connect.inc.php';
 require_once __DIR__ . '/includes/enquiry_rate_limit.inc.php';

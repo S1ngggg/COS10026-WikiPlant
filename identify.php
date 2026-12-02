@@ -140,6 +140,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
 
         </form>
 
+        <div id="plant-search-output" aria-live="polite">
         <?php if ($searchError !== ''): ?>
 
             <p class="plant-search-message" role="alert">
@@ -208,31 +209,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
             <?php endif; ?>
 
         <?php endif; ?>
+        </div>
 
     </section>
-    <section class="how-it-works card-container" aria-labelledby="photo-upload-heading">
-        <h2 id="photo-upload-heading">Photo Identification</h2>
-
-        <p class="plant-search-message">
-            Photo-based identification is not available in this version. Please use the plant database search above
-            to identify a plant by its common name, scientific name, family or genus.
-        </p>
-
-        <form class="static-photo-container" aria-label="Photo identification is unavailable">
-            <label class="static-photo upload-box" for="plant-photo" title="Photo identification is unavailable">
-                <img src="images/identify.png" alt="Upload a plant photo" class="cloud-upload" id="upload-icon">
-                <input id="plant-photo" type="file" accept="image/*" disabled>
-            </label>
-
-            <div class="identify-action-row">
-                <button type="button" class="identify-btn" id="identify-btn" disabled>
-                    Photo identification unavailable
-                </button>
-                <button type="reset" class="identify-reset-btn" disabled>Reset</button>
-            </div>
-        </form>
-
-        <div class="how-to-identify" aria-labelledby="how-to-identify-heading">
+    <section class="how-it-works card-container" aria-labelledby="how-to-identify-heading">
+        <div class="how-to-identify">
             <h2 id="how-to-identify-heading">How to Search Plant Records</h2>
             <p class="how-to-identify__desc">
                 Use the database search above to find a plant's identification details.

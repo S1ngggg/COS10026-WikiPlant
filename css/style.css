@@ -4056,6 +4056,17 @@ body.identify-page {
     height: auto;
 }
 
+.identify-page .photo-preview {
+    display: block;
+    width: min(100%, 480px);
+    max-height: 320px;
+    margin: 16px auto 0;
+    object-fit: contain;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper-deep);
+}
+
 .identify-page .identify-action-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -7545,6 +7556,8 @@ body.about-sean-page {
 .member-account-main { max-width: var(--max); margin: 0 auto; padding: 64px 32px 96px; }
 .member-eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .16em; color: var(--sage-deep); font-weight: 600; }
 .member-account-intro { padding-bottom: 38px; border-bottom: 1px solid var(--line); }
+.member-profile-photo { width: 76px; height: 76px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); object-fit: cover; }
+.admin-user-avatar { width: 40px; height: 40px; border: 1px solid #bdc9a8; border-radius: 50%; background: #f8f4e8; object-fit: cover; vertical-align: middle; }
 .member-account-intro h1 { margin: 14px 0; font: 480 clamp(42px, 6vw, 68px)/1.05 'Fraunces', serif; letter-spacing: -.04em; }
 .member-account-intro h1 span { color: var(--clay); }
 .member-account-intro > p:last-child { color: var(--ink-soft); font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
@@ -8504,6 +8517,10 @@ body.about-sean-page {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 22px;
     margin-top: 25px;
+}
+
+#plant-search-output[hidden] {
+    display: none;
 }
 
 .identify-page .plant-search-card {
@@ -10233,6 +10250,69 @@ body.admin-user-management .admin-user-list-card
     font-size: 12px;
     font-weight: 700;
 }
+
+.admin-record-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.admin-record-search {
+    display: flex;
+    gap: 6px;
+}
+
+.admin-record-search input,
+.admin-record-search select {
+    min-width: 210px;
+    padding: 9px 11px;
+    border: 1px solid var(--line, #ded3b5);
+    border-radius: 4px;
+    background: var(--paper, #fffdf6);
+    font: inherit;
+}
+
+.admin-record-search button,
+.admin-print-button {
+    padding: 9px 13px;
+    border: 1px solid var(--sage-deep, #4e6848);
+    border-radius: 4px;
+    background: var(--sage-deep, #4e6848);
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media print {
+    .admin-sidebar,
+    .admin-nav-toggle,
+    .admin-nav-backdrop,
+    .admin-record-actions,
+    .admin-user-form-card,
+    .admin-data-table th:last-child,
+    .admin-data-table td:last-child {
+        display: none !important;
+    }
+
+    .admin-workspace {
+        margin-left: 0 !important;
+    }
+}
+
 
 /* Table layout */
 body.admin-user-management .admin-user-list-card

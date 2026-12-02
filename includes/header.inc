@@ -1,4 +1,5 @@
 <?php
+/** Shared page header and primary navigation for WikiPlant. */
 ob_start();
 include __DIR__ . '/account-menu.inc';
 $headerAccountMenu = ob_get_clean();

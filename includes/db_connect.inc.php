@@ -75,8 +75,8 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `user` (
 
 // Migration: replace the retired JPEG default avatar in existing databases.
 $profilePictureColumn = mysqli_query($conn, "SHOW COLUMNS FROM `user` LIKE 'profile_picture'");
-if ($profilePictureColumn && ($profilePicture = mysqli_fetch_assoc($profilePictureColumn))) {
-    if (($profilePicture['Default'] ?? null) === 'images/default-avatar.jpg') {
+if ($profilePictureColumn && ($profilePictureColumnDetails = mysqli_fetch_assoc($profilePictureColumn))) {
+    if (($profilePictureColumnDetails['Default'] ?? null) === 'images/default-avatar.jpg') {
         mysqli_query(
             $conn,
             "ALTER TABLE `user` MODIFY `profile_picture` VARCHAR(255) DEFAULT 'images/default-avatar.svg'"
@@ -96,8 +96,18 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `register` (
     `city_town` VARCHAR(20) NOT NULL,
     `state` VARCHAR(30) NOT NULL,
     `postcode` VARCHAR(5) NOT NULL,
+    `profile_picture` VARCHAR(255) DEFAULT 'images/default-avatar.svg',
     `registration_date` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;");
+
+// Migration: retain profile picture information for registrations in existing databases.
+$registerProfileColumn = mysqli_query($conn, "SHOW COLUMNS FROM `register` LIKE 'profile_picture'");
+if ($registerProfileColumn && mysqli_num_rows($registerProfileColumn) === 0) {
+    mysqli_query(
+        $conn,
+        "ALTER TABLE `register` ADD `profile_picture` VARCHAR(255) DEFAULT 'images/default-avatar.svg' AFTER `postcode`"
+    );
+}
 
 // Table: contribute
 mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `contribute` (
@@ -232,6 +242,22 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `enquiry` (
     `comments` TEXT NOT NULL,
     `status` ENUM('pending', 'responded', 'closed') DEFAULT 'pending',
     `submitted_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;");
+
+// Table: comment (community comments on featured observations)
+mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `comment` (
+    `comment_id` INT AUTO_INCREMENT PRIMARY KEY,
+    `contribute_id` INT DEFAULT NULL,
+    `observation_name` VARCHAR(120) NOT NULL,
+    `commenter_name` VARCHAR(80) NOT NULL,
+    `comment_text` VARCHAR(500) NOT NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY `idx_comment_contribute` (`contribute_id`),
+    CONSTRAINT `fk_comment_contribute`
+        FOREIGN KEY (`contribute_id`)
+        REFERENCES `contribute` (`contribute_id`)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
 ) ENGINE=InnoDB;");
 
 // Table: plant

@@ -1,5 +1,6 @@
 
 <?php
+/** Protected administrator module for creating and managing user accounts. */
 require_once __DIR__ . '/includes/session.php';
 
 if (empty($_SESSION['admin_id'])) {
@@ -40,7 +41,23 @@ function user_escape($value): string
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
+function user_profile_picture_path($value): string
+{
+    if (
+        is_string($value)
+        && preg_match('#\Aimages/(?:profiles/[a-f0-9]{32}\.(?:jpg|png|webp)|default-avatar\.svg)\z#', $value)
+    ) {
+        return $value;
+    }
+
+    return 'images/default-avatar.svg';
+}
+
 function user_management_url(): string {
+    if (defined('WIKIPLANT_VIEW_REGISTER')) {
+        return 'view_register.php';
+    }
+
     return defined('WIKIPLANT_EMBEDDED_USER_MANAGEMENT') ? 'admin.php?table=user' : 'manage_users.php';
 }
 
@@ -72,6 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
 
     $transactionActive = false;
+    $uploadedProfileFile = null;
 
     try {
 
@@ -106,29 +124,78 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Phone number must not exceed 15 characters.');
             }
 
+            $profileUpload = $_FILES['profile_picture'] ?? null;
+            if ($profileUpload !== null && !is_array($profileUpload)) {
+                throw new RuntimeException('Invalid profile picture upload.');
+            }
+
+            $profileUploadProvided = is_array($profileUpload)
+                && (($profileUpload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE);
+            $allowedProfileImages = [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/webp' => 'webp',
+            ];
+            $profileMime = '';
+
+            if ($profileUploadProvided) {
+                $uploadError = $profileUpload['error'] ?? UPLOAD_ERR_NO_FILE;
+                $uploadSize = $profileUpload['size'] ?? 0;
+                $uploadTempPath = $profileUpload['tmp_name'] ?? '';
+
+                if ($uploadError !== UPLOAD_ERR_OK || !is_int($uploadSize) || $uploadSize < 1 || $uploadSize > 2 * 1024 * 1024) {
+                    throw new RuntimeException('Profile picture must be a valid image of 2 MB or smaller.');
+                }
+
+                if (!is_string($uploadTempPath) || !is_uploaded_file($uploadTempPath)) {
+                    throw new RuntimeException('Invalid profile picture upload.');
+                }
+
+                $profileMime = (new finfo(FILEINFO_MIME_TYPE))->file($uploadTempPath);
+                if (!is_string($profileMime) || !isset($allowedProfileImages[$profileMime]) || getimagesize($uploadTempPath) === false) {
+                    throw new RuntimeException('Profile picture must be a valid JPG, PNG or WebP image.');
+                }
+            }
+
             $passwordHash = password_hash($password, PASSWORD_DEFAULT);
-
-            $stmt = mysqli_prepare(
-                $conn,
-                'INSERT INTO `user`
-                (username, password, email, phone, address)
-                VALUES (?, ?, ?, ?, ?)'
-            );
-
-            mysqli_stmt_bind_param(
-                $stmt,
-                'sssss',
-                $username,
-                $passwordHash,
-                $email,
-                $phone,
-                $address
-            );
 
             if (!mysqli_begin_transaction($conn)) {
                 throw new RuntimeException('Unable to start transaction.');
             }
             $transactionActive = true;
+
+            $profilePicturePath = 'images/default-avatar.svg';
+            if ($profileUploadProvided) {
+                $profileDirectory = __DIR__ . '/images/profiles';
+                if (!is_dir($profileDirectory) && !mkdir($profileDirectory, 0755, true) && !is_dir($profileDirectory)) {
+                    throw new RuntimeException('Unable to prepare profile picture storage.');
+                }
+
+                $profileFilename = bin2hex(random_bytes(16)) . '.' . $allowedProfileImages[$profileMime];
+                $uploadedProfileFile = $profileDirectory . '/' . $profileFilename;
+                if (!move_uploaded_file((string) $profileUpload['tmp_name'], $uploadedProfileFile)) {
+                    throw new RuntimeException('Unable to save the profile picture.');
+                }
+                $profilePicturePath = 'images/profiles/' . $profileFilename;
+            }
+
+            $stmt = mysqli_prepare(
+                $conn,
+                'INSERT INTO `user`
+                (username, password, email, phone, address, profile_picture)
+                VALUES (?, ?, ?, ?, ?, ?)'
+            );
+
+            mysqli_stmt_bind_param(
+                $stmt,
+                'ssssss',
+                $username,
+                $passwordHash,
+                $email,
+                $phone,
+                $address,
+                $profilePicturePath
+            );
 
             if (!mysqli_stmt_execute($stmt)) {
                 if (mysqli_stmt_errno($stmt) === 1062) {
@@ -373,6 +440,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             mysqli_rollback($conn);
             $transactionActive = false;
         }
+        if (is_string($uploadedProfileFile) && is_file($uploadedProfileFile)) {
+            unlink($uploadedProfileFile);
+        }
         error_log('User management error: ' . $exception->getMessage());
 
         if (
@@ -402,7 +472,7 @@ if (isset($_GET['edit'])) {
     if ($editId && $editId > 0) {
         $stmt = mysqli_prepare(
             $conn,
-            'SELECT user_id, username, email, phone, address
+            'SELECT user_id, username, email, phone, address, profile_picture
              FROM `user` WHERE user_id = ?'
         );
 
@@ -414,7 +484,8 @@ if (isset($_GET['edit'])) {
             $editUsername,
             $editEmail,
             $editPhone,
-            $editAddress
+            $editAddress,
+            $editProfilePicture
         );
 
         if (mysqli_stmt_fetch($stmt)) {
@@ -423,7 +494,8 @@ if (isset($_GET['edit'])) {
                 'username' => $editUsername,
                 'email' => $editEmail,
                 'phone' => $editPhone,
-                'address' => $editAddress
+                'address' => $editAddress,
+                'profile_picture' => $editProfilePicture
             ];
         }
 
@@ -437,19 +509,62 @@ if (isset($_GET['edit'])) {
 
 // Load all users.
 $users = [];
+$userSearch = trim(is_string($_GET['search'] ?? null) ? $_GET['search'] : '');
 
-$result = mysqli_query(
+if (strlen($userSearch) > 100) {
+    $error = 'Search text must not exceed 100 characters.';
+} elseif ($userSearch !== '') {
+    $keyword = '%' . $userSearch . '%';
+    $result = mysqli_prepare(
+        $conn,
+        'SELECT user_id, username, email, phone, address, profile_picture, created_at
+         FROM `user`
+         WHERE username LIKE ? OR email LIKE ?
+         ORDER BY user_id DESC'
+    );
+    if ($result) {
+        mysqli_stmt_bind_param($result, 'ss', $keyword, $keyword);
+        mysqli_stmt_execute($result);
+        $queryResult = mysqli_stmt_get_result($result);
+        while ($row = mysqli_fetch_assoc($queryResult)) {
+            $users[] = $row;
+        }
+        mysqli_stmt_close($result);
+    } else {
+        $error = 'Unable to search user records.';
+    }
+} else {
+    $result = mysqli_query(
+        $conn,
+        'SELECT user_id, username, email, phone, address, profile_picture, created_at
+         FROM `user` ORDER BY user_id DESC'
+    );
+
+    if (!$result) {
+        error_log('Unable to load users: ' . mysqli_error($conn));
+        $error = 'Unable to load user records.';
+    } else {
+        while ($row = mysqli_fetch_assoc($result)) {
+            $users[] = $row;
+        }
+    }
+}
+
+$registrationRecords = [];
+$registrationResult = mysqli_query(
     $conn,
-    'SELECT user_id, username, email, phone, address, created_at
-     FROM `user` ORDER BY user_id DESC'
+    'SELECT register_id, first_name, last_name, username, email, phone_number,
+            street_address, city_town, state, postcode, registration_date
+     FROM `register`
+     ORDER BY register_id DESC'
 );
 
-if (!$result) {
-    error_log('Unable to load users: ' . mysqli_error($conn));
-    $error = 'Unable to load user records.';
+if (!$registrationResult) {
+    error_log('Unable to load registration records: ' . mysqli_error($conn));
+    $error = 'Unable to load registration records.';
 } else {
-    while ($row = mysqli_fetch_assoc($result)) {
-        $users[] = $row;
+    while ($row = mysqli_fetch_assoc($registrationResult)) {
+        $registrationRecords[] = $row;
     }
 }
 
@@ -470,7 +585,9 @@ mysqli_close($conn);
 
     
     <?php
-$adminSidebarActive = defined('WIKIPLANT_EMBEDDED_USER_MANAGEMENT') ? 'user' : 'manage-users';
+$adminSidebarActive = (defined('WIKIPLANT_EMBEDDED_USER_MANAGEMENT') || defined('WIKIPLANT_VIEW_REGISTER'))
+    ? 'user'
+    : 'manage-users';
 $adminSidebarMode = 'database';
 require 'includes/admin_sidebar.inc.php';
 ?>
@@ -487,9 +604,16 @@ require 'includes/admin_sidebar.inc.php';
                 </p>
             </div>
 
-            <a class="admin-site-link" href="admin.php">
-                Back to Database Tables
-            </a>
+            <div class="admin-record-actions">
+                <form method="get" action="<?= user_escape(user_management_url()) ?>" class="admin-record-search">
+                    <label class="sr-only" for="user-search">Search registered users</label>
+                    <input id="user-search" name="search" type="search" maxlength="100"
+                        value="<?= user_escape($userSearch) ?>" placeholder="Search username or email">
+                    <button type="submit">Search</button>
+                </form>
+                <a class="admin-site-link" href="<?= user_escape(user_management_url()) ?>">Refresh</a>
+                <a class="admin-site-link" href="admin.php">Back to Dashboard</a>
+            </div>
         </header>
 
         <?php if ($message !== ''): ?>
@@ -519,7 +643,7 @@ require 'includes/admin_sidebar.inc.php';
                 </div>
             </div>
 
-            <form method="post" action="<?= user_escape(user_management_url()) ?>">
+            <form method="post" action="<?= user_escape(user_management_url()) ?>" enctype="multipart/form-data">
 
                 <input type="hidden" name="csrf_token"
                     value="<?= user_escape($_SESSION['csrf_token']) ?>">
@@ -581,6 +705,16 @@ require 'includes/admin_sidebar.inc.php';
                         <?php endif; ?>
                     </div>
 
+                    <?php if (!$editUser): ?>
+                    <div class="admin-user-field">
+                        <label for="profile_picture">Profile Picture (optional)</label>
+                        <input type="file" id="profile_picture" name="profile_picture"
+                            accept="image/jpeg,image/png,image/webp"
+                            aria-describedby="profile-picture-help">
+                        <small id="profile-picture-help">JPG, PNG or WebP, up to 2 MB. Leave blank to use the default avatar.</small>
+                    </div>
+                    <?php endif; ?>
+
                 </div>
 
                 <div class="admin-user-form-actions">
@@ -627,6 +761,7 @@ require 'includes/admin_sidebar.inc.php';
                     <thead>
                         <tr>
                             <th>User ID</th>
+                            <th>Profile Picture</th>
                             <th>Username</th>
                             <th>Email</th>
                             <th>Phone</th>
@@ -640,13 +775,18 @@ require 'includes/admin_sidebar.inc.php';
 
                         <?php if (!$users): ?>
                             <tr>
-                                <td colspan="7">No users found.</td>
+                                <td colspan="8">No users found.</td>
                             </tr>
                         <?php endif; ?>
 
                         <?php foreach ($users as $user): ?>
                             <tr>
                                 <td><?= (int)$user['user_id'] ?></td>
+                                <td>
+                                    <img class="admin-user-avatar"
+                                        src="<?= user_escape(user_profile_picture_path($user['profile_picture'] ?? null)) ?>"
+                                        alt="<?= user_escape($user['username']) ?> profile picture">
+                                </td>
                                 <td><?= user_escape($user['username']) ?></td>
                                 <td><?= user_escape($user['email']) ?></td>
                                 <td><?= user_escape($user['phone']) ?></td>
@@ -690,6 +830,47 @@ require 'includes/admin_sidebar.inc.php';
 
             </div>
 
+        </section>
+
+        <section class="admin-table-card admin-user-list-card">
+            <div class="admin-user-section-heading">
+                <div>
+                    <p class="admin-user-kicker">Registration Records</p>
+                    <h2>Submitted Registration Details</h2>
+                    <p>Original details submitted through the public registration form.</p>
+                </div>
+                <span class="admin-user-count"><?= count($registrationRecords) ?> Records</span>
+            </div>
+            <div class="admin-table-scroll">
+                <table class="admin-data-table">
+                    <caption>Registration Records</caption>
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Name</th><th>Username</th><th>Email</th><th>Phone</th>
+                            <th>Address</th><th>Registration Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (!$registrationRecords): ?>
+                            <tr><td colspan="7">No registration records found.</td></tr>
+                        <?php endif; ?>
+                        <?php foreach ($registrationRecords as $registration): ?>
+                            <tr>
+                                <td><?= (int) $registration['register_id'] ?></td>
+                                <td><?= user_escape(trim($registration['first_name'] . ' ' . $registration['last_name'])) ?></td>
+                                <td><?= user_escape($registration['username']) ?></td>
+                                <td><?= user_escape($registration['email']) ?></td>
+                                <td><?= user_escape($registration['phone_number']) ?></td>
+                                <td><?= user_escape(implode(', ', [
+                                    $registration['street_address'], $registration['city_town'],
+                                    $registration['state'], $registration['postcode']
+                                ])) ?></td>
+                                <td><?= user_escape($registration['registration_date']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
         </section>
 
 

@@ -141,9 +141,47 @@ if (!preg_match('/\A(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).{8,15}\z/u', $password)) {
     $reject('Password must be 8-15 characters and contain at least one uppercase letter, one lowercase letter and one number.');
 }
 
+$profileUpload = $_FILES['profilePicture'] ?? null;
+if ($profileUpload !== null && !is_array($profileUpload)) {
+    $reject('Invalid profile picture upload.');
+}
+
+$profileUploadProvided = is_array($profileUpload)
+    && (($profileUpload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE);
+
+if ($profileUploadProvided) {
+    $uploadError = $profileUpload['error'] ?? UPLOAD_ERR_NO_FILE;
+    $uploadSize = $profileUpload['size'] ?? 0;
+    $uploadTempPath = $profileUpload['tmp_name'] ?? '';
+
+    if ($uploadError !== UPLOAD_ERR_OK) {
+        $reject('Profile picture upload failed. Please try another image.');
+    }
+
+    if (!is_int($uploadSize) || $uploadSize < 1 || $uploadSize > 2 * 1024 * 1024) {
+        $reject('Profile picture must be no larger than 2 MB.');
+    }
+
+    if (!is_string($uploadTempPath) || !is_uploaded_file($uploadTempPath)) {
+        $reject('Invalid profile picture upload.');
+    }
+
+    $profileMime = (new finfo(FILEINFO_MIME_TYPE))->file($uploadTempPath);
+    $allowedProfileImages = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+    ];
+
+    if (!is_string($profileMime) || !array_key_exists($profileMime, $allowedProfileImages) || getimagesize($uploadTempPath) === false) {
+        $reject('Profile picture must be a valid JPG, PNG or WebP image.');
+    }
+}
+
 // Connect to the database only after all registration fields pass validation.
 require_once __DIR__ . '/includes/db_connect.inc.php';
 $transactionStarted = false;
+$uploadedProfileFile = null;
 
 try {
     $duplicateCheck = mysqli_prepare(
@@ -182,14 +220,32 @@ try {
     }
     $transactionStarted = true;
 
+    $profilePicturePath = 'images/default-avatar.svg';
+    if ($profileUploadProvided) {
+        $profileDirectory = __DIR__ . '/images/profiles';
+        if (!is_dir($profileDirectory) && !mkdir($profileDirectory, 0755, true) && !is_dir($profileDirectory)) {
+            throw new RuntimeException('Unable to create the profile image directory.');
+        }
+
+        $profileExtension = $allowedProfileImages[$profileMime];
+        $profileFilename = bin2hex(random_bytes(16)) . '.' . $profileExtension;
+        $uploadedProfileFile = $profileDirectory . '/' . $profileFilename;
+
+        if (!move_uploaded_file($profileUpload['tmp_name'], $uploadedProfileFile)) {
+            throw new RuntimeException('Unable to save profile picture.');
+        }
+
+        $profilePicturePath = 'images/profiles/' . $profileFilename;
+    }
+
     $userInsert = mysqli_prepare(
         $conn,
-        'INSERT INTO `user` (`username`, `password`, `email`, `phone`, `address`) VALUES (?, ?, ?, ?, ?)'
+        'INSERT INTO `user` (`username`, `password`, `email`, `phone`, `address`, `profile_picture`) VALUES (?, ?, ?, ?, ?, ?)'
     );
     if ($userInsert === false) {
         throw new RuntimeException('Unable to prepare user insert: ' . mysqli_error($conn));
     }
-    mysqli_stmt_bind_param($userInsert, 'sssss', $username, $passwordHash, $email, $phoneNumber, $address);
+    mysqli_stmt_bind_param($userInsert, 'ssssss', $username, $passwordHash, $email, $phoneNumber, $address, $profilePicturePath);
     if (!mysqli_stmt_execute($userInsert)) {
         throw new RuntimeException('Unable to save user: ' . mysqli_stmt_error($userInsert));
     }
@@ -199,8 +255,8 @@ try {
         $conn,
         'INSERT INTO `register`
             (`first_name`, `last_name`, `username`, `email`, `phone_number`,
-             `street_address`, `city_town`, `state`, `postcode`)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+             `street_address`, `city_town`, `state`, `postcode`, `profile_picture`)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
 
     if ($insert === false) {
@@ -209,7 +265,7 @@ try {
 
     mysqli_stmt_bind_param(
         $insert,
-        'sssssssss',
+        'ssssssssss',
         $firstName,
         $lastName,
         $username,
@@ -218,7 +274,8 @@ try {
         $streetAddress,
         $cityTown,
         $state,
-        $postcode
+        $postcode,
+        $profilePicturePath
     );
 
     if (!mysqli_stmt_execute($insert)) {
@@ -234,6 +291,9 @@ try {
 } catch (Throwable $error) {
     if ($transactionStarted) {
         mysqli_rollback($conn);
+    }
+    if ($uploadedProfileFile !== null && is_file($uploadedProfileFile)) {
+        unlink($uploadedProfileFile);
     }
     error_log('Registration failed: ' . $error->getMessage());
     mysqli_close($conn);

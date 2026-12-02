@@ -1,4 +1,5 @@
 <?php
+/** Securely ends an authenticated user or administrator session. */
 require_once __DIR__ . '/includes/session.php';
 
 $sessionToken = $_SESSION['csrf_token'] ?? null;

@@ -1,4 +1,56 @@
-<?php require_once __DIR__ . '/includes/session.php'; ?>
+<?php
+/** Displays community observations and records visitor comments. */
+require_once __DIR__ . '/includes/session.php';
+require_once __DIR__ . '/includes/db_connect.inc.php';
+
+function contributor_escape($value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+$commentError = '';
+$commentSuccess = isset($_GET['comment']) && $_GET['comment'] === 'sent';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_comment') {
+    $token = $_POST['csrf_token'] ?? '';
+    $name = trim((string) ($_POST['commenter_name'] ?? ''));
+    $comment = trim((string) ($_POST['comment_text'] ?? ''));
+    $observation = trim((string) ($_POST['observation_name'] ?? ''));
+    $rawContributionId = $_POST['contribute_id'] ?? '';
+    $contributionId = filter_var($rawContributionId, FILTER_VALIDATE_INT);
+
+    if (!is_string($token) || !hash_equals($_SESSION['csrf_token'], $token)) {
+        $commentError = 'Your form session has expired. Please try again.';
+    } elseif (!preg_match("/\\A[\\p{L}][\\p{L} .'-]{1,79}\\z/u", $name)) {
+        $commentError = 'Please enter a valid name.';
+    } elseif (mb_strlen($comment) < 2 || mb_strlen($comment) > 500) {
+        $commentError = 'A comment must contain between 2 and 500 characters.';
+    } elseif ($observation === '' || mb_strlen($observation) > 120) {
+        $commentError = 'The selected observation is invalid.';
+    } else {
+        $contributionId = ($contributionId !== false && $contributionId > 0) ? $contributionId : 0;
+        $stmt = mysqli_prepare(
+            $conn,
+            'INSERT INTO `comment` (`contribute_id`, `observation_name`, `commenter_name`, `comment_text`) VALUES (NULLIF(?, 0), ?, ?, ?)'
+        );
+
+        if (!$stmt) {
+            $commentError = 'We could not prepare your comment. Please try again.';
+        } else {
+            mysqli_stmt_bind_param($stmt, 'isss', $contributionId, $observation, $name, $comment);
+
+            if (mysqli_stmt_execute($stmt)) {
+                mysqli_stmt_close($stmt);
+                header('Location: contributor.php?comment=sent#recent-observations');
+                exit;
+            }
+
+            mysqli_stmt_close($stmt);
+            $commentError = 'We could not save your comment. Please try again.';
+        }
+    }
+}
+?>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -24,12 +76,12 @@
         <!-- Page Introduction -->
         <section class="page-intro" aria-labelledby="page-title">
 
-            <p class="eyebrow">PEOPLE Â· PLANTS Â· PLACE</p>
+            <p class="eyebrow">PEOPLE &middot; PLANTS &middot; PLACE</p>
 
             <h1 id="page-title">Community contributions</h1>
 
             <p class="intro-copy">
-                Local observations help build a richer picture of Malaysiaâ€™s
+                Local observations help build a richer picture of Malaysia's
                 plant life. Explore sample records from the WikiPlant community
                 and learn how to share an observation responsibly.
             </p>
@@ -38,12 +90,12 @@
 
                 <a class="intro-button" href="contribute.php">
                     Share an observation
-                    <span aria-hidden="true">â†’</span>
+                    <span aria-hidden="true">&rarr;</span>
                 </a>
 
                 <a class="text-link" href="#recent-observations">
                     Browse field notes
-                    <span aria-hidden="true">â†“</span>
+                    <span aria-hidden="true">&darr;</span>
                 </a>
 
             </div>
@@ -105,6 +157,12 @@
 
                     <div class="contribution_feed">
 
+                        <?php if ($commentSuccess): ?>
+                            <p class="member-message" role="status">Your comment has been saved. Thank you for contributing to the discussion.</p>
+                        <?php elseif ($commentError !== ''): ?>
+                            <p class="member-message member-error" role="alert"><?= contributor_escape($commentError) ?></p>
+                        <?php endif; ?>
+
                         <!-- Observation 1 - Bryan Tan -->
                         <article class="feed_card">
 
@@ -137,9 +195,9 @@
                                 </p>
 
                                 <p class="feed_desc">
-                                    â€œTrifoliate leaves and small white flowers,
+                                    &ldquo;Trifoliate leaves and small white flowers,
                                     followed by fruit far smaller than its
-                                    cultivated relatives.â€
+                                    cultivated relatives.&rdquo;
                                 </p>
 
                             </div>
@@ -147,27 +205,26 @@
                             <details class="observation-comments">
                                 <summary>Write a comment</summary>
 
-                                <p class="comment-form-note">
-                                    Your comment will be sent to the WikiPlant
-                                    team by email and will not appear on this
-                                    page automatically.
-                                </p>
+                                <p class="comment-form-note">Your comment will be saved in WikiPlant's community comment records.</p>
 
                                 <form class="observation-comment-form"
-                                      action="mailto:105806889@students.swinburne.edu.my"
-                                      method="post"
-                                      enctype="text/plain">
+                                      action="contributor.php#recent-observations"
+                                      method="post">
+
+                                    <input type="hidden" name="action" value="save_comment">
+                                    <input type="hidden" name="csrf_token" value="<?= contributor_escape($_SESSION['csrf_token']) ?>">
+                                    <input type="hidden" name="contribute_id" value="1">
 
                                     <input type="hidden"
-                                           name="Observation"
-                                           value="Wild strawberry (Fragaria vesca) â€” Bryan Tan">
+                                           name="observation_name"
+                                           value="Wild strawberry (Fragaria vesca) - Bryan Tan">
 
                                     <div class="comment-field">
                                         <label for="comment-name-strawberry">
                                             Your name
                                         </label>
                                         <input id="comment-name-strawberry"
-                                               name="Name"
+                                               name="commenter_name"
                                                type="text"
                                                maxlength="80"
                                                autocomplete="name"
@@ -179,7 +236,7 @@
                                             Comment
                                         </label>
                                         <textarea id="comment-strawberry"
-                                                  name="Comment"
+                                                  name="comment_text"
                                                   rows="3"
                                                   maxlength="1000"
                                                   placeholder="Share a helpful thought about this observation."
@@ -227,9 +284,9 @@
                                 </p>
 
                                 <p class="feed_desc">
-                                    â€œDark lance-shaped leaves and a single white
+                                    &ldquo;Dark lance-shaped leaves and a single white
                                     spathe curling around a pale spadix.
-                                    Tolerant of low light.â€
+                                    Tolerant of low light.&rdquo;
                                 </p>
 
                             </div>
@@ -237,27 +294,25 @@
                             <details class="observation-comments">
                                 <summary>Write a comment</summary>
 
-                                <p class="comment-form-note">
-                                    Your comment will be sent to the WikiPlant
-                                    team by email and will not appear on this
-                                    page automatically.
-                                </p>
+                                <p class="comment-form-note">Your comment will be saved in WikiPlant's community comment records.</p>
 
                                 <form class="observation-comment-form"
-                                      action="mailto:106764593@students.swinburne.edu.my"
-                                      method="post"
-                                      enctype="text/plain">
+                                      action="contributor.php#recent-observations"
+                                      method="post">
+
+                                    <input type="hidden" name="action" value="save_comment">
+                                    <input type="hidden" name="csrf_token" value="<?= contributor_escape($_SESSION['csrf_token']) ?>">
 
                                     <input type="hidden"
-                                           name="Observation"
-                                           value="Peace lily (Spathiphyllum wallisii) â€” Sarah Lim">
+                                           name="observation_name"
+                                           value="Peace lily (Spathiphyllum wallisii) - Sarah Lim">
 
                                     <div class="comment-field">
                                         <label for="comment-name-peace-lily">
                                             Your name
                                         </label>
                                         <input id="comment-name-peace-lily"
-                                               name="Name"
+                                               name="commenter_name"
                                                type="text"
                                                maxlength="80"
                                                autocomplete="name"
@@ -269,7 +324,7 @@
                                             Comment
                                         </label>
                                         <textarea id="comment-peace-lily"
-                                                  name="Comment"
+                                                  name="comment_text"
                                                   rows="3"
                                                   maxlength="1000"
                                                   placeholder="Share a helpful thought about this observation."
@@ -309,12 +364,12 @@
                     <p>
                         Share a clear photo and a few details about what
                         you observed. Your record can help others learn
-                        about Malaysiaâ€™s plant diversity.
+                        about Malaysia's plant diversity.
                     </p>
 
                     <a href="contribute.php" class="brutal_btn">
                         Open contribution form
-                        <span aria-hidden="true">â†’</span>
+                        <span aria-hidden="true">&rarr;</span>
                     </a>
 
                     <p class="login-note">
@@ -462,7 +517,7 @@
 
                             <span class="flip-prompt">
                                 Tap to view plant contribution
-                                <span aria-hidden="true">â†»</span>
+                                <span aria-hidden="true">&#8634;</span>
                             </span>
 
                         </span>
@@ -488,13 +543,13 @@
                             <p><i>Fragaria vesca</i></p>
 
                             <p class="contribution-note">
-                                â€œTrifoliate leaves and small white flowers,
+                                &ldquo;Trifoliate leaves and small white flowers,
                                 followed by fruit far smaller than its
-                                cultivated relatives.â€
+                                cultivated relatives.&rdquo;
                             </p>
 
                             <label class="flip-return" for="bryan-card">
-                                â†» Back to contributor
+                                &#8634; Back to contributor
                             </label>
 
                             <a href="explorer-species.php#fragaria">
@@ -533,7 +588,7 @@
 
                             <span class="flip-prompt">
                                 Tap to view plant contribution
-                                <span aria-hidden="true">â†»</span>
+                                <span aria-hidden="true">&#8634;</span>
                             </span>
 
                         </span>
@@ -559,13 +614,13 @@
                             <p><i>Spathiphyllum wallisii</i></p>
 
                             <p class="contribution-note">
-                                â€œDark lance-shaped leaves and a single white
+                                &ldquo;Dark lance-shaped leaves and a single white
                                 spathe curling around a pale spadix.
-                                Tolerant of low light.â€
+                                Tolerant of low light.&rdquo;
                             </p>
 
                             <label class="flip-return" for="sarah-card">
-                                â†» Back to contributor
+                                &#8634; Back to contributor
                             </label>
 
                             <a href="explorer-species.php#spathiphyllum">
@@ -604,7 +659,7 @@
 
                             <span class="flip-prompt">
                                 Tap to view plant contribution
-                                <span aria-hidden="true">â†»</span>
+                                <span aria-hidden="true">&#8634;</span>
                             </span>
 
                         </span>
@@ -630,13 +685,13 @@
                             <p><i>Lathyrus oleraceus</i></p>
 
                             <p class="contribution-note">
-                                â€œThe cultivated garden pea, traditionally
+                                &ldquo;The cultivated garden pea, traditionally
                                 known as <i>Pisum sativum</i>, is an annual
-                                legume grown for its edible seeds and pods.â€
+                                legume grown for its edible seeds and pods.&rdquo;
                             </p>
 
                             <label class="flip-return" for="daniel-card">
-                                â†» Back to contributor
+                                &#8634; Back to contributor
                             </label>
 
                             <a href="explorer-species.php#lathyrus-oleraceus">

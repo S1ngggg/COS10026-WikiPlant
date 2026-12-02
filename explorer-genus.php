@@ -49,7 +49,7 @@ $cssVersion = '1';
             <div class="family-section-head">
                 <h2 class="sci">Araceae</h2>
                 <span class="fam-common">
-                    <a href="explorer-family.php#araceae">â† back to family record</a>
+                    <a href="explorer-family.php#araceae">&larr; back to family record</a>
                 </span>
             </div>
 
@@ -159,7 +159,7 @@ $cssVersion = '1';
             <div class="family-section-head">
                 <h2 class="sci">Rosaceae</h2>
                 <span class="fam-common">
-                    <a href="explorer-family.php#rosaceae">â† back to family record</a>
+                    <a href="explorer-family.php#rosaceae">&larr; back to family record</a>
                 </span>
             </div>
 
@@ -269,7 +269,7 @@ $cssVersion = '1';
             <div class="family-section-head">
                 <h2 class="sci">Fabaceae</h2>
                 <span class="fam-common">
-                    <a href="explorer-family.php#fabaceae">â† back to family record</a>
+                    <a href="explorer-family.php#fabaceae">&larr; back to family record</a>
                 </span>
             </div>
 
@@ -380,7 +380,7 @@ $cssVersion = '1';
             <div class="family-section-head">
                 <h2 class="sci">Asparagaceae</h2>
                 <span class="fam-common">
-                    <a href="explorer-family.php#asparagaceae">â† back to family record</a>
+                    <a href="explorer-family.php#asparagaceae">&larr; back to family record</a>
                 </span>
             </div>
 

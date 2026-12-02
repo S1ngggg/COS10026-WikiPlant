@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS `register` (
     `city_town` VARCHAR(20) NOT NULL, 
     `state` VARCHAR(30) NOT NULL, 
     `postcode` VARCHAR(5) NOT NULL, 
+    `profile_picture` VARCHAR(255) DEFAULT 'images/default-avatar.svg',
     `registration_date` TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
 ) ENGINE=InnoDB; 
 
@@ -74,6 +75,22 @@ CREATE TABLE IF NOT EXISTS `enquiry` (
     `status` ENUM('pending', 'responded', 'closed') DEFAULT 'pending', 
     `submitted_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
 ) ENGINE=InnoDB; 
+
+-- Community comment records
+CREATE TABLE IF NOT EXISTS `comment` (
+    `comment_id` INT AUTO_INCREMENT PRIMARY KEY,
+    `contribute_id` INT DEFAULT NULL,
+    `observation_name` VARCHAR(120) NOT NULL,
+    `commenter_name` VARCHAR(80) NOT NULL,
+    `comment_text` VARCHAR(500) NOT NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY `idx_comment_contribute` (`contribute_id`),
+    CONSTRAINT `fk_comment_contribute`
+        FOREIGN KEY (`contribute_id`)
+        REFERENCES `contribute` (`contribute_id`)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
+) ENGINE=InnoDB;
 
 -- Plants table
 CREATE TABLE IF NOT EXISTS `plant` (

@@ -1,7 +1,7 @@
 <?php require_once __DIR__ . '/includes/session.php'; ?>
 
 <?php
-$pageTitle = 'Explore Families â€” WikiPlant';
+$pageTitle = 'Explore Families - WikiPlant';
 $bodyClass = 'explorer-page explorer-family-page';
 $cssVersion = '1';
 ?>
@@ -23,11 +23,11 @@ $cssVersion = '1';
 
     <div class="page-header explorer-index-header">
         <div class="wrap">
-            <span class="kicker">Section A Â· Rank 1</span>
+            <span class="kicker">Section A &middot; Rank 1</span>
             <h1>Families in the index</h1>
 
             <p>
-                A family is the broadest shelf a specimen sits on â€” plants grouped by shared structure rather than
+                A family is the broadest shelf a specimen sits on &mdash; plants grouped by shared structure rather than
                 appearance. Open a family to see the genera filed underneath it. Family-level traits help us compare
                 how related plants solve the same biological problems, from fruiting patterns to leaf architecture
                 and flower form.

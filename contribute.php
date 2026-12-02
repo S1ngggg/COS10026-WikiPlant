@@ -1,5 +1,11 @@
 <?php
 require_once __DIR__ . '/includes/session.php';
+// A contribution must always be linked to the authenticated member who submitted it.
+if (empty($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
 $contributionValues = $_SESSION['contribution_form_values'] ?? [];
 $contributionError = $_SESSION['contribution_form_error'] ?? '';
 unset($_SESSION['contribution_form_values'], $_SESSION['contribution_form_error']);

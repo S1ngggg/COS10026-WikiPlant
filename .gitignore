@@ -1,9 +1,9 @@
-# Local dependencies and generated browser-test output
-/node_modules/
-/playwright-report/
-/test-results/
+# User-uploaded profile pictures are local data; retain only the directory security rule.
+/images/profiles/*
+!/images/profiles/.htaccess
 
 # Local backups and one-off verification artifacts
+/output/
 *.bak
 *.before_*
 /tmp/

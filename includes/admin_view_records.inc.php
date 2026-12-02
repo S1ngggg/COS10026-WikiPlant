@@ -1,5 +1,6 @@
 
 <?php
+/** Reusable protected table view for administrator database records. */
 require_once __DIR__ . '/session.php';
 
 if (empty($_SESSION['admin_id'])) {
@@ -41,6 +42,20 @@ $recordPages = [
             'ID', 'Contributor', 'Plant Name', 'Category',
             'Other Category', 'Photo', 'Comments',
             'Accuracy', 'Status', 'Submitted At'
+        ]
+    ],
+
+    'comments' => [
+        'title' => 'Comment Records',
+        'description' => 'View comments submitted by visitors on community observations.',
+        'table' => 'comment',
+        'id' => 'comment_id',
+        'date' => 'created_at',
+        'columns' => [
+            'comment_id', 'contribute_id', 'observation_name', 'commenter_name', 'comment_text', 'created_at'
+        ],
+        'headers' => [
+            'Comment ID', 'Contribution ID', 'Observation', 'Commenter', 'Comment', 'Date Submitted'
         ]
     ],
 
@@ -321,9 +336,11 @@ try {
     // Retrieve total record count.
     $table = $config['table'];
 
+    $whereClause = isset($config['where']) ? ' WHERE ' . $config['where'] : '';
+
     $countResult = mysqli_query(
         $conn,
-        "SELECT COUNT(*) AS total FROM `$table`"
+        "SELECT COUNT(*) AS total FROM `$table`" . $whereClause
     );
 
     if (!$countResult) {
@@ -353,6 +370,7 @@ try {
     );
 
     $query = "SELECT $columnSql FROM `$table`"
+        . $whereClause
         . " ORDER BY `{$config['id']}` DESC"
         . " LIMIT $perPage OFFSET $offset";
 
@@ -491,9 +509,10 @@ require __DIR__ . '/admin_sidebar.inc.php';
 
             </div>
 
-            <a class="admin-site-link" href="admin.php">
-                Back to Database Tables
-            </a>
+            <div class="admin-record-actions">
+                <a class="admin-site-link" href="<?= record_escape(basename($_SERVER['PHP_SELF'])) ?>">Refresh</a>
+                <a class="admin-site-link" href="admin.php">Back to Dashboard</a>
+            </div>
 
         </header>
 
