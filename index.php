@@ -15,7 +15,7 @@
 <!-- navigation part at the top -->
 
 <body class="home-page">
-    <?php include __DIR__ . '/includes/header.php'; ?>
+    <?php include __DIR__ . '/includes/header.inc'; ?>
 
     <!-- Hero banner part -->
     <main id="home-main">
@@ -102,7 +102,7 @@
                     first time or perhaps a second time, there is a place for your discovery in WikiPlant!
                 </p>
                 <div class="home-actions">
-                    <a class="home-solid-link" href="contribution.php">Contribute a plant <span
+                    <a class="home-solid-link" href="contribute.php">Contribute a plant <span
                             aria-hidden="true">&#8599;</span></a>
                     <a class="home-text-link" href="identify.php">Identify a plant <span
                             aria-hidden="true">&#8594;</span></a>
@@ -142,7 +142,7 @@
     </main>
 
     <!-- Footer -->
-    <?php include __DIR__ . '/includes/footer.php'; ?>
+    <?php include __DIR__ . '/includes/footer.inc'; ?>
 </body>
 
 </html>

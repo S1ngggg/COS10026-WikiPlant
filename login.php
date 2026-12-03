@@ -52,16 +52,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if (mysqli_stmt_fetch($adminStmt) && is_string($adminPassword)) {
                     $adminPasswordIsHashed = !empty(password_get_info($adminPassword)['algo']);
-                    $normalizedAdminPassword = strtolower($password);
 
                     $validAdminLogin = $adminPasswordIsHashed
-                        ? password_verify($normalizedAdminPassword, $adminPassword)
-                        : hash_equals($adminPassword, $normalizedAdminPassword);
+                        ? password_verify($password, $adminPassword)
+                        : hash_equals($adminPassword, $password);
                 }
                 mysqli_stmt_close($adminStmt);
 
                 if ($validAdminLogin && !$adminPasswordIsHashed) {
-                    $passwordHash = password_hash($normalizedAdminPassword, PASSWORD_DEFAULT);
+                    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
                     $upgradeStmt = mysqli_prepare(
                         $conn,
                         'UPDATE `admin` SET password = ? WHERE admin_id = ?'

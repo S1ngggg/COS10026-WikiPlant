@@ -56,7 +56,7 @@ echo "
                         <a href='contributor.php'>Contributor</a>
                         <ul class='drop-menu'>
                             <li>
-                                <a href="contribute.php">Contribution Form</a>
+                                <a href='contribute.php'>Contribution Form</a>
                             </li>
                         </ul>
                     </li>

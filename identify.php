@@ -97,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
 
 <body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?>">
 
-<?php include __DIR__ . '/includes/header.php'; ?>
+<?php include __DIR__ . '/includes/header.inc'; ?>
 
 <main id="main-content">
     <div class="identifier-intro">
@@ -454,7 +454,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
     </section>
 </main>
 
-<?php include __DIR__ . '/includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.inc'; ?>
 
 </body>
 </html>

@@ -16,7 +16,7 @@
 
 <body class="contributor-page">
 
-    <?php include __DIR__ . '/includes/header.php'; ?>
+    <?php include __DIR__ . '/includes/header.inc'; ?>
 
     <!-- Main Content -->
     <main id="main" class="page_main">
@@ -655,7 +655,7 @@
 
     </main>
 
-    <?php include __DIR__ . '/includes/footer.php'; ?>
+    <?php include __DIR__ . '/includes/footer.inc'; ?>
 
 </body>
 </html>

@@ -14,7 +14,7 @@
 
 <body class="blank-page acknowledgement-page">
 
-    <?php include __DIR__ . '/includes/header.php'; ?>
+    <?php include __DIR__ . '/includes/header.inc'; ?>
 
     <main class="blank-main acknowledgement-main" aria-label="Acknowledgement">
         <div class="wrap">
@@ -593,7 +593,7 @@
         </div>
     </main>
 
-    <?php include __DIR__ . '/includes/footer.php'; ?>
+    <?php include __DIR__ . '/includes/footer.inc'; ?>
 
 </body>
 </html>

@@ -38,7 +38,7 @@ function enhancement_escape($value): string
 
 <body class="<?= enhancement_escape($bodyClass) ?>">
 
-<?php include __DIR__ . '/includes/header.php'; ?>
+<?php include __DIR__ . '/includes/header.inc'; ?>
 
 <main id="main-content">
 
@@ -224,7 +224,7 @@ function enhancement_escape($value): string
 
 </main>
 
-<?php include __DIR__ . '/includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.inc'; ?>
 
 </body>
 </html>

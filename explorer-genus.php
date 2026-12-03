@@ -17,7 +17,7 @@ $cssVersion = '1';
 
 <body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?>">
 
-<?php include __DIR__ . '/includes/header.php'; ?>
+<?php include __DIR__ . '/includes/header.inc'; ?>
 
 <main id="main-content">
 
@@ -501,7 +501,7 @@ $cssVersion = '1';
 
 </main>
 
-<?php include __DIR__ . '/includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.inc'; ?>
 
 </body>
 </html>

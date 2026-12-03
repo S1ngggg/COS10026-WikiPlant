@@ -293,9 +293,3 @@ unset($_SESSION['register_form_values'], $_SESSION['register_form_error']);
 
 </body>
 </html>
-
-
-
-
-
-

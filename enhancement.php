@@ -17,7 +17,7 @@ $cssVersion = 'account-paper-1';
 
 <body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?>">
 
-<?php include __DIR__ . '/includes/header.php'; ?>
+<?php include __DIR__ . '/includes/header.inc'; ?>
 
 <main class="enhancement-main" aria-label="Enhancement">
     <div class="wrap">
@@ -66,7 +66,7 @@ $cssVersion = 'account-paper-1';
                             <a href="aboutus-bryan.php" class="tag">Bryan</a>
                             <a href="aboutus-joshua.php" class="tag">Joshua</a>
                             <a href="aboutus-terry.php" class="tag">Terry</a>
-                            <a href="enquiry_form.php" class="tag">Enquiry</a>
+                            <a href="enquiry.php" class="tag">Enquiry</a>
                             <a href="register.php" class="tag">Register</a>
                             <a href="login.php" class="tag">Login</a>
                             <a href="enhancement.php" class="tag">Enhancement</a>
@@ -127,7 +127,7 @@ $cssVersion = 'account-paper-1';
                             <a href="aboutus-bryan.php" class="tag">Bryan</a>
                             <a href="aboutus-joshua.php" class="tag">Joshua</a>
                             <a href="aboutus-terry.php" class="tag">Terry</a>
-                            <a href="enquiry_form.php" class="tag">Enquiry</a>
+                            <a href="enquiry.php" class="tag">Enquiry</a>
                             <a href="register.php" class="tag">Register</a>
                             <a href="login.php" class="tag">Login</a>
                         </div>
@@ -262,7 +262,7 @@ $cssVersion = 'account-paper-1';
             <div class="all-pages">
                 <h3>Account and Other Pages</h3>
                 <div class="tags-container">
-                    <a href="enquiry_form.php" class="tag">Enquiry</a>
+                    <a href="enquiry.php" class="tag">Enquiry</a>
                     <a href="register.php" class="tag">Register</a>
                     <a href="login.php" class="tag">Login</a>
                     <a href="enhancement.php" class="tag" aria-current="page">Enhancement</a>
@@ -278,7 +278,7 @@ $cssVersion = 'account-paper-1';
     </div>
 </main>
 
-<?php include __DIR__ . '/includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.inc'; ?>
 
 </body>
 </html>
