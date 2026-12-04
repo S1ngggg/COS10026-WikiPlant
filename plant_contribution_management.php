@@ -1,5 +1,5 @@
-
 <?php
+/** Manages plant records and submitted contributions. */
 require_once __DIR__ . '/includes/session.php';
 
 // Admin authentication
@@ -181,9 +181,16 @@ function plant_delete_old_photo(string $photoPath): void
 }
 
 // Redirect after successful operations.
+function plant_management_url(): string
+{
+    return defined('WIKIPLANT_VIEW_CONTRIBUTIONS')
+        ? 'view_contribute.php'
+        : 'plant_contribution_management.php';
+}
+
 function redirect_plants(): void
 {
-    header('Location: plant_contribution_management.php');
+    header('Location: ' . plant_management_url());
     exit;
 }
 
@@ -194,11 +201,13 @@ $editPlant = null;
 // Process form submissions.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $token = $_POST['csrf_token'] ?? '';
+    $sessionToken = $_SESSION['csrf_token'] ?? null;
+    $submittedToken = $_POST['csrf_token'] ?? null;
 
     if (
-        !is_string($token) ||
-        !hash_equals($_SESSION['csrf_token'], $token)
+        !is_string($sessionToken) ||
+        !is_string($submittedToken) ||
+        !hash_equals($sessionToken, $submittedToken)
     ) {
         http_response_code(403);
         exit('Invalid security token. Please refresh the page.');
@@ -389,7 +398,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ? 'Contribution approved and added to Plant Records successfully.'
                     : 'Contribution rejected successfully.';
 
-            header('Location: plant_contribution_management.php#contribution-management');
+            header('Location: ' . plant_management_url() . '#contribution-management');
             exit;
         }
         // ADD PLANT
@@ -1048,19 +1057,36 @@ if (!$contributionPage || $contributionPage < 1) {
     $contributionPage = 1;
 }
 
-// Count contributions.
-$contributionCountResult = mysqli_query(
-    $conn,
-    'SELECT COUNT(*) AS total FROM `contribute`'
-);
+$contributionStatus = is_string($_GET['contribution_status'] ?? null)
+    ? $_GET['contribution_status']
+    : 'all';
+
+if (!in_array($contributionStatus, ['all', 'pending', 'approved', 'rejected'], true)) {
+    $contributionStatus = 'all';
+}
 
 $totalContributions = 0;
 
-if ($contributionCountResult) {
-    $contributionCountRow = mysqli_fetch_assoc($contributionCountResult);
-    $totalContributions = (int)$contributionCountRow['total'];
+if ($contributionStatus === 'all') {
+    $contributionCountResult = mysqli_query($conn, 'SELECT COUNT(*) AS total FROM `contribute`');
+    if ($contributionCountResult) {
+        $contributionCountRow = mysqli_fetch_assoc($contributionCountResult);
+        $totalContributions = (int)$contributionCountRow['total'];
+    } else {
+        $contributionError = 'Unable to load contribution records.';
+    }
 } else {
-    $contributionError = 'Unable to load contribution records.';
+    $countStmt = mysqli_prepare($conn, 'SELECT COUNT(*) AS total FROM `contribute` WHERE status = ?');
+    if ($countStmt) {
+        mysqli_stmt_bind_param($countStmt, 's', $contributionStatus);
+        mysqli_stmt_execute($countStmt);
+        $countResult = mysqli_stmt_get_result($countStmt);
+        $countRow = mysqli_fetch_assoc($countResult);
+        $totalContributions = (int) ($countRow['total'] ?? 0);
+        mysqli_stmt_close($countStmt);
+    } else {
+        $contributionError = 'Unable to load contribution records.';
+    }
 }
 
 $totalContributionPages = max(
@@ -1076,25 +1102,24 @@ $contributionOffset = ($contributionPage - 1) * $contributionPerPage;
 
 // Load contribution records.
 if ($contributionError === '') {
-
-    $contributionStmt = mysqli_prepare(
-        $conn,
-        'SELECT contribute_id, contributor_name, plant_name,
+    $contributionSql = 'SELECT contribute_id, contributor_name, plant_name,
                 plant_category, other_category, photo_path,
                 comments, accuracy, status, submitted_at
-         FROM `contribute`
-         ORDER BY contribute_id DESC
-         LIMIT ? OFFSET ?'
-    );
+         FROM `contribute`';
+    if ($contributionStatus !== 'all') {
+        $contributionSql .= ' WHERE status = ?';
+    }
+    $contributionSql .= ' ORDER BY contribute_id DESC LIMIT ? OFFSET ?';
+
+    $contributionStmt = mysqli_prepare($conn, $contributionSql);
 
     if ($contributionStmt) {
 
-        mysqli_stmt_bind_param(
-            $contributionStmt,
-            'ii',
-            $contributionPerPage,
-            $contributionOffset
-        );
+        if ($contributionStatus === 'all') {
+            mysqli_stmt_bind_param($contributionStmt, 'ii', $contributionPerPage, $contributionOffset);
+        } else {
+            mysqli_stmt_bind_param($contributionStmt, 'sii', $contributionStatus, $contributionPerPage, $contributionOffset);
+        }
 
         if (mysqli_stmt_execute($contributionStmt)) {
 
@@ -1230,7 +1255,7 @@ require 'includes/admin_sidebar.inc.php';
 
             </div>
 
-            <form method="post" action="plant_contribution_management.php" enctype="multipart/form-data">
+            <form method="post" action="<?= plant_escape(plant_management_url()) ?>" enctype="multipart/form-data">
 
                 <input
                     type="hidden"
@@ -1408,7 +1433,7 @@ require 'includes/admin_sidebar.inc.php';
                     <?php if ($editPlant): ?>
 
                         <a
-                            href="plant_contribution_management.php"
+                            href="<?= plant_escape(plant_management_url()) ?>"
                             class="admin-user-cancel-button"
                         >
                             Cancel
@@ -1448,7 +1473,7 @@ require 'includes/admin_sidebar.inc.php';
 
 
             <!-- SEARCH -->
-            <form method="get" action="plant_contribution_management.php#plant-records"
+            <form method="get" action="<?= plant_escape(plant_management_url()) ?>#plant-records"
                   class="admin-user-form-actions">
 
                 <div class="admin-user-field">
@@ -1475,7 +1500,7 @@ require 'includes/admin_sidebar.inc.php';
                 </button>
 
                 <a
-                    href="plant_contribution_management.php"
+                    href="<?= plant_escape(plant_management_url()) ?>"
                     class="admin-user-cancel-button"
                 >
                     Reset
@@ -1581,7 +1606,7 @@ require 'includes/admin_sidebar.inc.php';
                                     <div class="admin-user-form-actions">
 
                                         <a
-                                            href="plant_contribution_management.php?edit=<?= (int)$plant['plant_id'] ?>"
+                                            href="<?= plant_escape(plant_management_url()) ?>?edit=<?= (int)$plant['plant_id'] ?>"
                                             class="admin-user-cancel-button"
                                         >
                                             Edit
@@ -1590,7 +1615,7 @@ require 'includes/admin_sidebar.inc.php';
 
                                         <form
                                             method="post"
-                                            action="plant_contribution_management.php"
+                                            action="<?= plant_escape(plant_management_url()) ?>"
                                             
                                         >
 
@@ -1662,6 +1687,19 @@ require 'includes/admin_sidebar.inc.php';
                         <?= (int)$totalContributions ?> contribution records
                     </p>
                 </div>
+            </div>
+
+            <div class="admin-record-actions">
+                <form method="get" action="<?= plant_escape(plant_management_url()) ?>#contribution-management" class="admin-record-search">
+                    <label class="sr-only" for="contribution-status">Filter contributions by status</label>
+                    <select id="contribution-status" name="contribution_status">
+                        <option value="all" <?= $contributionStatus === 'all' ? 'selected' : '' ?>>All statuses</option>
+                        <option value="pending" <?= $contributionStatus === 'pending' ? 'selected' : '' ?>>Pending</option>
+                        <option value="approved" <?= $contributionStatus === 'approved' ? 'selected' : '' ?>>Approved</option>
+                        <option value="rejected" <?= $contributionStatus === 'rejected' ? 'selected' : '' ?>>Rejected</option>
+                    </select>
+                    <button type="submit">Filter</button>
+                </form>
             </div>
 
             <?php if ($contributionError !== ''): ?>
@@ -1800,7 +1838,7 @@ require 'includes/admin_sidebar.inc.php';
 
                                             <form
                                                 method="post"
-                                                action="plant_contribution_management.php#contribution-management"
+                                                action="<?= plant_escape(plant_management_url()) ?>#contribution-management"
                                                 class="admin-user-form-actions"
                                             >
 
@@ -1869,7 +1907,7 @@ require 'includes/admin_sidebar.inc.php';
 
                             <a
                                 class="admin-user-cancel-button"
-                                href="plant_contribution_management.php?contribution_page=<?= $contributionPage - 1 ?>#contribution-management"
+                                href="<?= plant_escape(plant_management_url()) ?>?contribution_page=<?= $contributionPage - 1 ?>#contribution-management"
                             >
                                 Previous
                             </a>
@@ -1885,7 +1923,7 @@ require 'includes/admin_sidebar.inc.php';
 
                             <a
                                 class="admin-user-cancel-button"
-                                href="plant_contribution_management.php?contribution_page=<?= $contributionPage + 1 ?>#contribution-management"
+                                href="<?= plant_escape(plant_management_url()) ?>?contribution_page=<?= $contributionPage + 1 ?>#contribution-management"
                             >
                                 Next
                             </a>

@@ -1,5 +1,15 @@
 <?php
+/** Displays the authenticated plant contribution form. */
 require_once __DIR__ . '/includes/session.php';
+// A contribution must always be linked to the authenticated member who submitted it.
+if (empty($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+$contributionValues = $_SESSION['contribution_form_values'] ?? [];
+$contributionError = $_SESSION['contribution_form_error'] ?? '';
+unset($_SESSION['contribution_form_values'], $_SESSION['contribution_form_error']);
 ?>
 
 <!DOCTYPE html>
@@ -32,6 +42,12 @@ require_once __DIR__ . '/includes/session.php';
             </p>
         </div>
 
+        <?php if ($contributionError !== ''): ?>
+            <p class="admin-message account-form-message" role="alert">
+                <?= htmlspecialchars($contributionError, ENT_QUOTES, 'UTF-8') ?>
+            </p>
+        <?php endif; ?>
+
         <form action="contribute_process.php"
               method="post"
               enctype="multipart/form-data"
@@ -53,7 +69,7 @@ require_once __DIR__ . '/includes/session.php';
                     <input type="text"
                             id="fullname"
                             name="fullname"
-                            value="<?= htmlspecialchars($_SESSION['username'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                            value="<?= htmlspecialchars($contributionValues['fullname'] ?? ($_SESSION['username'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
                             maxlength="25"
                             title="Maximum 25 characters."
                             required>
@@ -73,6 +89,7 @@ require_once __DIR__ . '/includes/session.php';
                         <input type="text"
                                id="plantname"
                                name="plantname"
+                               value="<?= htmlspecialchars($contributionValues['plantname'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                                maxlength="25"
                                title="Maximum 25 characters."
                                required>
@@ -87,14 +104,14 @@ require_once __DIR__ . '/includes/session.php';
                                 name="plant_category"
                                 required>
 
-                            <option value="" selected disabled>
+                            <option value="" <?= empty($contributionValues['plant_category']) ? 'selected' : '' ?> disabled>
                                 -- Select a category --
                             </option>
 
-                            <option value="Species">Species</option>
-                            <option value="Families">Families</option>
-                            <option value="Genera">Genera</option>
-                            <option value="Others">Others</option>
+                            <option value="Species" <?= ($contributionValues['plant_category'] ?? '') === 'Species' ? 'selected' : '' ?>>Species</option>
+                            <option value="Families" <?= ($contributionValues['plant_category'] ?? '') === 'Families' ? 'selected' : '' ?>>Families</option>
+                            <option value="Genera" <?= ($contributionValues['plant_category'] ?? '') === 'Genera' ? 'selected' : '' ?>>Genera</option>
+                            <option value="Others" <?= ($contributionValues['plant_category'] ?? '') === 'Others' ? 'selected' : '' ?>>Others</option>
                         </select>
                     </div>
 
@@ -108,6 +125,7 @@ require_once __DIR__ . '/includes/session.php';
                     <input type="text"
                            id="other-category"
                            name="other_category"
+                           value="<?= htmlspecialchars($contributionValues['other_category'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                            maxlength="25"
                            title="Maximum 25 characters.">
                 </div>
@@ -143,7 +161,7 @@ require_once __DIR__ . '/includes/session.php';
                               rows="6"
                               maxlength="500"
                               placeholder="Describe any useful observations about the plant."
-                              required></textarea>
+                              required><?= htmlspecialchars($contributionValues['comments'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
 
                     <p class="hint">
                         Maximum 500 characters.
@@ -161,6 +179,7 @@ require_once __DIR__ . '/includes/session.php';
                            id="accuracy"
                            name="accuracy"
                            value="confirmed"
+                           <?= ($contributionValues['accuracy'] ?? '') === 'confirmed' ? 'checked' : '' ?>
                            required>
 
                     <label for="accuracy">

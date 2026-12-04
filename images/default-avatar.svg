@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+  <title id="title">Default user avatar</title>
+  <desc id="desc">A neutral person silhouette on a green circle.</desc>
+  <circle cx="80" cy="80" r="80" fill="#4d6749"/>
+  <circle cx="80" cy="58" r="27" fill="#f7f3e8"/>
+  <path d="M28 142c6-31 27-48 52-48s46 17 52 48" fill="#f7f3e8"/>
+</svg>

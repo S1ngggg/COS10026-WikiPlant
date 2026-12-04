@@ -1,4 +1,5 @@
 <?php
+/** Shared navigation sidebar for protected administrator pages. */
 if (!isset($adminSidebarActive)) {
     $adminSidebarActive = '';
 }
@@ -28,14 +29,26 @@ $sidebarLinks = [
     [
         'key' => 'user',
         'label' => 'User Management',
-        'url' => 'admin.php?table=user',
+        'url' => 'view_register.php',
         'icon' => '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2H3Zm13-9a3 3 0 1 0 0-6m1 9a5 5 0 0 1 4 5"/>'
     ],
     [
         'key' => 'plant-contribution',
         'label' => 'Plant & Contribution Management',
-        'url' => 'plant_contribution_management.php',
+        'url' => 'view_contribute.php',
         'icon' => '<path d="M12 21v-9m0 4c-5 0-8-3-8-8 5 0 8 3 8 8Zm0-3c0-5 3-8 8-8 0 5-3 8-8 8Z"/>'
+    ],
+    [
+        'key' => 'enquiry',
+        'label' => 'Enquiry Management',
+        'url' => 'view_enquiry.php',
+        'icon' => '<path d="M4 5h16v11H7l-3 3V5Z"/><path d="M8 9h8m-8 3h5"/>'
+    ],
+    [
+        'key' => 'comments',
+        'label' => 'Comment Records',
+        'url' => 'view_comments.php',
+        'icon' => '<path d="M4 5h16v11H7l-3 3V5Z"/><path d="M8 9h8m-8 3h5"/>'
     ],
     [
         'key' => 'activity-log',

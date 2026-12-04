@@ -1,11 +1,12 @@
 <?php
+/** Securely ends an authenticated user or administrator session. */
 require_once __DIR__ . '/includes/session.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST'
-    || !is_string($_POST['csrf_token'] ?? null)
-    || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-    http_response_code(403);
-    exit('Please use the Logout button in your account menu.');
+if (
+    $_SERVER['REQUEST_METHOD'] !== 'POST' ||
+    !csrfTokenMatches($_POST['csrf_token'] ?? null)
+) {
+    renderSiteStatusPage(403, 'Logout request unavailable', 'Please use the Logout button in your account menu.');
 }
 
 $_SESSION = [];

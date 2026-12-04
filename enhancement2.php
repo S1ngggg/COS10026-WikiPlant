@@ -1,5 +1,5 @@
-
 <?php
+/** Describes the PHP and MySQL enhancements implemented for Assignment 2. */
 require_once __DIR__ . '/includes/session.php';
 
 $pageTitle = 'Enhancements - WikiPlant';
@@ -51,7 +51,7 @@ function enhancement_escape($value): string
             <p>
                 This page presents the additional PHP and MySQL features
                 implemented in WikiPlant to improve plant information
-                management, searching and identification.
+                management, searching, identification and reliability.
             </p>
         </div>
     </section>
@@ -65,8 +65,19 @@ function enhancement_escape($value): string
                 In addition to the essential requirements of Assignment 2,
                 WikiPlant includes additional database-driven features.
                 These enhancements extend the website's functionality
-                by allowing administrators to manage plant information
-                and visitors to search the plant database more conveniently.
+                by allowing administrators to manage plant information,
+                visitors to search the plant database more conveniently,
+                and the team to verify important web pages systematically.
+            </p>
+
+            <p>
+                <strong>Assessment scope:</strong>
+                WikiPlant presents two group enhancements:
+                Plants Management Module and Web UI Testing
+                using Selenium IDE. Plant Identification is
+                presented separately as an individual enhancement.
+                Plants Search and Anti-Spam Protection are
+                additional supporting features.
             </p>
         </div>
 
@@ -78,7 +89,7 @@ function enhancement_escape($value): string
             <h2>Plants Management Module</h2>
 
             <p class="enhancement-category">
-                Group Enhancement - PHP and MySQL
+                Group Enhancement 1 - Plants Management Module
             </p>
 
             <h3>How it goes beyond the specified requirements</h3>
@@ -120,12 +131,12 @@ function enhancement_escape($value): string
         <!-- Enhancement 2 -->
         <article class="enhancement-card">
 
-            <span class="enhancement-number">Enhancement 02</span>
+            <span class="enhancement-number">Supporting feature</span>
 
             <h2>Plants Search Feature</h2>
 
             <p class="enhancement-category">
-                Group Enhancement - PHP and MySQL
+                Supporting feature - not submitted as one of the two assessed group enhancements
             </p>
 
             <h3>How it goes beyond the specified requirements</h3>
@@ -162,15 +173,51 @@ function enhancement_escape($value): string
 
         </article>
 
-        <!-- Enhancement 3 -->
         <article class="enhancement-card">
 
-            <span class="enhancement-number">Enhancement 03</span>
+            <span class="enhancement-number">Group Enhancement 02</span>
 
+            <h2>Web UI Testing Tool - Selenium IDE</h2>
+
+            <p class="enhancement-category">
+                Group Enhancement 2 - Web UI Testing Tool
+            </p>
+
+            <h3>How it goes beyond the specified requirements</h3>
+
+            <p>
+                This enhancement provides repeatable automated checks for
+                key WikiPlant user-interface workflows. Instead of relying
+                only on manual checking, the team can replay the same browser
+                checks and identify regressions early.
+            </p>
+
+            <h3>Implementation</h3>
+
+            <p>
+                The team uses Selenium IDE as an external record-and-playback
+                testing tool. It records browser interactions without adding
+                JavaScript, Node.js packages or test-source files to the
+                WikiPlant website folder.
+            </p>
+
+            <p>
+                After Apache and MySQL are started in XAMPP, Selenium IDE can
+                record and replay key workflows such as administrator login,
+                protected-page access and plant database search. The team will
+                demonstrate this process in its Web UI Testing tutorial video.
+            </p>
+
+        </article>
+
+        <!-- Assessed enhancement 2 -->
+        <article class="enhancement-card">
+
+            <span class="enhancement-number">Individual Enhancement 01</span>
             <h2>Plant Identification Database Search</h2>
 
             <p class="enhancement-category">
-                Individual Enhancement - PHP and MySQL
+                Individual Enhancement - Plant Identification
             </p>
 
             <h3>How it goes beyond the specified requirements</h3>
@@ -206,16 +253,64 @@ function enhancement_escape($value): string
 
         </article>
 
+        <!-- Supporting protection feature -->
+        <article class="enhancement-card">
+
+            <span class="enhancement-number">Supporting feature</span>
+
+            <h2>Anti-Spam Protection</h2>
+
+            <p class="enhancement-category">
+                Supporting feature - not submitted as one of the two assessed group enhancements
+            </p>
+
+            <h3>How it goes beyond the specified requirements</h3>
+
+            <p>
+                This feature protects the WikiPlant enquiry system
+                against repeated submissions by temporarily restricting
+                visitors who exceed the submission limit.
+            </p>
+
+            <p>
+                Visitors can submit up to five enquiries within
+                a ten-minute period. Further submissions are temporarily
+                blocked for ten minutes.
+            </p>
+
+            <h3>Implementation</h3>
+
+            <p>
+                The feature is implemented through
+                <code>includes/enquiry_rate_limit.inc.php</code>
+                and integrated into <code>enquiry_process.php</code>.
+            </p>
+
+            <p>
+                PHP uses a hashed IP address to identify submission
+                activity. MySQL transactions, row locking and prepared
+                statements are used to manage submission records and
+                enforce the rate limit.
+            </p>
+
+            <p>
+                When the submission limit is exceeded, the system
+                displays a temporary access restriction page with
+                HTTP status code 429.
+            </p>
+
+        </article>
         <div class="enhancement-conclusion">
 
             <h2>Conclusion</h2>
 
             <p>
                 These enhancements improve WikiPlant by providing
-                additional plant database management and search
-                capabilities. They make the website more useful for
-                administrators and visitors while extending the
-                functionality of the existing PHP and MySQL system.
+                additional plant management, searching, automated testing,
+                identification and spam protection capabilities. They make the website
+                more useful for administrators and visitors while
+                improving the functionality, accessibility and
+                reliability of the existing PHP and MySQL system.
             </p>
 
         </div>
@@ -228,3 +323,4 @@ function enhancement_escape($value): string
 
 </body>
 </html>
+

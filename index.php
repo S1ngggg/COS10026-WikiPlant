@@ -1,4 +1,6 @@
-<?php require_once __DIR__ . '/includes/session.php'; ?>
+<?php
+/** Displays the WikiPlant homepage. */
+require_once __DIR__ . '/includes/session.php'; ?>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -41,7 +43,7 @@
             <div class="home-story-copy">
                 <p class="home-eyebrow">The WikiPlant story</p>
                 <h2 id="home-story-title">A Small observations, <br><em> makes a difference.</em></h2>
-                <p>Imagine walking by a familiar path., yet dozens of flowers you never take notice of. The natural
+                <p>Imagine walking by a familiar path, yet dozens of flowers you never take notice of. The natural
                     world has a way of
                     inviting us to look a little closer.</p>
                 <p>WikiPlant brings those moments together. Our open botanical catalog connects plant enthusiasts,
@@ -146,3 +148,4 @@
 </body>
 
 </html>
+

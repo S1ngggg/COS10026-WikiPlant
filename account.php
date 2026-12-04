@@ -1,4 +1,5 @@
 <?php
+/** Authenticated user account profile, password and contribution functions. */
 require_once __DIR__ . '/includes/session.php';
 if (empty($_SESSION['user_id'])) {
     header('Location: login.php');
@@ -23,11 +24,12 @@ $error = '';
 $success = '';
 $user = null;
 $contributions = [];
+$profilePicture = 'images/default-avatar.svg';
 
 try {
     require __DIR__ . '/includes/db_connect.inc.php';
     $userId = (int) $_SESSION['user_id'];
-    $stmt = mysqli_prepare($conn, 'SELECT username, email, phone, address, password FROM `user` WHERE user_id = ?');
+    $stmt = mysqli_prepare($conn, 'SELECT username, email, phone, address, password, profile_picture FROM `user` WHERE user_id = ?');
     if (!$stmt) throw new RuntimeException('Unable to prepare account query.');
     mysqli_stmt_bind_param($stmt, 'i', $userId);
     if (!mysqli_stmt_execute($stmt)) throw new RuntimeException('Unable to load account.');
@@ -39,9 +41,23 @@ try {
         exit;
     }
 
+    if (
+        !empty($user['profile_picture'])
+        && is_string($user['profile_picture'])
+        && preg_match('#\Aimages/(?:profiles/[a-f0-9]{32}\.(?:jpg|png|webp)|default-avatar\.svg)\z#', $user['profile_picture'])
+    ) {
+        $profilePicture = $user['profile_picture'];
+    }
+
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!is_string($_POST['csrf_token'] ?? null)
-            || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+        $sessionToken = $_SESSION['csrf_token'] ?? null;
+        $submittedToken = $_POST['csrf_token'] ?? null;
+
+        if (
+            !is_string($sessionToken) ||
+            !is_string($submittedToken) ||
+            !hash_equals($sessionToken, $submittedToken)
+        ) {
             http_response_code(403);
             $error = 'Your form has expired. Please refresh this page and try again.';
         } elseif ($section === 'profile') {
@@ -68,13 +84,58 @@ try {
                 if ($duplicate) {
                     $error = 'This username or email address is already in use.';
                 } else {
-                    $stmt = mysqli_prepare($conn, 'UPDATE `user` SET username = ?, email = ?, phone = ?, address = ? WHERE user_id = ?');
+                    $newProfilePicture = $profilePicture;
+                    $uploadedProfilePath = '';
+                    $oldProfilePath = $profilePicture;
+
+                    if (isset($_FILES['profile_picture']) && ($_FILES['profile_picture']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                        $profileUpload = $_FILES['profile_picture'];
+                        if (!is_array($profileUpload) || ($profileUpload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                            $error = 'Please choose a valid profile picture.';
+                        } elseif (($profileUpload['size'] ?? 0) > 2 * 1024 * 1024) {
+                            $error = 'Profile picture must be 2 MB or smaller.';
+                        } elseif (!is_uploaded_file((string) ($profileUpload['tmp_name'] ?? ''))) {
+                            $error = 'Please choose a valid profile picture.';
+                        } else {
+                            $imageInfo = @getimagesize((string) $profileUpload['tmp_name']);
+                            $mimeType = (new finfo(FILEINFO_MIME_TYPE))->file((string) $profileUpload['tmp_name']);
+                            $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+                            if ($imageInfo === false || !isset($extensions[$mimeType])) {
+                                $error = 'Profile picture must be a JPG, PNG or WebP image.';
+                            } else {
+                                $profileDirectory = __DIR__ . '/images/profiles';
+                                if (!is_dir($profileDirectory) && !mkdir($profileDirectory, 0755, true) && !is_dir($profileDirectory)) {
+                                    $error = 'Unable to prepare profile picture storage.';
+                                } else {
+                                    $filename = bin2hex(random_bytes(16)) . '.' . $extensions[$mimeType];
+                                    $uploadedProfilePath = $profileDirectory . '/' . $filename;
+                                    if (!move_uploaded_file((string) $profileUpload['tmp_name'], $uploadedProfilePath)) {
+                                        $error = 'Unable to save your profile picture. Please try again.';
+                                    } else {
+                                        $newProfilePicture = 'images/profiles/' . $filename;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if ($error === '') {
+                    $stmt = mysqli_prepare($conn, 'UPDATE `user` SET username = ?, email = ?, phone = ?, address = ?, profile_picture = ? WHERE user_id = ?');
                     if (!$stmt) throw new RuntimeException('Unable to prepare profile update.');
-                    mysqli_stmt_bind_param($stmt, 'ssssi', $input['username'], $input['email'], $input['phone'], $input['address'], $userId);
+                    mysqli_stmt_bind_param($stmt, 'sssssi', $input['username'], $input['email'], $input['phone'], $input['address'], $newProfilePicture, $userId);
                     if (!mysqli_stmt_execute($stmt)) throw new RuntimeException('Unable to update profile.');
                     mysqli_stmt_close($stmt);
+                    if ($uploadedProfilePath !== '' && $oldProfilePath !== 'images/default-avatar.svg') {
+                        $oldFile = __DIR__ . '/' . $oldProfilePath;
+                        if (is_file($oldFile)) {
+                            unlink($oldFile);
+                        }
+                    }
                     $_SESSION['username'] = $input['username'];
+                    $profilePicture = $newProfilePicture;
+                    $input['profile_picture'] = $newProfilePicture;
                     $success = 'Your profile has been updated.';
+                    }
                 }
             }
             $user = array_merge($user, $input);
@@ -168,6 +229,7 @@ try {
 <?php include __DIR__ . '/includes/header.inc'; ?>
 <main class="member-account-main">
     <div class="member-account-intro">
+        <img class="member-profile-photo" src="<?= account_text($profilePicture) ?>" alt="<?= account_text($_SESSION['username'] ?? 'Member') ?> profile picture">
         <p class="member-eyebrow">A LITTLE SPACE OF YOUR OWN</p>
         <h1>My Account<span>.</span></h1>
         <p>Welcome back, <?= account_text($_SESSION['username'] ?? 'Member') ?>. Keep growing with WikiPlant.</p>
@@ -189,7 +251,7 @@ try {
             <?php if ($success): ?><p class="member-message" role="status"><?= account_text($success) ?></p><?php endif; ?>
             <?php if ($user && $section === 'profile'): ?>
             <p class="member-section-copy">A few details to keep your account up to date.</p>
-            <form method="post" action="account.php?section=profile" class="member-form">
+            <form method="post" action="account.php?section=profile" enctype="multipart/form-data" class="member-form">
                 <input type="hidden" name="csrf_token" value="<?= account_text($_SESSION['csrf_token']) ?>">
                 <div class="member-field-pair">
                     <label>Username<input name="username" value="<?= account_text($user['username']) ?>" maxlength="25" pattern="[A-Za-z0-9_]+" autocomplete="username" required></label>
@@ -197,6 +259,8 @@ try {
                 </div>
                 <label>Phone number<input type="tel" name="phone" value="<?= account_text($user['phone'] ?? '') ?>" maxlength="15" autocomplete="tel"></label>
                 <label>Address<textarea name="address" rows="3" maxlength="2000" autocomplete="street-address"><?= account_text($user['address'] ?? '') ?></textarea></label>
+                <label>Profile picture<input type="file" name="profile_picture" accept="image/jpeg,image/png,image/webp" aria-describedby="profile-picture-help"></label>
+                <p id="profile-picture-help" class="member-help">Optional. JPG, PNG or WebP, up to 2 MB. Leave blank to keep your current picture.</p>
                 <div class="member-form-footer"><span>Your details stay with your account.</span><button class="member-primary" type="submit">Save Changes &#8594;</button></div>
             </form>
             <?php elseif ($user && $section === 'password'): ?>

@@ -1,5 +1,5 @@
-
 <?php
+/** Shared footer included by public WikiPlant pages. */
 echo "
 <footer class='universal-footer'>
     <div class='wrap'>

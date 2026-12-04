@@ -1,4 +1,6 @@
-<?php require_once __DIR__ . '/includes/session.php'; ?>
+<?php
+/** Displays the user registration form. */
+require_once __DIR__ . '/includes/session.php'; ?>
 
 <?php
 $pageTitle = 'Register - WikiPlant';
@@ -41,12 +43,12 @@ unset($_SESSION['register_form_values'], $_SESSION['register_form_error']);
     </div>
 
     <?php if ($formError !== ''): ?>
-        <p class="admin-message" role="alert" style="max-width: 720px; margin: 0 auto 1.25rem; color: #b42318; background: #fef3f2; border: 1px solid #fecdca; padding: 0.75rem 1rem; border-radius: 8px;">
+        <p class="admin-message account-form-message" role="alert">
             <?= htmlspecialchars($formError, ENT_QUOTES, 'UTF-8') ?>
         </p>
     <?php endif; ?>
 
-    <form class="record-form account-form" action="register_process.php" method="post">
+    <form class="record-form account-form" action="register_process.php" method="post" enctype="multipart/form-data">
 
         <input
             type="hidden"
@@ -131,6 +133,24 @@ unset($_SESSION['register_form_values'], $_SESSION['register_form_error']);
                     >
                 </div>
 
+            </div>
+
+            <div class="field-group">
+                <label for="profilePicture">
+                    Profile Picture <span class="optional">(optional)</span>
+                </label>
+
+                <input
+                    type="file"
+                    id="profilePicture"
+                    name="profilePicture"
+                    accept="image/jpeg,image/png,image/webp"
+                    aria-describedby="profile-picture-help"
+                >
+
+                <p id="profile-picture-help" class="member-help">
+                    JPG, PNG or WebP only, maximum 2 MB. A default avatar is used if no picture is selected.
+                </p>
             </div>
         </fieldset>
 

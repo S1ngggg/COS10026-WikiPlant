@@ -1,4 +1,3 @@
-
 <?php
 // XAMPP MySQL Configuration
 $db_host = "localhost";
@@ -33,33 +32,9 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `admin` (
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;");
 
-// Seed default Admin account if missing
-$check_admin = mysqli_query(
-    $conn,
-    "SELECT `admin_id` FROM `admin` WHERE `username` = 'Admin' LIMIT 1"
-);
-
-if (!$check_admin) {
-    die("Unable to check for the default admin account: " . mysqli_error($conn));
-}
-
-if (mysqli_num_rows($check_admin) === 0) {
-    $default_admin_password = password_hash('Admin', PASSWORD_DEFAULT);
-    $insert_admin = mysqli_prepare(
-        $conn,
-        "INSERT INTO `admin` (`username`, `password`) VALUES ('Admin', ?)"
-    );
-
-    if (!$insert_admin) {
-        die("Unable to prepare the default admin account: " . mysqli_error($conn));
-    }
-
-    mysqli_stmt_bind_param($insert_admin, 's', $default_admin_password);
-    if (!mysqli_stmt_execute($insert_admin)) {
-        die("Unable to create the default admin account: " . mysqli_stmt_error($insert_admin));
-    }
-    mysqli_stmt_close($insert_admin);
-}
+// The required administrator account is seeded once by wikiplant_db.sql.
+// Authentication pages only read credentials from the database; they never
+// create an account or embed a usable password in the application code.
 
 // Table: user
 mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `user` (
@@ -69,9 +44,20 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `user` (
     `email` VARCHAR(100) NOT NULL UNIQUE,
     `phone` VARCHAR(15) DEFAULT NULL,
     `address` TEXT DEFAULT NULL,
-    `profile_picture` VARCHAR(255) DEFAULT 'images/default-avatar.jpg',
+    `profile_picture` VARCHAR(255) DEFAULT 'images/default-avatar.svg',
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;");
+
+// Migration: replace the retired JPEG default avatar in existing databases.
+$profilePictureColumn = mysqli_query($conn, "SHOW COLUMNS FROM `user` LIKE 'profile_picture'");
+if ($profilePictureColumn && ($profilePictureColumnDetails = mysqli_fetch_assoc($profilePictureColumn))) {
+    if (($profilePictureColumnDetails['Default'] ?? null) === 'images/default-avatar.jpg') {
+        mysqli_query(
+            $conn,
+            "ALTER TABLE `user` MODIFY `profile_picture` VARCHAR(255) DEFAULT 'images/default-avatar.svg'"
+        );
+    }
+}
 
 // Table: register
 mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `register` (
@@ -85,8 +71,18 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `register` (
     `city_town` VARCHAR(20) NOT NULL,
     `state` VARCHAR(30) NOT NULL,
     `postcode` VARCHAR(5) NOT NULL,
+    `profile_picture` VARCHAR(255) DEFAULT 'images/default-avatar.svg',
     `registration_date` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;");
+
+// Migration: retain profile picture information for registrations in existing databases.
+$registerProfileColumn = mysqli_query($conn, "SHOW COLUMNS FROM `register` LIKE 'profile_picture'");
+if ($registerProfileColumn && mysqli_num_rows($registerProfileColumn) === 0) {
+    mysqli_query(
+        $conn,
+        "ALTER TABLE `register` ADD `profile_picture` VARCHAR(255) DEFAULT 'images/default-avatar.svg' AFTER `postcode`"
+    );
+}
 
 // Table: contribute
 mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `contribute` (
@@ -223,6 +219,22 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `enquiry` (
     `submitted_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;");
 
+// Table: comment (community comments on featured observations)
+mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `comment` (
+    `comment_id` INT AUTO_INCREMENT PRIMARY KEY,
+    `contribute_id` INT DEFAULT NULL,
+    `observation_name` VARCHAR(120) NOT NULL,
+    `commenter_name` VARCHAR(80) NOT NULL,
+    `comment_text` VARCHAR(500) NOT NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY `idx_comment_contribute` (`contribute_id`),
+    CONSTRAINT `fk_comment_contribute`
+        FOREIGN KEY (`contribute_id`)
+        REFERENCES `contribute` (`contribute_id`)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
+) ENGINE=InnoDB;");
+
 // Table: plant
 // Table: enquiry_rate_limit
 mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `enquiry_rate_limit` (
@@ -281,10 +293,24 @@ if ($plantNameColumnResult) {
 
     mysqli_free_result($plantNameColumnResult);
 }
+// Table: plant_management_log
+mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `plant_management_log` (
+    `log_id` INT AUTO_INCREMENT PRIMARY KEY,
+    `admin_id` INT NOT NULL,
+    `plant_id` INT DEFAULT NULL,
+    `action` ENUM('CREATE', 'UPDATE', 'DELETE') NOT NULL,
+    `plant_name` VARCHAR(100) NOT NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT `fk_plant_management_log_admin`
+        FOREIGN KEY (`admin_id`)
+        REFERENCES `admin` (`admin_id`)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB;");
 // Table: admin_activity_log
 mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `admin_activity_log` (
     `log_id` INT AUTO_INCREMENT PRIMARY KEY,
-    `admin_id` INT NOT NULL,
+    `admin_id` INT DEFAULT NULL,
     `admin_username` VARCHAR(50) NOT NULL,
     `module` VARCHAR(40) NOT NULL,
     `action` VARCHAR(40) NOT NULL,
@@ -292,10 +318,14 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `admin_activity_log` (
     `target_id` INT DEFAULT NULL,
     `description` VARCHAR(255) NOT NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY `idx_activity_admin` (`admin_id`),
+    KEY `idx_activity_module` (`module`),
+    KEY `idx_activity_action` (`action`),
+    KEY `idx_activity_created` (`created_at`),
     CONSTRAINT `fk_admin_activity_log_admin`
         FOREIGN KEY (`admin_id`)
         REFERENCES `admin` (`admin_id`)
-        ON DELETE CASCADE
+        ON DELETE SET NULL
         ON UPDATE CASCADE
 ) ENGINE=InnoDB;");
 ?>

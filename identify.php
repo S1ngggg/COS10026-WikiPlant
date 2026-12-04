@@ -1,8 +1,9 @@
 <?php
+/** Provides authenticated plant identification and search. */
 require_once __DIR__ . '/includes/session.php';
-
-// Require user login for Plant Identification.
-if (empty($_SESSION['user_id'])) {
+// Plant identification is available to every authenticated WikiPlant account.
+// Management permissions remain restricted to administrators on their own pages.
+if (empty($_SESSION['user_id']) && empty($_SESSION['admin_id'])) {
     header('Location: login.php');
     exit;
 }
@@ -18,6 +19,11 @@ $plants = [];
 $searchError = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
+
+    if (!is_string($_GET['plant_search'])) {
+        http_response_code(400);
+        exit('Invalid search input.');
+    }
 
     $searchTerm = trim($_GET['plant_search']);
 
@@ -90,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Upload a plant photo to explore plant identification and learn about Dog Rose characteristics.">
+    <meta name="description" content="Search the WikiPlant database to review plant identification details.">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="css/style.css?v=<?= urlencode($cssVersion) ?>">
 </head>
@@ -101,11 +107,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
 
 <main id="main-content">
     <div class="identifier-intro">
-        <h1>Upload a Photo to Identify a Plant</h1>
+        <h1>Search the Plant Database</h1>
         <p>
-            Not sure what plant you're looking at? Simply upload a clear photo of the leaf, flower, or the whole
-            plant, and our identification system is intended to compare it with a reference database to suggest the
-            most likely species.
+            Search the WikiPlant database by a plant's common name, scientific name, family or genus to review
+            its stored identification details.
         </p>
     </div>
     <section class="plant-search-section" aria-labelledby="plant-search-heading">
@@ -136,6 +141,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
 
         </form>
 
+        <div id="plant-search-output" aria-live="polite">
         <?php if ($searchError !== ''): ?>
 
             <p class="plant-search-message" role="alert">
@@ -204,38 +210,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
             <?php endif; ?>
 
         <?php endif; ?>
+        </div>
 
     </section>
-    <section class="how-it-works card-container" aria-labelledby="photo-upload-heading">
-        <h2 id="photo-upload-heading">Choose a plant photo</h2>
-
-        <form class="static-photo-container" aria-label="Plant photo selection">
-            <label class="static-photo upload-box" for="plant-photo" title="Upload a plant photo">
-                <img src="images/identify.png" alt="Upload a plant photo" class="cloud-upload" id="upload-icon">
-                <input id="plant-photo" type="file" accept="image/*">
-            </label>
-
-            <div class="identify-action-row">
-                <button type="button" class="identify-btn" id="identify-btn" disabled>
-                    Identify plant
-                </button>
-                <button type="reset" class="identify-reset-btn">Reset</button>
-            </div>
-        </form>
-
-        <div class="how-to-identify" aria-labelledby="how-to-identify-heading">
-            <h2 id="how-to-identify-heading">How to Identify a Plant</h2>
+    <section class="how-it-works card-container" aria-labelledby="how-to-identify-heading">
+        <div class="how-to-identify">
+            <h2 id="how-to-identify-heading">How to Search Plant Records</h2>
             <p class="how-to-identify__desc">
-                Follow these simple steps to identify a plant using our website.
+                Use the database search above to find a plant's identification details.
             </p>
 
             <ol class="identify-steps" aria-label="Identification steps">
                 <li class="identify-step">
                     <div class="identify-step__card">
                         <span class="identify-step__num" aria-hidden="true">1</span>
-                        <h3 class="identify-step__title">Take a Photo</h3>
+                        <h3 class="identify-step__title">Enter a Search Term</h3>
                         <p class="identify-step__body">
-                            Capture a clear photo of the plant, focusing on leaves, flowers, or stems.
+                            Enter a common name, scientific name, family or genus.
                         </p>
                     </div>
                     <span class="identify-step__arrow" aria-hidden="true">&#8594;</span>
@@ -244,9 +235,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
                 <li class="identify-step">
                     <div class="identify-step__card">
                         <span class="identify-step__num" aria-hidden="true">2</span>
-                        <h3 class="identify-step__title">Upload the Photo</h3>
+                        <h3 class="identify-step__title">Search the Database</h3>
                         <p class="identify-step__body">
-                            Select the plant image from your device using the upload button.
+                            Submit the search to query the stored plant records.
                         </p>
                     </div>
                     <span class="identify-step__arrow" aria-hidden="true">&#8594;</span>
@@ -255,9 +246,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
                 <li class="identify-step">
                     <div class="identify-step__card">
                         <span class="identify-step__num" aria-hidden="true">3</span>
-                        <h3 class="identify-step__title">Identify the Plant</h3>
+                        <h3 class="identify-step__title">Choose a Matching Plant</h3>
                         <p class="identify-step__body">
-                            Click the Identify button to begin the identification process.
+                            Review the matching plant names and select the most relevant record.
                         </p>
                     </div>
                     <span class="identify-step__arrow" aria-hidden="true">&#8594;</span>
@@ -266,9 +257,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
                 <li class="identify-step">
                     <div class="identify-step__card">
                         <span class="identify-step__num" aria-hidden="true">4</span>
-                        <h3 class="identify-step__title">View Identification Results</h3>
+                        <h3 class="identify-step__title">View Plant Details</h3>
                         <p class="identify-step__body">
-                            Review the plant's common name, scientific name, classification, and morphological characteristics.
+                            Review the common name, scientific name, classification, description and image.
                         </p>
                     </div>
                 </li>
@@ -334,7 +325,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
                     <details class="photo-detail-toggle">
                         <summary class="photo-detail-image"
                             aria-label="Toggle 2 times zoom for Dog Rose flower bud photo"
-                            title="Click to zoom 2×; click again to fit. Scroll to view details.">
+                            title="Click to zoom 2&times;; click again to fit. Scroll to view details.">
                             <img src="images/Rosa_noflower.jpg" alt="Unopened flower bud of Dog Rose">
                         </summary>
                     </details>
@@ -359,7 +350,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
                     <details class="photo-detail-toggle">
                         <summary class="photo-detail-image"
                             aria-label="Toggle 2 times zoom for Dog Rose open flower photo"
-                            title="Click to zoom 2×; click again to fit. Scroll to view details.">
+                            title="Click to zoom 2&times;; click again to fit. Scroll to view details.">
                             <img src="images/rosa-canina.jpg" alt="Fully opened flower of Dog Rose">
                         </summary>
                     </details>
@@ -458,3 +449,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
 
 </body>
 </html>
+

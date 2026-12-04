@@ -1,4 +1,6 @@
-<?php require_once __DIR__ . '/includes/session.php'; ?>
+<?php
+/** Displays information about the WikiPlant team. */
+require_once __DIR__ . '/includes/session.php'; ?>
 
 <?php
 $pageTitle = 'WikiPlant | About Us';
@@ -99,3 +101,4 @@ $cssVersion = 'profile-fix-1';
 
 </body>
 </html>
+

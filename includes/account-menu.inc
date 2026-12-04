@@ -1,4 +1,6 @@
-<?php if (empty($_SESSION['user_id']) && empty($_SESSION['admin_id'])): ?>
+<?php
+/** Shared account menu for guests, users and administrators. */
+if (empty($_SESSION['user_id']) && empty($_SESSION['admin_id'])): ?>
 <div class="auth-buttons">
     <a href="register.php" class="register-btn">Register</a>
     <a href="login.php" class="login-btn">Login</a>

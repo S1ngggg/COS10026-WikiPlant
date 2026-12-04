@@ -1,4 +1,5 @@
 <?php
+/** Handles user and administrator authentication. */
 require_once __DIR__ . '/includes/session.php';
 
 $pageTitle = 'Login - WikiPlant';
@@ -9,6 +10,11 @@ $loginError = '';
 $username = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Validate CSRF token before processing login credentials.
+    if (!csrfTokenMatches($_POST['csrf_token'] ?? '')) {
+        renderSiteStatusPage(403, 'Security check expired', 'Please refresh the page and try again.', 'login.php', 'Return to Login');
+    }
+
     require_once __DIR__ . '/includes/db_connect.inc.php';
 
     $usernameInput = $_POST['loginId'] ?? '';
@@ -187,6 +193,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <form action="login.php" method="post" class="record-form account-form">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
         <?php if ($loginError !== ''): ?>
         <p class="member-message member-error" role="alert"><?= htmlspecialchars($loginError, ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>

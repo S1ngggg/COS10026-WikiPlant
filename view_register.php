@@ -1,3 +1,4 @@
-﻿<?php
-$recordType = 'register';
-require __DIR__ . '/includes/admin_view_records.inc.php';
+<?php
+// The registration view is the administrator's full registered-user management page.
+define('WIKIPLANT_VIEW_REGISTER', true);
+require __DIR__ . '/manage_users.php';

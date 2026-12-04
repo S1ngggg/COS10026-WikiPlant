@@ -1,0 +1,15 @@
+# User-uploaded profile pictures are local data; retain only the directory security rule.
+/images/profiles/*
+!/images/profiles/.htaccess
+
+# Local backups and one-off verification artifacts
+/output/
+*.bak
+*.before_*
+/tmp/
+/fk_*.txt
+/schema_*.txt
+/verify_*.php
+/wikiplant_db_test*.sql
+/includes/db_connect_php_init_test*.inc.php
+/css/style_after_final_table_fix_*.css
