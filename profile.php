@@ -15,6 +15,7 @@ $cssVersion = 'profile-fix-1';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Meet the WikiPlant team and explore each team member's profile.">
 
+    <meta name="author" content="WikiPlant Project Team">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
 
     <link rel="stylesheet" href="css/style.css?v=<?= urlencode($cssVersion) ?>">

@@ -21,8 +21,7 @@ $searchError = '';
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
 
     if (!is_string($_GET['plant_search'])) {
-        http_response_code(400);
-        exit('Invalid search input.');
+        renderSiteStatusPage(400, 'Invalid search', 'Please enter a valid plant search term.', 'identify.php', 'Return to Identify');
     }
 
     $searchTerm = trim($_GET['plant_search']);
@@ -97,6 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Search the WikiPlant database to review plant identification details.">
+    <meta name="author" content="WikiPlant Project Team">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="css/style.css?v=<?= urlencode($cssVersion) ?>">
 </head>
@@ -176,21 +176,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
 
                                 <p>
                                     <strong>Scientific Name:</strong>
-                                    <em><?= htmlspecialchars($plant['scientific_name'], ENT_QUOTES, 'UTF-8') ?></em>
+                                    <em><?= htmlspecialchars(trim((string) ($plant['scientific_name'] ?? '')) !== '' ? $plant['scientific_name'] : 'Not available', ENT_QUOTES, 'UTF-8') ?></em>
                                 </p>
 
                                 <p>
                                     <strong>Family:</strong>
-                                    <?= htmlspecialchars($plant['family'], ENT_QUOTES, 'UTF-8') ?>
+                                    <?= htmlspecialchars(trim((string) ($plant['family'] ?? '')) !== '' ? $plant['family'] : 'Not available', ENT_QUOTES, 'UTF-8') ?>
                                 </p>
 
                                 <p>
                                     <strong>Genus:</strong>
-                                    <?= htmlspecialchars($plant['genus'], ENT_QUOTES, 'UTF-8') ?>
+                                    <?= htmlspecialchars(trim((string) ($plant['genus'] ?? '')) !== '' ? $plant['genus'] : 'Not available', ENT_QUOTES, 'UTF-8') ?>
                                 </p>
 
                                 <p>
-                                    <?= htmlspecialchars($plant['description'] ?? '', ENT_QUOTES, 'UTF-8') ?>
+                                    <?= htmlspecialchars(trim((string) ($plant['description'] ?? '')) !== '' ? $plant['description'] : 'No description available.', ENT_QUOTES, 'UTF-8') ?>
                                 </p>
 
                             </div>

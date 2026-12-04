@@ -52,8 +52,7 @@ try {
         $exception->getMessage()
     );
 
-    http_response_code(500);
-    exit('Unable to verify administrator access. Please try again later.');
+    renderSiteStatusPage(500, 'Administration temporarily unavailable', 'Please try again later.', 'admin.php', 'Return to Dashboard');
 }
 
 if (!$adminExists) {
@@ -74,8 +73,7 @@ function plant_post_string(string $key): string
     $value = $_POST[$key] ?? '';
 
     if (!is_string($value)) {
-        http_response_code(400);
-        exit('Invalid form input.');
+        renderSiteStatusPage(400, 'Invalid form input', 'Please return to the form and try again.', 'manage_plants.php', 'Return to Plant Management');
     }
 
     return trim($value);
@@ -108,8 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         !is_string($submittedToken) ||
         !hash_equals($sessionToken, $submittedToken)
     ) {
-        http_response_code(403);
-        exit('Invalid security token. Please refresh the page.');
+        renderSiteStatusPage(403, 'Security check expired', 'Please refresh the page and try again.', 'manage_plants.php', 'Return to Plant Management');
     }
 
     $action = $_POST['action'] ?? '';
@@ -810,6 +807,8 @@ mysqli_close($conn);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="description" content="Create, view, update and manage plant records in WikiPlant.">
+    <meta name="author" content="WikiPlant Project Team">
     <title>Plants Management - WikiPlant</title>
 
     <link rel="stylesheet" href="css/style.css?v=plants-management-3">

@@ -1,26 +1,47 @@
 <?php
+/**
+ * WikiPlant Database Connection
+ *
+ * Establishes the MySQL database connection using mysqli
+ * and handles database connection failures.
+ */
+
+require_once __DIR__ . '/status_page.inc.php';
 // XAMPP MySQL Configuration
 $db_host = "localhost";
 $db_user = "root";
 $db_pass = "";
 $db_name = "wikiplant_db";
 
-// 1. Connect to MySQL Server first
-$conn = mysqli_connect($db_host, $db_user, $db_pass);
+// Establish and initialise the database connection.
+try {
+    $conn = mysqli_connect($db_host, $db_user, $db_pass);
 
-if (!$conn) {
-    die("Database Connection Failed: " . mysqli_connect_error());
+    if (!$conn) {
+        throw new mysqli_sql_exception(mysqli_connect_error());
+    }
+
+    // Create the database if it does not exist.
+    $sql_create_db = "CREATE DATABASE IF NOT EXISTS `$db_name`
+                      DEFAULT CHARACTER SET utf8mb4
+                      COLLATE utf8mb4_unicode_ci";
+
+    if (!mysqli_query($conn, $sql_create_db) ||
+        !mysqli_select_db($conn, $db_name) ||
+        !mysqli_set_charset($conn, "utf8mb4")) {
+        throw new mysqli_sql_exception(mysqli_error($conn));
+    }
+} catch (mysqli_sql_exception $exception) {
+    error_log('Database initialisation failed: ' . $exception->getMessage());
+
+    renderSiteStatusPage(
+        500,
+        'Database temporarily unavailable',
+        'Please try again later.',
+        'index.php',
+        'Back to Home'
+    );
 }
-
-// 2. Auto-create database if missing
-$sql_create_db = "CREATE DATABASE IF NOT EXISTS `$db_name`
-                  DEFAULT CHARACTER SET utf8mb4
-                  COLLATE utf8mb4_unicode_ci";
-mysqli_query($conn, $sql_create_db);
-
-// 3. Select database
-mysqli_select_db($conn, $db_name);
-mysqli_set_charset($conn, "utf8mb4");
 
 // Auto-create tables
 

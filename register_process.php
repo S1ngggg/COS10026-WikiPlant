@@ -310,6 +310,8 @@ function output_text(string $value): void
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="description" content="View the result of your WikiPlant registration.">
+    <meta name="author" content="WikiPlant Project Team">
     <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></title>
 
     <link

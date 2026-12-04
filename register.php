@@ -17,6 +17,8 @@ unset($_SESSION['register_form_values'], $_SESSION['register_form_error']);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="description" content="Create a new WikiPlant user account.">
+    <meta name="author" content="WikiPlant Project Team">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
 
     <link rel="stylesheet" href="css/style.css?v=<?= urlencode($cssVersion) ?>">

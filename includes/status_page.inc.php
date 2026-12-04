@@ -17,6 +17,8 @@ function renderSiteStatusPage(
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="View request status and notifications from WikiPlant.">
+        <meta name="author" content="WikiPlant Project Team">
         <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
         <link rel="stylesheet" href="css/style.css?v=account-paper-1">
     </head>

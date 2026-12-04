@@ -18,8 +18,7 @@ try {
     }
 } catch (Throwable $e) {
     error_log('Enquiry rate-limit error: ' . $e->getMessage());
-    http_response_code(500);
-    exit('Unable to load the enquiry form. Please try again later.');
+    renderSiteStatusPage(500, 'Enquiry temporarily unavailable', 'Please try again later.', 'index.php', 'Back to Home');
 }
 
 mysqli_close($conn);

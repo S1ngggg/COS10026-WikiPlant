@@ -222,6 +222,8 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage your WikiPlant account and personal information.">
+    <meta name="author" content="WikiPlant Project Team">
     <title><?= account_text($sections[$section][0]) ?> - WikiPlant</title>
     <link rel="stylesheet" href="css/style.css?v=member-account-1">
 </head>

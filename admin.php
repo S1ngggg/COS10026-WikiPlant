@@ -29,8 +29,7 @@ if (!isset($_GET['table'])) {
 
     if (!$adminStmt) {
         error_log('Dashboard admin check prepare failed: ' . mysqli_error($conn));
-        http_response_code(500);
-        exit('Dashboard is temporarily unavailable.');
+        renderSiteStatusPage(500, 'Dashboard temporarily unavailable', 'Please try again later.', 'index.php', 'Back to Home');
     }
 
     mysqli_stmt_bind_param($adminStmt, 'i', $adminId);
@@ -89,8 +88,7 @@ if (!isset($_GET['table'])) {
             );
 
             mysqli_close($conn);
-            http_response_code(500);
-            exit('Dashboard statistics are temporarily unavailable.');
+            renderSiteStatusPage(500, 'Dashboard temporarily unavailable', 'Please try again later.', 'index.php', 'Back to Home');
         }
     }
 
@@ -145,6 +143,8 @@ if (!isset($_GET['table'])) {
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="WikiPlant administration dashboard.">
+        <meta name="author" content="WikiPlant Project Team">
         <title><?= $dashboardEscape($pageTitle) ?></title>
         <link rel="stylesheet" href="css/style.css?v=<?= urlencode($cssVersion) ?>">
     </head>

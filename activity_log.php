@@ -287,6 +287,8 @@ function activity_log_query_url(
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Review administrative activities recorded by WikiPlant.">
+    <meta name="author" content="WikiPlant Project Team">
     <title><?= activity_log_escape($pageTitle) ?></title>
     <link rel="stylesheet" href="css/style.css?v=<?= urlencode($cssVersion) ?>">
 </head>

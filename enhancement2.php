@@ -28,6 +28,7 @@ function enhancement_escape($value): string
         content="Explore the additional PHP and MySQL enhancements implemented in WikiPlant."
     >
 
+    <meta name="author" content="WikiPlant Project Team">
     <title><?= enhancement_escape($pageTitle) ?></title>
 
     <link
@@ -77,7 +78,7 @@ function enhancement_escape($value): string
                 using Selenium IDE. Plant Identification is
                 presented separately as an individual enhancement.
                 Plants Search and Anti-Spam Protection are
-                additional supporting features.
+                additional supporting features, together with contribution management and activity logging.
             </p>
         </div>
 
@@ -300,6 +301,60 @@ function enhancement_escape($value): string
             </p>
 
         </article>
+        <!-- Supporting contribution management feature -->
+        <article class="enhancement-card">
+
+            <span class="enhancement-number">Supporting feature</span>
+
+            <h2>Plant Contribution Management</h2>
+
+            <p class="enhancement-category">
+                Supporting feature - Contribution Review and Activity Logging
+            </p>
+
+            <h3>How it goes beyond the specified requirements</h3>
+
+            <p>
+                The essential requirements allow administrators to view
+                submitted contribution records. This feature extends
+                the contribution process by allowing administrators
+                to review, approve or reject plant submissions.
+            </p>
+
+            <p>
+                Approved contributions are added to the plant database,
+                while rejected contributions remain unpublished.
+                Administrative activity records provide greater
+                accountability and help administrators track changes.
+            </p>
+
+            <h3>Implementation</h3>
+
+            <p>
+                The feature is implemented in
+                <code>plant_contribution_management.php</code>
+                using the MySQL <code>contribute</code> and
+                <code>plant</code> tables.
+            </p>
+
+            <p>
+                Administrator session authentication and CSRF
+                token validation protect contribution review operations.
+                Prepared statements, database transactions and row
+                locking maintain data consistency and prevent
+                repeated approval of reviewed submissions.
+            </p>
+
+            <p>
+                Approval and rejection actions are recorded in the
+                <code>admin_activity_log</code> table through
+                <code>includes/admin_activity_logger.php</code>.
+                Administrators can review these records on
+                <code>activity_log.php</code>.
+            </p>
+
+        </article>
+
         <div class="enhancement-conclusion">
 
             <h2>Conclusion</h2>
@@ -307,7 +362,7 @@ function enhancement_escape($value): string
             <p>
                 These enhancements improve WikiPlant by providing
                 additional plant management, searching, automated testing,
-                identification and spam protection capabilities. They make the website
+                identification, contribution management, activity logging and spam protection capabilities. They make the website
                 more useful for administrators and visitors while
                 improving the functionality, accessibility and
                 reliability of the existing PHP and MySQL system.

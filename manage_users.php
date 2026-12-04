@@ -81,8 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         !is_string($submittedToken) ||
         !hash_equals($sessionToken, $submittedToken)
     ) {
-        http_response_code(403);
-        exit('Invalid security token. Please refresh the page.');
+        renderSiteStatusPage(403, 'Security check expired', 'Please refresh the page and try again.', 'view_register.php', 'Return to User Management');
     }
 
     $action = $_POST['action'] ?? '';
@@ -575,6 +574,8 @@ mysqli_close($conn);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Create, view, update and manage WikiPlant user accounts.">
+    <meta name="author" content="WikiPlant Project Team">
     <title>User Management - WikiPlant</title>
     <link rel="stylesheet" href="css/style.css?v=user-management-20261120">
 </head>

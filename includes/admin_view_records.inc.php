@@ -77,8 +77,7 @@ $recordPages = [
 ];
 
 if (!isset($recordType) || !isset($recordPages[$recordType])) {
-    http_response_code(404);
-    exit('Record page not found.');
+    renderSiteStatusPage(404, 'Record page not found', 'The requested administration page is unavailable.', 'admin.php', 'Return to Dashboard');
 }
 
 $config = $recordPages[$recordType];
@@ -153,8 +152,7 @@ try {
             !is_string($submittedToken) ||
             !hash_equals($sessionToken, $submittedToken)
         ) {
-            http_response_code(403);
-            exit('Invalid security token.');
+            renderSiteStatusPage(403, 'Security check expired', 'Please refresh the page and try again.', 'view_enquiry.php', 'Return to Enquiries');
         }
 
         $rawEnquiryId = $_POST['enquiry_id'] ?? null;
@@ -175,8 +173,7 @@ try {
                 true
             )
         ) {
-            http_response_code(400);
-            exit('Invalid enquiry update request.');
+            renderSiteStatusPage(400, 'Invalid enquiry update', 'Please return to the enquiry list and try again.', 'view_enquiry.php', 'Return to Enquiries');
         }
 
         $updateStmt = mysqli_prepare(
@@ -239,8 +236,7 @@ try {
 
             if (!$enquiryExists) {
                 mysqli_close($conn);
-                http_response_code(404);
-                exit('Enquiry record not found.');
+                renderSiteStatusPage(404, 'Enquiry not found', 'The selected enquiry is no longer available.', 'view_enquiry.php', 'Return to Enquiries');
             }
         }
 
@@ -268,8 +264,7 @@ try {
             !is_string($submittedToken) ||
             !hash_equals($sessionToken, $submittedToken)
         ) {
-            http_response_code(403);
-            exit('Invalid security token.');
+            renderSiteStatusPage(403, 'Security check expired', 'Please refresh the page and try again.', 'view_contribute.php', 'Return to Contributions');
         }
 
         $rawContributionId = $_POST['contribute_id'] ?? null;
@@ -290,8 +285,7 @@ try {
                 true
             )
         ) {
-            http_response_code(400);
-            exit('Invalid contribution review request.');
+            renderSiteStatusPage(400, 'Invalid contribution update', 'Please return to the contribution list and try again.', 'view_contribute.php', 'Return to Contributions');
         }
 
         $updateStmt = mysqli_prepare(
@@ -468,6 +462,8 @@ $cssVersion = 'admin-records-20261120';
         content="width=device-width, initial-scale=1.0"
     >
 
+    <meta name="description" content="View submitted records in the WikiPlant administration system.">
+    <meta name="author" content="WikiPlant Project Team">
     <title><?= record_escape($pageTitle) ?></title>
 
     <link

@@ -158,6 +158,7 @@ mysqli_close($conn);
         content="Explore and search the WikiPlant database by plant name, scientific name, family or genus."
     >
 
+    <meta name="author" content="WikiPlant Project Team">
     <title><?= explorer_escape($pageTitle) ?></title>
 
     <link
