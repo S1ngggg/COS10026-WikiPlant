@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $adminSql = 'SELECT admin_id, username, password
                      FROM `admin`
-                     WHERE username = ?
+                     WHERE LOWER(username) = LOWER(?)
                      LIMIT 1';
         $adminStmt = mysqli_prepare($conn, $adminSql);
 
@@ -58,15 +58,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if (mysqli_stmt_fetch($adminStmt) && is_string($adminPassword)) {
                     $adminPasswordIsHashed = !empty(password_get_info($adminPassword)['algo']);
+                    // The assignment specifies that the default administrator
+                    // credentials are not case-sensitive.
+                    $normalizedAdminPassword = strtolower($password);
 
                     $validAdminLogin = $adminPasswordIsHashed
-                        ? password_verify($password, $adminPassword)
-                        : hash_equals($adminPassword, $password);
+                        ? password_verify($normalizedAdminPassword, $adminPassword)
+                        : hash_equals(
+                            strtolower($adminPassword),
+                            $normalizedAdminPassword
+                        );
                 }
                 mysqli_stmt_close($adminStmt);
 
                 if ($validAdminLogin && !$adminPasswordIsHashed) {
-                    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+                    $passwordHash = password_hash(
+                        $normalizedAdminPassword,
+                        PASSWORD_DEFAULT
+                    );
                     $upgradeStmt = mysqli_prepare(
                         $conn,
                         'UPDATE `admin` SET password = ? WHERE admin_id = ?'

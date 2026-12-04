@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS `admin` (
 -- Assignment-required default administrator. Import this setup file before
 -- running the website; login.php reads this row from the database.
 INSERT INTO `admin` (`username`, `password`) 
-VALUES ('Admin', '$2y$10$HsqyYnQ7MhfQPpjSbConROSdTfWGNh2WOmbKK2G6DCl4a15NbhK.S')
+VALUES ('Admin', '$2y$10$EcelRsvVdi1uRmmyRrJnSOB31e2bFB0Wg50WhQZmqMrGfgPCk3nJe')
 ON DUPLICATE KEY UPDATE `password` = VALUES(`password`);
 
 -- User table 
