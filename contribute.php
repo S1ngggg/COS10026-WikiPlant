@@ -130,6 +130,50 @@ unset($_SESSION['contribution_form_values'], $_SESSION['contribution_form_error'
                            title="Maximum 25 characters.">
                 </div>
 
+                <div class="field-row">
+                    <div class="field-group">
+                        <label for="scientific-name">
+                            Scientific Name
+                        </label>
+
+                        <input type="text"
+                               id="scientific-name"
+                               name="scientific_name"
+                               value="<?= htmlspecialchars($contributionValues['scientific_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                               maxlength="100"
+                               placeholder="e.g. Rosa canina"
+                               title="Optional. Maximum 100 characters.">
+                    </div>
+
+                    <div class="field-group">
+                        <label for="plant-family">
+                            Family
+                        </label>
+
+                        <input type="text"
+                               id="plant-family"
+                               name="family"
+                               value="<?= htmlspecialchars($contributionValues['family'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                               maxlength="50"
+                               placeholder="e.g. Rosaceae"
+                               title="Optional. Maximum 50 characters.">
+                    </div>
+
+                    <div class="field-group">
+                        <label for="plant-genus">
+                            Genus
+                        </label>
+
+                        <input type="text"
+                               id="plant-genus"
+                               name="genus"
+                               value="<?= htmlspecialchars($contributionValues['genus'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                               maxlength="50"
+                               placeholder="e.g. Rosa"
+                               title="Optional. Maximum 50 characters.">
+                    </div>
+                </div>
+
             </fieldset>
 
             <fieldset>

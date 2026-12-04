@@ -246,6 +246,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $lookup = mysqli_prepare(
                 $conn,
                 'SELECT plant_name, plant_category, other_category,
+                        scientific_name, family, genus,
                         photo_path, comments, status
                  FROM `contribute`
                  WHERE contribute_id = ?
@@ -269,6 +270,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $contributionPlantName,
                 $contributionCategory,
                 $contributionOtherCategory,
+                $contributionScientificName,
+                $contributionFamily,
+                $contributionGenus,
                 $contributionPhotoPath,
                 $contributionComments,
                 $currentStatus
@@ -295,13 +299,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'INSERT INTO `plant`
                     (
                         common_name,
+                        scientific_name,
+                        family,
+                        genus,
+                        description,
                         plant_name,
                         plant_category,
                         other_category,
                         comments,
                         photo_path
                     )
-                    VALUES (?, ?, ?, ?, ?, ?)'
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 );
 
                 if (!$insertPlant) {
@@ -310,8 +318,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 mysqli_stmt_bind_param(
                     $insertPlant,
-                    'ssssss',
+                    'ssssssssss',
                     $commonName,
+                    $contributionScientificName,
+                    $contributionFamily,
+                    $contributionGenus,
+                    $contributionComments,
                     $contributionPlantName,
                     $contributionCategory,
                     $contributionOtherCategory,
@@ -1103,8 +1115,8 @@ $contributionOffset = ($contributionPage - 1) * $contributionPerPage;
 // Load contribution records.
 if ($contributionError === '') {
     $contributionSql = 'SELECT contribute_id, contributor_name, plant_name,
-                plant_category, other_category, photo_path,
-                comments, accuracy, status, submitted_at
+                plant_category, other_category, scientific_name, family, genus,
+                photo_path, comments, accuracy, status, submitted_at
          FROM `contribute`';
     if ($contributionStatus !== 'all') {
         $contributionSql .= ' WHERE status = ?';
@@ -1130,6 +1142,9 @@ if ($contributionError === '') {
                 $contributionPlantName,
                 $contributionCategory,
                 $contributionOtherCategory,
+                $contributionScientificName,
+                $contributionFamily,
+                $contributionGenus,
                 $contributionPhotoPath,
                 $contributionComments,
                 $contributionAccuracy,
@@ -1145,6 +1160,9 @@ if ($contributionError === '') {
                     'plant_name' => $contributionPlantName,
                     'plant_category' => $contributionCategory,
                     'other_category' => $contributionOtherCategory,
+                    'scientific_name' => $contributionScientificName ?? '',
+                    'family' => $contributionFamily ?? '',
+                    'genus' => $contributionGenus ?? '',
                     'photo_path' => $contributionPhotoPath,
                     'comments' => $contributionComments,
                     'accuracy' => $contributionAccuracy,
@@ -1364,6 +1382,66 @@ require 'includes/admin_sidebar.inc.php';
                     </div>
 
 
+                    <div class="admin-user-field">
+
+                        <label for="scientific_name">
+                            Scientific Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="scientific_name"
+                            name="scientific_name"
+                            maxlength="100"
+                            placeholder="e.g. Rosa canina"
+                            value="<?= plant_escape(
+                                $editPlant['scientific_name'] ?? ''
+                            ) ?>"
+                        >
+
+                    </div>
+
+
+                    <div class="admin-user-field">
+
+                        <label for="family">
+                            Family
+                        </label>
+
+                        <input
+                            type="text"
+                            id="family"
+                            name="family"
+                            maxlength="50"
+                            placeholder="e.g. Rosaceae"
+                            value="<?= plant_escape(
+                                $editPlant['family'] ?? ''
+                            ) ?>"
+                        >
+
+                    </div>
+
+
+                    <div class="admin-user-field">
+
+                        <label for="genus">
+                            Genus
+                        </label>
+
+                        <input
+                            type="text"
+                            id="genus"
+                            name="genus"
+                            maxlength="50"
+                            placeholder="e.g. Rosa"
+                            value="<?= plant_escape(
+                                $editPlant['genus'] ?? ''
+                            ) ?>"
+                        >
+
+                    </div>
+
+
                     <div class="admin-user-field admin-user-address">
 
                         <label for="plant_photo">
@@ -1396,6 +1474,24 @@ require 'includes/admin_sidebar.inc.php';
                             <p>Select a new file only if you want to replace it.</p>
 
                         <?php endif; ?>
+
+                    </div>
+
+
+                    <div class="admin-user-field admin-user-address">
+
+                        <label for="description">
+                            Description
+                        </label>
+
+                        <textarea
+                            id="description"
+                            name="description"
+                            rows="3"
+                            placeholder="Enter plant description shown in Explore and Identify results"
+                        ><?= plant_escape(
+                            $editPlant['description'] ?? ''
+                        ) ?></textarea>
 
                     </div>
 
@@ -1586,10 +1682,27 @@ require 'includes/admin_sidebar.inc.php';
                             (<?= plant_escape($plant['other_category']) ?>)
                         <?php endif; ?>
                     <?php endif; ?>
+                    <?php if (!empty($plant['scientific_name'])): ?>
+                        <br>
+                        Scientific Name: <em><?= plant_escape($plant['scientific_name']) ?></em>
+                    <?php endif; ?>
+                    <?php if (!empty($plant['family'])): ?>
+                        <br>
+                        Family: <?= plant_escape($plant['family']) ?>
+                    <?php endif; ?>
+                    <?php if (!empty($plant['genus'])): ?>
+                        <br>
+                        Genus: <?= plant_escape($plant['genus']) ?>
+                    <?php endif; ?>
                 </td>
 
                 <td>
-                    <?= nl2br(plant_escape($plant['comments'])) ?>
+                    <?php if (!empty($plant['description'])): ?>
+                        <p><?= nl2br(plant_escape($plant['description'])) ?></p>
+                    <?php endif; ?>
+                    <?php if (!empty($plant['comments'])): ?>
+                        <?= nl2br(plant_escape($plant['comments'])) ?>
+                    <?php endif; ?>
                 </td>
 
 
@@ -1763,6 +1876,21 @@ require 'includes/admin_sidebar.inc.php';
                                             <br>
                                             Other:
                                             <?= plant_escape($contribution['other_category']) ?>
+                                        <?php endif; ?>
+                                        <?php if (!empty($contribution['scientific_name'])): ?>
+                                            <br>
+                                            Scientific Name:
+                                            <em><?= plant_escape($contribution['scientific_name']) ?></em>
+                                        <?php endif; ?>
+                                        <?php if (!empty($contribution['family'])): ?>
+                                            <br>
+                                            Family:
+                                            <?= plant_escape($contribution['family']) ?>
+                                        <?php endif; ?>
+                                        <?php if (!empty($contribution['genus'])): ?>
+                                            <br>
+                                            Genus:
+                                            <?= plant_escape($contribution['genus']) ?>
                                         <?php endif; ?>
                                     </td>
 

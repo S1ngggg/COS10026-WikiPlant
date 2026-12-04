@@ -42,14 +42,7 @@ function user_escape($value): string
 
 function user_profile_picture_path($value): string
 {
-    if (
-        is_string($value)
-        && preg_match('#\Aimages/(?:profiles/[a-f0-9]{32}\.(?:jpg|png|webp)|default-avatar\.svg)\z#', $value)
-    ) {
-        return $value;
-    }
-
-    return 'images/default-avatar.svg';
+    return normalizeProfilePicturePath($value);
 }
 
 function user_management_url(): string {

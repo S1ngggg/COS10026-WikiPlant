@@ -7601,11 +7601,23 @@ body.about-sean-page {
     width: 46px; height: 46px; display: grid; place-items: center;
     border-radius: 50%; border: 1px solid var(--sage-deep);
     background: var(--sage-deep); color: var(--paper-card);
-    cursor: pointer; list-style: none; transition: background .18s;
+    cursor: pointer; list-style: none; transition: background .18s, border-color .18s;
+    overflow: hidden; padding: 0;
 }
 .member-avatar::-webkit-details-marker { display: none; }
 .member-avatar svg { width: 26px; height: 26px; }
+.site-header .member-avatar img {
+    width: 100%; height: 100%; display: block;
+    object-fit: cover; border: 0; border-radius: 50%;
+}
 .site-header .member-avatar:hover, .member-dropdown[open] .member-avatar { background: var(--ink); }
+.site-header .member-avatar.member-avatar--photo {
+    background: var(--paper-card); border-color: var(--line);
+}
+.site-header .member-avatar.member-avatar--photo:hover,
+.member-dropdown[open] .member-avatar.member-avatar--photo {
+    background: var(--paper-card); border-color: var(--sage-deep);
+}
 .member-dropdown[open] .member-avatar { outline: 3px solid var(--line-soft); outline-offset: 3px; }
 .site-header .member-menu {
     position: absolute; right: 0; top: calc(100% + 16px); width: 306px;

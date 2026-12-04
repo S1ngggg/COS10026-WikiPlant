@@ -36,18 +36,13 @@ try {
     $user = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
     mysqli_stmt_close($stmt);
     if (!$user) {
-        unset($_SESSION['user_id'], $_SESSION['username']);
+        unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['profile_picture']);
         header('Location: login.php');
         exit;
     }
 
-    if (
-        !empty($user['profile_picture'])
-        && is_string($user['profile_picture'])
-        && preg_match('#\Aimages/(?:profiles/[a-f0-9]{32}\.(?:jpg|png|webp)|default-avatar\.svg)\z#', $user['profile_picture'])
-    ) {
-        $profilePicture = $user['profile_picture'];
-    }
+    $profilePicture = normalizeProfilePicturePath($user['profile_picture'] ?? null);
+    $_SESSION['profile_picture'] = $profilePicture;
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $sessionToken = $_SESSION['csrf_token'] ?? null;
@@ -132,6 +127,7 @@ try {
                         }
                     }
                     $_SESSION['username'] = $input['username'];
+                    $_SESSION['profile_picture'] = $newProfilePicture;
                     $profilePicture = $newProfilePicture;
                     $input['profile_picture'] = $newProfilePicture;
                     $success = 'Your profile has been updated.';
