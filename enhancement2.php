@@ -67,7 +67,7 @@ function enhancement_escape($value): string
                 WikiPlant includes additional database-driven features.
                 These enhancements extend the website's functionality
                 by allowing administrators to manage plant information,
-                visitors to search the plant database more conveniently,
+                authenticated users to search the plant database,
                 and the team to verify important web pages systematically.
             </p>
 
@@ -77,8 +77,7 @@ function enhancement_escape($value): string
                 Plants Management Module and Web UI Testing
                 using Selenium IDE. Plant Identification is
                 presented separately as an individual enhancement.
-                Plants Search and Anti-Spam Protection are
-                additional supporting features, together with contribution management and activity logging.
+                Anti-Spam Protection, contribution management and activity logging are additional supporting features.
             </p>
         </div>
 
@@ -123,50 +122,6 @@ function enhancement_escape($value): string
                 Prepared statements are used for database modification,
                 while administrator session authentication restricts
                 access to authorised administrators.
-            </p>
-
-        </article>
-
-        <!-- Enhancement 2 -->
-        <article class="enhancement-card">
-
-            <span class="enhancement-number">Supporting feature</span>
-
-            <h2>Plants Search Feature</h2>
-
-            <p class="enhancement-category">
-                Supporting feature - not submitted as one of the two assessed group enhancements
-            </p>
-
-            <h3>How it goes beyond the specified requirements</h3>
-
-            <p>
-                The Plants Search Feature allows public visitors to
-                search the WikiPlant database without logging in.
-                Users can find plant information by entering a keyword
-                and selecting a search category.
-            </p>
-
-            <p>
-                The search supports common names, scientific names,
-                plant families and genera. This makes it easier for
-                visitors to locate relevant plant records without
-                manually browsing every category.
-            </p>
-
-            <h3>Implementation</h3>
-
-            <p>
-                The feature is implemented in <code>explorer.php</code>
-                using PHP and MySQL. The search form sends the keyword
-                and selected category through a GET request.
-            </p>
-
-            <p>
-                PHP processes the search request and retrieves matching
-                records from the existing <code>plant</code> table.
-                Prepared statements are used to handle search keywords,
-                and the results display plant names, available classification details, observations or descriptions, and images.
             </p>
 
         </article>

@@ -33,11 +33,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
     } else {
         $keyword = '%' . $searchTerm . '%';
 
-        $sql = "SELECT plant_id, scientific_name, common_name,
-                       family, genus, description, photo_path, plant_category, other_category, comments
+        $sql = "SELECT plant_id, scientific_name,
+                       COALESCE(NULLIF(common_name, ''), plant_name) AS common_name,
+                       family, genus,
+                       COALESCE(NULLIF(description, ''), comments) AS description,
+                       photo_path, plant_category, other_category,
+                       COALESCE(NULLIF(comments, ''), description) AS comments
                 FROM plant
                 WHERE scientific_name LIKE ?
                    OR common_name LIKE ?
+                   OR plant_name LIKE ?
                    OR family LIKE ?
                    OR genus LIKE ?
                 ORDER BY common_name ASC
@@ -48,7 +53,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
         if ($stmt) {
             mysqli_stmt_bind_param(
                 $stmt,
-                'ssss',
+                'sssss',
+                $keyword,
                 $keyword,
                 $keyword,
                 $keyword,

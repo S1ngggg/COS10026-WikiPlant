@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,340;0,9..144,480;0,9..144,600;1,9..144,400;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,WONK@0,9..144,300..700,0..1;1,9..144,400..600,0..1&family=Work+Sans:wght@400;500;600&display=swap');
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
@@ -3437,8 +3437,10 @@ body.explorer-species-page .specimen-card .photo-lightbox>img {
     margin-bottom: 10px;
 }
 
+.explorer-page .index-card h2,
 .explorer-page .index-card h3 {
     margin-bottom: 8px;
+    font-variation-settings: 'WONK' 0;
 }
 
 .explorer-page .index-card p {
