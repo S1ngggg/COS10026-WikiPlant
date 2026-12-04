@@ -10,11 +10,11 @@ CREATE TABLE IF NOT EXISTS `admin` (
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
 ) ENGINE=InnoDB; 
 
--- Assignment-required default administrator. Import this setup file before
--- running the website; login.php reads this row from the database.
+-- Default administrator. Existing passwords are preserved.
+-- First-run PHP initialization reads this seed when needed.
 INSERT INTO `admin` (`username`, `password`) 
 VALUES ('Admin', '$2y$10$EcelRsvVdi1uRmmyRrJnSOB31e2bFB0Wg50WhQZmqMrGfgPCk3nJe')
-ON DUPLICATE KEY UPDATE `password` = VALUES(`password`);
+ON DUPLICATE KEY UPDATE `username` = `username`;
 
 -- User table 
 CREATE TABLE IF NOT EXISTS `user` ( 

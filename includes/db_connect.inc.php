@@ -73,9 +73,8 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `admin` (
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;");
 
-// The required administrator account is seeded once by wikiplant_db.sql.
-// Authentication pages only read credentials from the database; they never
-// create an account or embed a usable password in the application code.
+// The default administrator is initialized once from wikiplant_db.sql.
+// Authentication reads credentials from the database.
 
 // Table: user
 mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `user` (
@@ -433,6 +432,79 @@ if (!function_exists('db_seed_website_plants')) {
 }
 
 db_seed_website_plants($conn);
+
+// Initialize the default administrator once.
+if (!function_exists('db_seed_default_admin')) {
+    function db_seed_default_admin(mysqli $conn): void
+    {
+        if (!mysqli_begin_transaction($conn)) {
+            throw new RuntimeException('Cannot start admin initialization.');
+        }
+
+        try {
+            if (!mysqli_query($conn, "INSERT IGNORE INTO wikiplant_seed_history
+                (seed_key) VALUES ('default_admin_v1')")) {
+                throw new RuntimeException('Cannot register admin initialization.');
+            }
+
+            if (mysqli_affected_rows($conn) === 1) {
+
+                $result = mysqli_query($conn, 'SELECT 1 FROM `admin` LIMIT 1');
+
+                if (!$result) {
+                    throw new RuntimeException('Cannot check administrators.');
+                }
+
+                $hasAdmin = mysqli_num_rows($result) > 0;
+                mysqli_free_result($result);
+
+                if (!$hasAdmin) {
+
+                    $setup = file_get_contents(__DIR__ . '/../wikiplant_db.sql');
+
+                    $pattern = <<<'REGEX'
+~INSERT\s+INTO\s+`admin`\s*\(\s*`username`\s*,\s*`password`\s*\)\s*VALUES\s*\(\s*'([A-Za-z0-9_]{1,50})'\s*,\s*'(\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53})'\s*\)~i
+REGEX;
+
+                    if ($setup === false || preg_match_all($pattern, $setup, $account, PREG_SET_ORDER) !== 1) {
+                        throw new RuntimeException('Invalid administrator seed.');
+                    }
+
+                    $username = $account[0][1];
+                    $passwordHash = $account[0][2];
+
+                    $stmt = mysqli_prepare($conn, 'INSERT INTO `admin` (`username`, `password`)
+                        SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM `admin`)
+                        ON DUPLICATE KEY UPDATE `username` = `username`');
+
+                    if (!$stmt) {
+                        throw new RuntimeException('Cannot prepare admin initialization.');
+                    }
+
+                    try {
+                        if (!mysqli_stmt_bind_param($stmt, 'ss', $username, $passwordHash) ||
+                            !mysqli_stmt_execute($stmt)) {
+                            throw new RuntimeException('Cannot initialize administrator.');
+                        }
+                    } finally {
+                        mysqli_stmt_close($stmt);
+                    }
+                }
+            }
+
+            if (!mysqli_commit($conn)) {
+                throw new RuntimeException('Cannot commit admin initialization.');
+            }
+
+        } catch (Throwable $exception) {
+            mysqli_rollback($conn);
+            throw $exception;
+        }
+    }
+}
+
+db_seed_default_admin($conn);
+
 // Table: plant_management_log
 mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `plant_management_log` (
     `log_id` INT AUTO_INCREMENT PRIMARY KEY,
