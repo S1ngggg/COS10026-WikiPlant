@@ -1,4 +1,3 @@
-
 <?php
 /** Protected administrator module for creating and managing user accounts. */
 require_once __DIR__ . '/includes/session.php';

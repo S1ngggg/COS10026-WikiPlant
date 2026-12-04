@@ -1,4 +1,3 @@
-
 <?php
 /** Describes the PHP and MySQL enhancements implemented for Assignment 2. */
 require_once __DIR__ . '/includes/session.php';
@@ -70,6 +69,16 @@ function enhancement_escape($value): string
                 visitors to search the plant database more conveniently,
                 and the team to verify important web pages systematically.
             </p>
+
+            <p>
+                <strong>Assessment scope:</strong>
+                WikiPlant presents two group enhancements:
+                Plants Management Module and Web UI Testing
+                using Selenium IDE. Plant Identification is
+                presented separately as an individual enhancement.
+                Plants Search and Anti-Spam Protection are
+                additional supporting features.
+            </p>
         </div>
 
         <!-- Enhancement 1 -->
@@ -80,7 +89,7 @@ function enhancement_escape($value): string
             <h2>Plants Management Module</h2>
 
             <p class="enhancement-category">
-                Group Enhancement selected for assessment - PHP and MySQL
+                Group Enhancement 1 - Plants Management Module
             </p>
 
             <h3>How it goes beyond the specified requirements</h3>
@@ -122,7 +131,7 @@ function enhancement_escape($value): string
         <!-- Enhancement 2 -->
         <article class="enhancement-card">
 
-            <span class="enhancement-number">Enhancement 02</span>
+            <span class="enhancement-number">Supporting feature</span>
 
             <h2>Plants Search Feature</h2>
 
@@ -164,15 +173,14 @@ function enhancement_escape($value): string
 
         </article>
 
-        <!-- Enhancement 3 -->
         <article class="enhancement-card">
 
-            <span class="enhancement-number">Enhancement 03</span>
+            <span class="enhancement-number">Group Enhancement 02</span>
 
-            <h2>Web UI Testing Tool</h2>
+            <h2>Web UI Testing Tool - Selenium IDE</h2>
 
             <p class="enhancement-category">
-                Group Enhancement selected for assessment - Web UI Testing Tool
+                Group Enhancement 2 - Web UI Testing Tool
             </p>
 
             <h3>How it goes beyond the specified requirements</h3>
@@ -202,15 +210,14 @@ function enhancement_escape($value): string
 
         </article>
 
-        <!-- Enhancement 4 -->
+        <!-- Assessed enhancement 2 -->
         <article class="enhancement-card">
 
-            <span class="enhancement-number">Enhancement 04</span>
-
+            <span class="enhancement-number">Individual Enhancement 01</span>
             <h2>Plant Identification Database Search</h2>
 
             <p class="enhancement-category">
-                Individual Enhancement - PHP and MySQL
+                Individual Enhancement - Plant Identification
             </p>
 
             <h3>How it goes beyond the specified requirements</h3>
@@ -246,10 +253,10 @@ function enhancement_escape($value): string
 
         </article>
 
-        <!-- Enhancement 5 -->
+        <!-- Supporting protection feature -->
         <article class="enhancement-card">
 
-            <span class="enhancement-number">Enhancement 05</span>
+            <span class="enhancement-number">Supporting feature</span>
 
             <h2>Anti-Spam Protection</h2>
 

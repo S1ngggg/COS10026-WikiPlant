@@ -2,14 +2,9 @@
 /** Securely ends an authenticated user or administrator session. */
 require_once __DIR__ . '/includes/session.php';
 
-$sessionToken = $_SESSION['csrf_token'] ?? null;
-$submittedToken = $_POST['csrf_token'] ?? null;
-
 if (
     $_SERVER['REQUEST_METHOD'] !== 'POST' ||
-    !is_string($sessionToken) ||
-    !is_string($submittedToken) ||
-    !hash_equals($sessionToken, $submittedToken)
+    !csrfTokenMatches($_POST['csrf_token'] ?? null)
 ) {
     http_response_code(403);
     exit('Please use the Logout button in your account menu.');

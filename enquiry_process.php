@@ -1,4 +1,5 @@
-﻿<?php
+<?php
+/** Validates and processes enquiry submissions. */
 require_once __DIR__ . '/includes/session.php';
 
 // Only accept form submissions using POST
@@ -21,14 +22,7 @@ $reject = static function ($message) {
 };
 
 // Validate CSRF token before processing form data.
-$sessionToken = $_SESSION['csrf_token'] ?? null;
-$submittedToken = $_POST['csrf_token'] ?? '';
-
-if (
-    !is_string($sessionToken) ||
-    !is_string($submittedToken) ||
-    !hash_equals($sessionToken, $submittedToken)
-) {
+if (!csrfTokenMatches($_POST['csrf_token'] ?? '')) {
     $reject('Invalid security token. Please refresh the page and try again.');
 }
 // Receive and validate form data types
@@ -155,50 +149,14 @@ try {
 // Close database connection
 mysqli_close($conn);
 
-$pageTitle = 'Enquiry Submitted - WikiPlant';
-$bodyClass = 'contribution-page account-page account-enquiry';
-$cssVersion = 'account-paper-1';
-?>
+$statusPageTitle = 'Enquiry Submitted - WikiPlant';
+$statusHeading = 'Enquiry Submitted.';
+$statusMessage = 'Thank you for contacting WikiPlant. Your enquiry has been successfully saved.';
+$statusPrimaryUrl = 'index.php';
+$statusPrimaryLabel = 'Back to Home';
+$statusSecondaryUrl = 'enquiry.php';
+$statusSecondaryLabel = 'Submit Another Enquiry';
 
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
-    <link rel="stylesheet" href="css/style.css?v=<?= urlencode($cssVersion) ?>">
-</head>
-
-<body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?>">
-
-    <?php include __DIR__ . '/includes/header.inc'; ?>
-
-    <main class="page_main contribution-main account-main">
-
-        <div class="page-header account-intro">
-            <h1>Enquiry Submitted.</h1>
-
-            <p>
-                Thank you for contacting WikiPlant.
-                Your enquiry has been successfully saved.
-            </p>
-
-            <div class="account-divider" aria-hidden="true">
-                <span></span>
-            </div>
-        </div>
-
-        <div class="form-actions">
-            <a href="index.php" class="btn btn-submit">Back to Home</a>
-            <a href="enquiry.php" class="btn btn-reset">Submit Another Enquiry</a>
-        </div>
-
-    </main>
-
-    <?php include __DIR__ . '/includes/footer.inc'; ?>
-
-</body>
-</html>
+require __DIR__ . '/includes/form_status_page.inc.php';
 
 

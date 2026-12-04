@@ -1,5 +1,5 @@
-
 <?php
+/** Provides administrator plant record management. */
 require_once __DIR__ . '/includes/session.php';
 
 // Admin authentication

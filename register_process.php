@@ -1,4 +1,5 @@
 <?php
+/** Validates and processes user registration. */
 require_once __DIR__ . '/includes/session.php';
 $pageTitle = 'Registration Details - WikiPlant';
 $bodyClass = 'contribution-page account-page account-register';
@@ -9,14 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // Validate CSRF token before database operations.
-$sessionToken = $_SESSION['csrf_token'] ?? null;
-$submittedToken = $_POST['csrf_token'] ?? '';
-
-if (
-    !is_string($sessionToken) ||
-    !is_string($submittedToken) ||
-    !hash_equals($sessionToken, $submittedToken)
-) {
+if (!csrfTokenMatches($_POST['csrf_token'] ?? '')) {
     http_response_code(403);
     exit('Invalid security token. Please refresh the page and try again.');
 }

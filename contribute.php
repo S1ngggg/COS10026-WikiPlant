@@ -1,4 +1,5 @@
 <?php
+/** Displays the authenticated plant contribution form. */
 require_once __DIR__ . '/includes/session.php';
 // A contribution must always be linked to the authenticated member who submitted it.
 if (empty($_SESSION['user_id'])) {

@@ -1,4 +1,3 @@
-
 <?php
 /** Searches and displays plant records from the WikiPlant database. */
 require_once __DIR__ . '/includes/session.php';

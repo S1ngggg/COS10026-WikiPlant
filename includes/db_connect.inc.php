@@ -1,4 +1,3 @@
-
 <?php
 // XAMPP MySQL Configuration
 $db_host = "localhost";
@@ -33,33 +32,9 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `admin` (
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;");
 
-// Seed default Admin account if missing
-$check_admin = mysqli_query(
-    $conn,
-    "SELECT `admin_id` FROM `admin` WHERE `username` = 'Admin' LIMIT 1"
-);
-
-if (!$check_admin) {
-    die("Unable to check for the default admin account: " . mysqli_error($conn));
-}
-
-if (mysqli_num_rows($check_admin) === 0) {
-    $default_admin_password = password_hash('admin', PASSWORD_DEFAULT);
-    $insert_admin = mysqli_prepare(
-        $conn,
-        "INSERT INTO `admin` (`username`, `password`) VALUES ('Admin', ?)"
-    );
-
-    if (!$insert_admin) {
-        die("Unable to prepare the default admin account: " . mysqli_error($conn));
-    }
-
-    mysqli_stmt_bind_param($insert_admin, 's', $default_admin_password);
-    if (!mysqli_stmt_execute($insert_admin)) {
-        die("Unable to create the default admin account: " . mysqli_stmt_error($insert_admin));
-    }
-    mysqli_stmt_close($insert_admin);
-}
+// The required administrator account is seeded once by wikiplant_db.sql.
+// Authentication pages only read credentials from the database; they never
+// create an account or embed a usable password in the application code.
 
 // Table: user
 mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `user` (

@@ -1,4 +1,6 @@
-﻿<?php require_once __DIR__ . '/includes/session.php'; ?>
+<?php
+/** Documents the website enhancements from Assignment 1. */
+require_once __DIR__ . '/includes/session.php'; ?>
 
 <?php
 $pageTitle = 'Enhancement - WikiPlant';
@@ -36,8 +38,8 @@ $cssVersion = 'account-paper-1';
             <div class="enhancement-content">
                 <div class="enhancement-image">
                     <video autoplay muted loop playsinline controls preload="metadata">
-                        <source src="images/Fluid%20Layout%20%28Hamburger%20Menu%29.MP4" type="video/mp4">
-                        Your browser does not support the video element.
+                        <source src="images/Fluid%20Layout%20%28Hamburger%20Menu%29.mp4" type="video/mp4">
+                    Your browser does not support the video element.
                     </video>
                 </div>
 

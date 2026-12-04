@@ -1,4 +1,3 @@
-
 <?php
 /** Reusable protected table view for administrator database records. */
 require_once __DIR__ . '/session.php';

@@ -1,5 +1,5 @@
-
 <?php
+/** Manages plant records and submitted contributions. */
 require_once __DIR__ . '/includes/session.php';
 
 // Admin authentication

@@ -7229,6 +7229,87 @@ body.about-sean-page {
     color: var(--ink-soft);
 }
 
+/* Enquiry rate-limit response: keeps HTTP 429 feedback within the site design. */
+.rate-limit-page .rate-limit-main {
+    display: grid;
+    min-height: min(680px, calc(100vh - 180px));
+    place-items: center;
+    padding-top: 64px;
+    padding-bottom: 96px;
+}
+
+.rate-limit-card {
+    width: min(100%, 680px);
+    padding: clamp(32px, 6vw, 64px);
+    text-align: center;
+    background: var(--paper, #fffdf8);
+    border: 1px solid var(--line, #d8d3c8);
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgb(38 53 38 / 12%);
+}
+
+.rate-limit-icon {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 22px;
+    place-items: center;
+    color: var(--sage-deep, #315744);
+    background: var(--sage-pale, #e4eee5);
+    border-radius: 50%;
+}
+
+.rate-limit-icon svg { width: 34px; height: 34px; }
+
+.rate-limit-eyebrow {
+    margin: 0 0 10px;
+    color: var(--clay, #9a563e);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+}
+
+.rate-limit-card h1 {
+    margin: 0;
+    color: var(--ink, #243128);
+    font: 500 clamp(34px, 5vw, 56px)/1.06 'Fraunces', Georgia, serif;
+    letter-spacing: -.035em;
+}
+
+.rate-limit-message,
+.rate-limit-help {
+    max-width: 53ch;
+    margin: 20px auto 0;
+    color: var(--ink-soft, #5c675e);
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.rate-limit-wait {
+    display: grid;
+    gap: 5px;
+    margin: 28px 0 0;
+    padding: 17px 20px;
+    color: var(--sage-deep, #315744);
+    background: var(--sage-pale, #e4eee5);
+    border: 1px solid color-mix(in srgb, var(--sage-deep, #315744) 25%, transparent);
+    border-radius: 10px;
+}
+
+.rate-limit-wait strong { font-size: 16px; }
+.rate-limit-wait span { font-size: 14px; line-height: 1.5; }
+
+.rate-limit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.rate-limit-actions .btn { min-width: 150px; }
+
 .account-page .account-divider {
     display: grid;
     grid-template-columns: 84px 16px 84px;

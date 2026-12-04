@@ -1,4 +1,6 @@
-<?php require_once __DIR__ . '/includes/session.php'; ?>
+<?php
+/** Displays plant genus information. */
+require_once __DIR__ . '/includes/session.php'; ?>
 
 <?php
 $pageTitle = 'Explore Genera &mdash; WikiPlant';

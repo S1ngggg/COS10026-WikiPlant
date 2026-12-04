@@ -10,10 +10,11 @@ CREATE TABLE IF NOT EXISTS `admin` (
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
 ) ENGINE=InnoDB; 
 
--- Insert default admin creds 
+-- Assignment-required default administrator. Import this setup file before
+-- running the website; login.php reads this row from the database.
 INSERT INTO `admin` (`username`, `password`) 
-VALUES ('Admin', '$2y$10$l32C9CPPYiq6fVmXefVfaeVw68i3qOv0ygdWgy9vqH0y7IUrzkPKK')
-ON DUPLICATE KEY UPDATE `username`=`username`; 
+VALUES ('Admin', '$2y$10$fvvhioWC4qrngMmyfyLUAumBJMEvtVsc2DWAqWO1nhPBszR192tdS')
+ON DUPLICATE KEY UPDATE `password` = VALUES(`password`);
 
 -- User table 
 CREATE TABLE IF NOT EXISTS `user` ( 

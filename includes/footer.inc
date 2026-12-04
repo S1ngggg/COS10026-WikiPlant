@@ -1,4 +1,3 @@
-
 <?php
 /** Shared footer included by public WikiPlant pages. */
 echo "

@@ -1,4 +1,6 @@
-<?php require_once __DIR__ . '/includes/session.php'; ?>
+<?php
+/** Displays the user registration form. */
+require_once __DIR__ . '/includes/session.php'; ?>
 
 <?php
 $pageTitle = 'Register - WikiPlant';

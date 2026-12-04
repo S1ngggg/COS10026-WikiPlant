@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 // Generate a consistent hash for the visitor IP.
 // Only the hash is stored in the database.
@@ -160,34 +160,43 @@ function renderEnquiryBlockedPage(): void
         <link rel="stylesheet" href="css/style.css?v=<?= urlencode($cssVersion) ?>">
     </head>
 
-    <body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?>">
+    <body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?> rate-limit-page">
 
         <?php include __DIR__ . '/header.inc'; ?>
 
-        <main class="page_main contribution-main account-main">
-            <div class="page-header account-intro">
-
-                <h1>Too Many Enquiries</h1>
-
-                <p>
-                    We noticed too many enquiry submissions from your
-                    network within a short period.
-                </p>
-
-                <p class="hint">
-                    Please wait 10 minutes before submitting another enquiry.
-                </p>
-
-                <div class="account-divider" aria-hidden="true">
-                    <span></span>
+        <main class="page_main contribution-main account-main rate-limit-main" id="main-content">
+            <section class="rate-limit-card" aria-labelledby="rate-limit-title">
+                <div class="rate-limit-icon" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.25">
+                        <circle cx="24" cy="24" r="18"></circle>
+                        <path d="M24 14v11l7 4"></path>
+                    </svg>
                 </div>
-            </div>
 
-            <div class="form-actions">
-                <a href="index.php" class="btn btn-submit">
-                    Back to Home
-                </a>
-            </div>
+                <p class="rate-limit-eyebrow">Enquiry limit reached</p>
+                <h1 id="rate-limit-title">Thanks for getting in touch.</h1>
+
+                <p class="rate-limit-message">
+                    To protect WikiPlant from repeated submissions, we pause
+                    enquiries from this network after five requests in a short
+                    period.
+                </p>
+
+                <div class="rate-limit-wait" role="status">
+                    <strong>Please try again in 10 minutes.</strong>
+                    <span>Your previous valid enquiries have not been lost.</span>
+                </div>
+
+                <p class="rate-limit-help">
+                    Need plant information now? You can continue exploring the
+                    database while the enquiry form becomes available again.
+                </p>
+
+                <div class="rate-limit-actions">
+                    <a href="explorer.php" class="btn btn-submit">Explore Plants</a>
+                    <a href="index.php" class="btn btn-reset">Back to Home</a>
+                </div>
+            </section>
         </main>
 
         <?php include __DIR__ . '/footer.inc'; ?>

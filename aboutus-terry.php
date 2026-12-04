@@ -1,4 +1,6 @@
-<?php require_once __DIR__ . '/includes/session.php'; ?>
+<?php
+/** Displays the team member profile. */
+require_once __DIR__ . '/includes/session.php'; ?>
 
 <!DOCTYPE html>
 <html lang="en">

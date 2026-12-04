@@ -1,4 +1,6 @@
-﻿<?php require_once __DIR__ . '/includes/session.php'; ?>
+<?php
+/** Lists acknowledged resources and external references. */
+require_once __DIR__ . '/includes/session.php'; ?>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -35,9 +37,8 @@
                     <ul class="ack-list">
                         <li>
                             <p class="ack-source-description">WikiPlant Logo.</p>
-                            <a class="ack-source-button"
-                               href="#"
-                               class="ack-source-disabled">
+                            <a class="ack-source-button ack-source-disabled"
+                                href="#">
                                 Custom designed by the WikiPlant team
                             </a>
                         </li>

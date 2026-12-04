@@ -1,4 +1,5 @@
 <?php
+/** Displays recorded administrator activities. */
 require_once __DIR__ . '/includes/session.php';
 
 // Admin authentication.
