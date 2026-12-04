@@ -6,8 +6,7 @@ if (
     $_SERVER['REQUEST_METHOD'] !== 'POST' ||
     !csrfTokenMatches($_POST['csrf_token'] ?? null)
 ) {
-    http_response_code(403);
-    exit('Please use the Logout button in your account menu.');
+    renderSiteStatusPage(403, 'Logout request unavailable', 'Please use the Logout button in your account menu.');
 }
 
 $_SESSION = [];

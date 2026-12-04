@@ -12,8 +12,7 @@ $username = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Validate CSRF token before processing login credentials.
     if (!csrfTokenMatches($_POST['csrf_token'] ?? '')) {
-        http_response_code(403);
-        exit('Invalid security token. Please refresh the page and try again.');
+        renderSiteStatusPage(403, 'Security check expired', 'Please refresh the page and try again.', 'login.php', 'Return to Login');
     }
 
     require_once __DIR__ . '/includes/db_connect.inc.php';

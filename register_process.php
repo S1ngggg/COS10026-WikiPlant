@@ -6,13 +6,12 @@ $bodyClass = 'contribution-page account-page account-register';
 $cssVersion = 'account-paper-5';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    exit('Please submit the registration form first.');
+    renderSiteStatusPage(405, 'Registration form required', 'Please submit the registration form before opening this page.', 'register.php', 'Go to Registration');
 }
 
 // Validate CSRF token before database operations.
 if (!csrfTokenMatches($_POST['csrf_token'] ?? '')) {
-    http_response_code(403);
-    exit('Invalid security token. Please refresh the page and try again.');
+    renderSiteStatusPage(403, 'Security check expired', 'Please refresh the registration page and try again.', 'register.php', 'Return to Registration');
 }
 $fields = [
     'First Name' => 'firstName',

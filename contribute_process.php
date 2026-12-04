@@ -17,8 +17,7 @@ if (empty($_SESSION['user_id'])) {
 // ==========================================
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    exit('Invalid request method.');
+    renderSiteStatusPage(405, 'Contribution form required', 'Please submit the contribution form before opening this page.', 'contribute.php', 'Go to Contribution');
 }
 
 

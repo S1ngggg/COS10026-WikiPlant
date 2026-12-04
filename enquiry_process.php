@@ -4,7 +4,7 @@ require_once __DIR__ . '/includes/session.php';
 
 // Only accept form submissions using POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    exit('Please submit the enquiry form first.');
+    renderSiteStatusPage(405, 'Enquiry form required', 'Please submit the enquiry form before opening this page.', 'enquiry.php', 'Go to Enquiry');
 }
 
 // Return validation failures to the original form in its normal site layout.
