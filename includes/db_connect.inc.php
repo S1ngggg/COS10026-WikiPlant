@@ -351,6 +351,102 @@ if ($plantNameColumnResult) {
 
     mysqli_free_result($plantNameColumnResult);
 }
+
+// One-time seed for the 16 built-in website species when none of the expanded catalog exists yet.
+if (!function_exists('db_seed_website_plants')) {
+    /** Seeds the 16 built-in WikiPlant catalog species without duplicating existing rows. */
+    function db_seed_website_plants(mysqli $conn): void
+    {
+        $catalogCheck = mysqli_query(
+            $conn,
+            "SELECT COUNT(*) AS seeded_count
+             FROM `plant`
+             WHERE `scientific_name` IN (
+                 'Monstera acuminata',
+                 'Spathiphyllum wallisii',
+                 'Rosa banksiae',
+                 'Fragaria vesca',
+                 'Lathyrus oleraceus',
+                 'Trifolium pratense',
+                 'Dracaena cinnabari',
+                 'Chlorophytum comosum'
+             )"
+        );
+
+        if (!$catalogCheck) {
+            return;
+        }
+
+        $catalogRow = mysqli_fetch_assoc($catalogCheck);
+        mysqli_free_result($catalogCheck);
+
+        if ((int)($catalogRow['seeded_count'] ?? 0) > 0) {
+            return;
+        }
+
+        $catalogPlants = [
+            ['Monstera deliciosa', 'Swiss Cheese Plant', 'Araceae', 'Monstera', 'Wide, glossy leaves that develop fenestrations as the plant matures and climbs by aerial roots in its native range.', 'images/monstera-deliciosa-flickr.jpg'],
+            ['Monstera acuminata', 'Shingle Plant', 'Araceae', 'Monstera', 'A tropical climbing vine native to Central America and Mexico, recognised for its shingle growth habit and perforated leaves.', 'images/monstera-acuminata.jpg'],
+            ['Spathiphyllum wallisii', 'Peace Lily', 'Araceae', 'Spathiphyllum', 'Dark lance-shaped leaves and a white spathe curling around a pale spadix, well suited to low-light indoor spaces.', 'images/spathiphyllum-wallisii.jpg'],
+            ['Spathiphyllum cannifolium', 'Canna-leaf Peace Lily', 'Araceae', 'Spathiphyllum', 'A tropical evergreen perennial with broad, upright leaves and fragrant white spathes.', 'images/spathiphyllum-cannifolium.jpg'],
+            ['Rosa canina', 'Dog Rose', 'Rosaceae', 'Rosa', 'A hardy scrambling wild rose with pale pink flowers, hooked thorns and red hips found along hedgerows and woodland edges.', 'images/rosa-canina.jpg'],
+            ['Rosa banksiae', "Lady Banks' Rose", 'Rosaceae', 'Rosa', 'A fast-growing, nearly thornless climbing shrub bearing dense clusters of small yellow flowers.', 'images/rosa-banksiae.jpg'],
+            ['Fragaria vesca', 'Wild Strawberry', 'Rosaceae', 'Fragaria', 'A low-growing wild strawberry with trifoliate leaves, small white flowers and sweet aromatic berries.', 'images/fragaria-vesca.jpg'],
+            ['Fragaria moschata', 'Musk Strawberry', 'Rosaceae', 'Fragaria', 'A European wild strawberry species prized for its intensely aromatic, uniquely flavoured fruit.', 'images/fragaria-moschata.jpg'],
+            ['Lathyrus oleraceus', 'Garden Pea', 'Fabaceae', 'Lathyrus', 'A cool-season annual legume traditionally known as Pisum sativum, grown for its edible seeds and pods.', 'images/pisum-sativum.jpg'],
+            ['Lathyrus fulvus', 'Tawny Pea', 'Fabaceae', 'Lathyrus', 'A slender wild pea native to the eastern Mediterranean, traditionally known as Pisum fulvum.', 'images/pisum-fulvum.jpg'],
+            ['Trifolium pratense', 'Red Clover', 'Fabaceae', 'Trifolium', 'A forage legume with three-part leaves, rounded pink-red flower heads and nitrogen-fixing roots.', 'images/trifolium-pratense.jpg'],
+            ['Trifolium repens', 'White Clover', 'Fabaceae', 'Trifolium', 'A low-growing perennial clover with creeping stems, three leaflets and rounded white flower heads.', 'images/trifolium-repens.jpg'],
+            ['Dracaena trifasciata', 'Snake Plant', 'Asparagaceae', 'Dracaena', 'An evergreen houseplant with upright, sword-shaped leaves banded in mottled green.', 'images/dracaena-trifasciata.jpg'],
+            ['Dracaena cinnabari', 'Dragon Blood Tree', 'Asparagaceae', 'Dracaena', 'An iconic evergreen tree from the Socotra Archipelago with an umbrella-shaped canopy and crimson resin.', 'images/dracaena-cinnabari.jpg'],
+            ['Chlorophytum comosum', 'Spider Plant', 'Asparagaceae', 'Chlorophytum', 'Arching grass-like leaves that send out long runners tipped with small plantlets.', 'images/chlorophytum-comosum.jpg'],
+            ['Chlorophytum tuberosum', 'Musli', 'Asparagaceae', 'Chlorophytum', 'A small tuberous perennial herb in the asparagus family adapted to seasonal drought.', 'images/chlorophytum-tuberosum.jpg'],
+        ];
+
+        $checkStmt = mysqli_prepare($conn, 'SELECT 1 FROM `plant` WHERE `scientific_name` = ? LIMIT 1');
+        $insertStmt = mysqli_prepare(
+            $conn,
+            'INSERT INTO `plant`
+                (`scientific_name`, `common_name`, `family`, `genus`, `description`, `plant_name`, `plant_category`, `photo_path`)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        );
+
+        if ($checkStmt && $insertStmt) {
+            $category = 'Species';
+            foreach ($catalogPlants as [$scientific, $common, $family, $genus, $description, $photo]) {
+                mysqli_stmt_bind_param($checkStmt, 's', $scientific);
+                if (mysqli_stmt_execute($checkStmt)) {
+                    mysqli_stmt_store_result($checkStmt);
+                    $exists = mysqli_stmt_num_rows($checkStmt) > 0;
+                    mysqli_stmt_free_result($checkStmt);
+                    if (!$exists) {
+                        mysqli_stmt_bind_param(
+                            $insertStmt,
+                            'ssssssss',
+                            $scientific,
+                            $common,
+                            $family,
+                            $genus,
+                            $description,
+                            $common,
+                            $category,
+                            $photo
+                        );
+                        mysqli_stmt_execute($insertStmt);
+                    }
+                }
+            }
+        }
+
+        if ($checkStmt) {
+            mysqli_stmt_close($checkStmt);
+        }
+        if ($insertStmt) {
+            mysqli_stmt_close($insertStmt);
+        }
+    }
+}
+db_seed_website_plants($conn);
 // Table: plant_management_log
 mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `plant_management_log` (
     `log_id` INT AUTO_INCREMENT PRIMARY KEY,

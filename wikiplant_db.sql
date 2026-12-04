@@ -111,43 +111,151 @@ CREATE TABLE IF NOT EXISTS `plant` (
     `photo_path` VARCHAR(255) DEFAULT NULL
 ) ENGINE=InnoDB;
 
--- Seed records make the database-driven Explorer and Identify search usable
--- immediately after a fresh import. The NOT EXISTS guards keep re-imports safe.
-INSERT INTO `plant`
-    (`scientific_name`, `common_name`, `family`, `genus`, `description`,
-     `plant_name`, `plant_category`, `photo_path`)
-SELECT
-    'Dracaena trifasciata', 'Snake Plant', 'Asparagaceae', 'Dracaena',
-    'An evergreen houseplant with upright, sword-shaped leaves and distinctive green striping.',
-    'Snake Plant', 'Species', 'images/dracaena-trifasciata.jpg'
-WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `common_name` = 'Snake Plant');
-
+-- Seed records for all 16 built-in website species so Explore and Identify search
+-- work immediately after a fresh import. The NOT EXISTS guards keep re-imports safe.
 INSERT INTO `plant`
     (`scientific_name`, `common_name`, `family`, `genus`, `description`,
      `plant_name`, `plant_category`, `photo_path`)
 SELECT
     'Monstera deliciosa', 'Swiss Cheese Plant', 'Araceae', 'Monstera',
-    'A tropical climbing plant recognised by its large glossy leaves with natural splits and holes.',
-    'Swiss Cheese Plant', 'Species', 'images/Monstera_deliciosa.jpg'
-WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `common_name` = 'Swiss Cheese Plant');
+    'Wide, glossy leaves that develop fenestrations as the plant matures and climbs by aerial roots in its native range.',
+    'Swiss Cheese Plant', 'Species', 'images/monstera-deliciosa-flickr.jpg'
+WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `scientific_name` = 'Monstera deliciosa');
+
+INSERT INTO `plant`
+    (`scientific_name`, `common_name`, `family`, `genus`, `description`,
+     `plant_name`, `plant_category`, `photo_path`)
+SELECT
+    'Monstera acuminata', 'Shingle Plant', 'Araceae', 'Monstera',
+    'A tropical climbing vine native to Central America and Mexico, recognised for its shingle growth habit and perforated leaves.',
+    'Shingle Plant', 'Species', 'images/monstera-acuminata.jpg'
+WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `scientific_name` = 'Monstera acuminata');
+
+INSERT INTO `plant`
+    (`scientific_name`, `common_name`, `family`, `genus`, `description`,
+     `plant_name`, `plant_category`, `photo_path`)
+SELECT
+    'Spathiphyllum wallisii', 'Peace Lily', 'Araceae', 'Spathiphyllum',
+    'Dark lance-shaped leaves and a white spathe curling around a pale spadix, well suited to low-light indoor spaces.',
+    'Peace Lily', 'Species', 'images/spathiphyllum-wallisii.jpg'
+WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `scientific_name` = 'Spathiphyllum wallisii');
+
+INSERT INTO `plant`
+    (`scientific_name`, `common_name`, `family`, `genus`, `description`,
+     `plant_name`, `plant_category`, `photo_path`)
+SELECT
+    'Spathiphyllum cannifolium', 'Canna-leaf Peace Lily', 'Araceae', 'Spathiphyllum',
+    'A tropical evergreen perennial with broad, upright leaves and fragrant white spathes.',
+    'Canna-leaf Peace Lily', 'Species', 'images/spathiphyllum-cannifolium.jpg'
+WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `scientific_name` = 'Spathiphyllum cannifolium');
 
 INSERT INTO `plant`
     (`scientific_name`, `common_name`, `family`, `genus`, `description`,
      `plant_name`, `plant_category`, `photo_path`)
 SELECT
     'Rosa canina', 'Dog Rose', 'Rosaceae', 'Rosa',
-    'A hardy wild rose with pale pink flowers and red hips, commonly found in hedgerows and woodland edges.',
+    'A hardy scrambling wild rose with pale pink flowers, hooked thorns and red hips found along hedgerows and woodland edges.',
     'Dog Rose', 'Species', 'images/rosa-canina.jpg'
-WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `common_name` = 'Dog Rose');
+WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `scientific_name` = 'Rosa canina');
+
+INSERT INTO `plant`
+    (`scientific_name`, `common_name`, `family`, `genus`, `description`,
+     `plant_name`, `plant_category`, `photo_path`)
+SELECT
+    'Rosa banksiae', 'Lady Banks'' Rose', 'Rosaceae', 'Rosa',
+    'A fast-growing, nearly thornless climbing shrub bearing dense clusters of small yellow flowers.',
+    'Lady Banks'' Rose', 'Species', 'images/rosa-banksiae.jpg'
+WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `scientific_name` = 'Rosa banksiae');
+
+INSERT INTO `plant`
+    (`scientific_name`, `common_name`, `family`, `genus`, `description`,
+     `plant_name`, `plant_category`, `photo_path`)
+SELECT
+    'Fragaria vesca', 'Wild Strawberry', 'Rosaceae', 'Fragaria',
+    'A low-growing wild strawberry with trifoliate leaves, small white flowers and sweet aromatic berries.',
+    'Wild Strawberry', 'Species', 'images/fragaria-vesca.jpg'
+WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `scientific_name` = 'Fragaria vesca');
+
+INSERT INTO `plant`
+    (`scientific_name`, `common_name`, `family`, `genus`, `description`,
+     `plant_name`, `plant_category`, `photo_path`)
+SELECT
+    'Fragaria moschata', 'Musk Strawberry', 'Rosaceae', 'Fragaria',
+    'A European wild strawberry species prized for its intensely aromatic, uniquely flavoured fruit.',
+    'Musk Strawberry', 'Species', 'images/fragaria-moschata.jpg'
+WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `scientific_name` = 'Fragaria moschata');
+
+INSERT INTO `plant`
+    (`scientific_name`, `common_name`, `family`, `genus`, `description`,
+     `plant_name`, `plant_category`, `photo_path`)
+SELECT
+    'Lathyrus oleraceus', 'Garden Pea', 'Fabaceae', 'Lathyrus',
+    'A cool-season annual legume traditionally known as Pisum sativum, grown for its edible seeds and pods.',
+    'Garden Pea', 'Species', 'images/pisum-sativum.jpg'
+WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `scientific_name` = 'Lathyrus oleraceus');
+
+INSERT INTO `plant`
+    (`scientific_name`, `common_name`, `family`, `genus`, `description`,
+     `plant_name`, `plant_category`, `photo_path`)
+SELECT
+    'Lathyrus fulvus', 'Tawny Pea', 'Fabaceae', 'Lathyrus',
+    'A slender wild pea native to the eastern Mediterranean, traditionally known as Pisum fulvum.',
+    'Tawny Pea', 'Species', 'images/pisum-fulvum.jpg'
+WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `scientific_name` = 'Lathyrus fulvus');
+
+INSERT INTO `plant`
+    (`scientific_name`, `common_name`, `family`, `genus`, `description`,
+     `plant_name`, `plant_category`, `photo_path`)
+SELECT
+    'Trifolium pratense', 'Red Clover', 'Fabaceae', 'Trifolium',
+    'A forage legume with three-part leaves, rounded pink-red flower heads and nitrogen-fixing roots.',
+    'Red Clover', 'Species', 'images/trifolium-pratense.jpg'
+WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `scientific_name` = 'Trifolium pratense');
 
 INSERT INTO `plant`
     (`scientific_name`, `common_name`, `family`, `genus`, `description`,
      `plant_name`, `plant_category`, `photo_path`)
 SELECT
     'Trifolium repens', 'White Clover', 'Fabaceae', 'Trifolium',
-    'A low-growing perennial legume with three leaflets and rounded white flower heads.',
+    'A low-growing perennial clover with creeping stems, three leaflets and rounded white flower heads.',
     'White Clover', 'Species', 'images/trifolium-repens.jpg'
-WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `common_name` = 'White Clover');
+WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `scientific_name` = 'Trifolium repens');
+
+INSERT INTO `plant`
+    (`scientific_name`, `common_name`, `family`, `genus`, `description`,
+     `plant_name`, `plant_category`, `photo_path`)
+SELECT
+    'Dracaena trifasciata', 'Snake Plant', 'Asparagaceae', 'Dracaena',
+    'An evergreen houseplant with upright, sword-shaped leaves banded in mottled green.',
+    'Snake Plant', 'Species', 'images/dracaena-trifasciata.jpg'
+WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `scientific_name` = 'Dracaena trifasciata');
+
+INSERT INTO `plant`
+    (`scientific_name`, `common_name`, `family`, `genus`, `description`,
+     `plant_name`, `plant_category`, `photo_path`)
+SELECT
+    'Dracaena cinnabari', 'Dragon Blood Tree', 'Asparagaceae', 'Dracaena',
+    'An iconic evergreen tree from the Socotra Archipelago with an umbrella-shaped canopy and crimson resin.',
+    'Dragon Blood Tree', 'Species', 'images/dracaena-cinnabari.jpg'
+WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `scientific_name` = 'Dracaena cinnabari');
+
+INSERT INTO `plant`
+    (`scientific_name`, `common_name`, `family`, `genus`, `description`,
+     `plant_name`, `plant_category`, `photo_path`)
+SELECT
+    'Chlorophytum comosum', 'Spider Plant', 'Asparagaceae', 'Chlorophytum',
+    'Arching grass-like leaves that send out long runners tipped with small plantlets.',
+    'Spider Plant', 'Species', 'images/chlorophytum-comosum.jpg'
+WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `scientific_name` = 'Chlorophytum comosum');
+
+INSERT INTO `plant`
+    (`scientific_name`, `common_name`, `family`, `genus`, `description`,
+     `plant_name`, `plant_category`, `photo_path`)
+SELECT
+    'Chlorophytum tuberosum', 'Musli', 'Asparagaceae', 'Chlorophytum',
+    'A small tuberous perennial herb in the asparagus family adapted to seasonal drought.',
+    'Musli', 'Species', 'images/chlorophytum-tuberosum.jpg'
+WHERE NOT EXISTS (SELECT 1 FROM `plant` WHERE `scientific_name` = 'Chlorophytum tuberosum');
 -- Enquiry Anti-Spam Rate Limit Table
 CREATE TABLE IF NOT EXISTS `enquiry_rate_limit` (
     `rate_limit_id` INT AUTO_INCREMENT PRIMARY KEY,

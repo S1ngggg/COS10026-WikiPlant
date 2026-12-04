@@ -33,11 +33,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
     } else {
         $keyword = '%' . $searchTerm . '%';
 
-        $sql = "SELECT plant_id, scientific_name, common_name,
-                       family, genus, description, photo_path, plant_category, other_category, comments
+        $sql = "SELECT plant_id, scientific_name,
+                       COALESCE(NULLIF(common_name, ''), plant_name) AS common_name,
+                       family, genus,
+                       COALESCE(NULLIF(description, ''), comments) AS description,
+                       photo_path, plant_category, other_category,
+                       COALESCE(NULLIF(comments, ''), description) AS comments
                 FROM plant
                 WHERE scientific_name LIKE ?
                    OR common_name LIKE ?
+                   OR plant_name LIKE ?
                    OR family LIKE ?
                    OR genus LIKE ?
                 ORDER BY common_name ASC
@@ -48,7 +53,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
         if ($stmt) {
             mysqli_stmt_bind_param(
                 $stmt,
-                'ssss',
+                'sssss',
+                $keyword,
                 $keyword,
                 $keyword,
                 $keyword,
@@ -221,8 +227,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
         </div>
 
     </section>
-    <section class="how-it-works card-container" aria-labelledby="how-to-identify-heading">
-        <div class="how-to-identify">
+    <section class="how-it-works card-container" aria-labelledby="photo-upload-heading">
+        <h2 id="photo-upload-heading">Choose a plant photo</h2>
+
+        <form class="static-photo-container" aria-label="Plant photo selection">
+            <label class="static-photo upload-box" for="plant-photo" title="Upload a plant photo">
+                <img src="images/identify.png" alt="Upload a plant photo" class="cloud-upload" id="upload-icon">
+                <input id="plant-photo" type="file" accept="image/*">
+            </label>
+
+            <div class="identify-action-row">
+                <button type="button" class="identify-btn" id="identify-btn" disabled>
+                    Identify plant
+                </button>
+                <button type="reset" class="identify-reset-btn">Reset</button>
+            </div>
+        </form>
+
+        <div class="how-to-identify" aria-labelledby="how-to-identify-heading">
             <h2 id="how-to-identify-heading">How to Search Plant Records</h2>
             <p class="how-to-identify__desc">
                 Use the database search above to find stored plant information.

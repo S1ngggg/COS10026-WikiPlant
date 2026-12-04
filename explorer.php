@@ -62,13 +62,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['search'])) {
 
         if ($searchType === 'all') {
             $sql = "
-                SELECT plant_id, scientific_name, common_name,
-                       family, genus, description, photo_path
+                SELECT plant_id, scientific_name,
+                       COALESCE(NULLIF(common_name, ''), plant_name) AS common_name,
+                       family, genus,
+                       COALESCE(NULLIF(description, ''), comments) AS description,
+                       photo_path
                 FROM plant
                 WHERE common_name LIKE ?
+                   OR plant_name LIKE ?
                    OR scientific_name LIKE ?
                    OR family LIKE ?
                    OR genus LIKE ?
+                ORDER BY common_name ASC
+                LIMIT 50
+            ";
+        } elseif ($searchType === 'common_name') {
+            $sql = "
+                SELECT plant_id, scientific_name,
+                       COALESCE(NULLIF(common_name, ''), plant_name) AS common_name,
+                       family, genus,
+                       COALESCE(NULLIF(description, ''), comments) AS description,
+                       photo_path
+                FROM plant
+                WHERE common_name LIKE ?
+                   OR plant_name LIKE ?
                 ORDER BY common_name ASC
                 LIMIT 50
             ";
@@ -76,8 +93,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['search'])) {
             $column = $searchColumns[$searchType];
 
             $sql = "
-                SELECT plant_id, scientific_name, common_name,
-                       family, genus, description, photo_path
+                SELECT plant_id, scientific_name,
+                       COALESCE(NULLIF(common_name, ''), plant_name) AS common_name,
+                       family, genus,
+                       COALESCE(NULLIF(description, ''), comments) AS description,
+                       photo_path
                 FROM plant
                 WHERE `$column` LIKE ?
                 ORDER BY common_name ASC
@@ -92,9 +112,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['search'])) {
             if ($searchType === 'all') {
                 mysqli_stmt_bind_param(
                     $stmt,
-                    'ssss',
+                    'sssss',
                     $keyword,
                     $keyword,
+                    $keyword,
+                    $keyword,
+                    $keyword
+                );
+            } elseif ($searchType === 'common_name') {
+                mysqli_stmt_bind_param(
+                    $stmt,
+                    'ss',
                     $keyword,
                     $keyword
                 );
