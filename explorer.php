@@ -5,7 +5,7 @@ require_once __DIR__ . '/includes/db_connect.inc.php';
 
 $pageTitle = 'Explore - WikiPlant';
 $bodyClass = 'explorer-page';
-$cssVersion = 'explorer-search-1';
+$cssVersion = 'explorer-search-2';
 
 $searchTerm = '';
 $searchType = 'all';
