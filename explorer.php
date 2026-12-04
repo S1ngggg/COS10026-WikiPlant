@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['search'])) {
         if ($searchType === 'all') {
             $sql = "
                 SELECT plant_id, scientific_name, common_name,
-                       family, genus, description, photo_path
+                       family, genus, COALESCE(NULLIF(TRIM(comments), ''), description) AS description, photo_path
                 FROM plant
                 WHERE common_name LIKE ?
                    OR scientific_name LIKE ?
@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['search'])) {
 
             $sql = "
                 SELECT plant_id, scientific_name, common_name,
-                       family, genus, description, photo_path
+                       family, genus, COALESCE(NULLIF(TRIM(comments), ''), description) AS description, photo_path
                 FROM plant
                 WHERE `$column` LIKE ?
                 ORDER BY common_name ASC
@@ -337,22 +337,28 @@ mysqli_close($conn);
                                             <?= explorer_escape($plant['common_name']) ?>
                                         </h3>
 
-                                        <p>
+                                        <?php if (trim((string) ($plant['scientific_name'] ?? '')) !== ''): ?>
+<p>
                                             <strong>Scientific Name:</strong>
                                             <em>
                                                 <?= explorer_escape($plant['scientific_name']) ?>
                                             </em>
                                         </p>
+<?php endif; ?>
 
-                                        <p>
+                                        <?php if (trim((string) ($plant['family'] ?? '')) !== ''): ?>
+<p>
                                             <strong>Family:</strong>
                                             <?= explorer_escape($plant['family']) ?>
                                         </p>
+<?php endif; ?>
 
-                                        <p>
+                                        <?php if (trim((string) ($plant['genus'] ?? '')) !== ''): ?>
+<p>
                                             <strong>Genus:</strong>
                                             <?= explorer_escape($plant['genus']) ?>
                                         </p>
+<?php endif; ?>
 
                                         <?php if (!empty($plant['description'])): ?>
 

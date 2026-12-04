@@ -115,8 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
     <div class="identifier-intro">
         <h1>Search the Plant Database</h1>
         <p>
-            Search the WikiPlant database by a plant's common name, scientific name, family or genus to review
-            its stored identification details.
+            Search the WikiPlant database by plant name to view matching plant records, categories, photos and observations, where available.
         </p>
     </div>
     <section class="plant-search-section" aria-labelledby="plant-search-heading">
@@ -194,10 +193,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
                                     </p>
                                 <?php endif; ?>
 
-                                <?php if (trim((string) ($plant['comments'] ?? '')) !== ''): ?>
+                                <?php
+                                $observations = trim((string) ($plant['comments'] ?? '')) !== ''
+                                    ? $plant['comments']
+                                    : ($plant['description'] ?? '');
+                                ?>
+                                <?php if (trim((string) $observations) !== ''): ?>
                                     <p>
                                         <strong>Comments / Observations:</strong>
-                                        <?= htmlspecialchars($plant['comments'], ENT_QUOTES, 'UTF-8') ?>
+                                        <?= htmlspecialchars($observations, ENT_QUOTES, 'UTF-8') ?>
                                     </p>
                                 <?php endif; ?>
 

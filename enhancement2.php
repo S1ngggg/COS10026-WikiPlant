@@ -115,13 +115,11 @@ function enhancement_escape($value): string
 
             <p>
                 The module uses the existing MySQL <code>plant</code>
-                table, which stores the plant ID, scientific name,
-                common name, family, genus, description and photo path.
+                table, which stores plant IDs, names, categories, photos, comments and existing botanical information.
             </p>
 
             <p>
-                A PHP management page, <code>manage_plants.php</code>,
-                handles Create, View, Edit and Delete operations.
+                The Plant and Contribution Management module is accessed through <code>view_contribute.php</code> and implemented in <code>plant_contribution_management.php</code>. It handles Create, View, Edit and Delete operations.
                 Prepared statements are used for database modification,
                 while administrator session authentication restricts
                 access to authorised administrators.
@@ -168,8 +166,7 @@ function enhancement_escape($value): string
                 PHP processes the search request and retrieves matching
                 records from the existing <code>plant</code> table.
                 Prepared statements are used to handle search keywords,
-                and the results display the plant's names, classification,
-                description and available image.
+                and the results display plant names, available classification details, observations or descriptions, and images.
             </p>
 
         </article>
@@ -230,10 +227,7 @@ function enhancement_escape($value): string
             </p>
 
             <p>
-                Users can search using a plant's common name,
-                scientific name, family or genus. The matching
-                information helps users review the classification
-                and characteristics of plants recorded in the database.
+                Users can search by plant name or other supported keywords. The results help users review stored plant information, including categories, photos and observations, where available.
             </p>
 
             <h3>Implementation</h3>
@@ -247,9 +241,7 @@ function enhancement_escape($value): string
             <p>
                 When a user submits a keyword, PHP executes a prepared
                 MySQL query against the <code>plant</code> table and
-                displays the matching plant records, including their
-                scientific names, common names, family, genus,
-                descriptions and available images.
+                displays matching plant names, categories, other categories, photos and observations when available. Existing descriptions are used when comments are empty. Missing optional details are hidden.
             </p>
 
         </article>
