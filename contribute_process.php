@@ -24,7 +24,17 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // ==========================================
 // Return validation failures to the form with the user's safe text inputs.
 $reject = static function ($message, $status = 400) {
-    $safeFields = ['fullname', 'plantname', 'plant_category', 'other_category', 'comments', 'accuracy'];
+    $safeFields = [
+        'fullname',
+        'plantname',
+        'plant_category',
+        'other_category',
+        'scientific_name',
+        'family',
+        'genus',
+        'comments',
+        'accuracy'
+    ];
     $values = [];
     foreach ($safeFields as $field) {
         $value = $_POST[$field] ?? '';
@@ -51,6 +61,9 @@ $inputFields = [
     'plantname',
     'plant_category',
     'other_category',
+    'scientific_name',
+    'family',
+    'genus',
     'comments',
     'accuracy'
 ];
@@ -71,6 +84,9 @@ $fullname = $values['fullname'];
 $plantname = $values['plantname'];
 $plant_category = $values['plant_category'];
 $other_category = $values['other_category'];
+$scientific_name = $values['scientific_name'];
+$family = $values['family'];
+$genus = $values['genus'];
 $comments = $values['comments'];
 $accuracy = $values['accuracy'];
 // 4. Validate required fields
@@ -149,6 +165,41 @@ if ($plant_category === 'Others' && $other_category === '') {
 // Clear other category for standard selections
 if ($plant_category !== 'Others') {
     $other_category = '';
+}
+
+
+// ==========================================
+// 8b. Validate optional taxonomy fields
+// ==========================================
+
+if (
+    mb_strlen($scientific_name, 'UTF-8') > 100 ||
+    (
+        $scientific_name !== '' &&
+        !preg_match("/^[\p{L}\p{N}\s().,'×-]+$/u", $scientific_name)
+    )
+) {
+    $reject('Error: Invalid scientific name.');
+}
+
+if (
+    mb_strlen($family, 'UTF-8') > 50 ||
+    (
+        $family !== '' &&
+        !preg_match("/^[\p{L}\s'-]+$/u", $family)
+    )
+) {
+    $reject('Error: Invalid family name.');
+}
+
+if (
+    mb_strlen($genus, 'UTF-8') > 50 ||
+    (
+        $genus !== '' &&
+        !preg_match("/^[\p{L}\s'-]+$/u", $genus)
+    )
+) {
+    $reject('Error: Invalid genus name.');
 }
 
 
@@ -317,11 +368,14 @@ $sql = "INSERT INTO contribute
             plant_name,
             plant_category,
             other_category,
+            scientific_name,
+            family,
+            genus,
             photo_path,
             comments,
             accuracy
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        VALUES (?, ?, ?, ?, ?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), ?, ?, ?)";
 try {
 
     $stmt = mysqli_prepare($conn, $sql);
@@ -336,12 +390,15 @@ try {
 
     mysqli_stmt_bind_param(
         $stmt,
-        "sissssss",
+        "sisssssssss",
         $fullname,
         $userId,
         $plantname,
         $plant_category,
         $other_category,
+        $scientific_name,
+        $family,
+        $genus,
         $photo_path,
         $comments,
         $accuracy

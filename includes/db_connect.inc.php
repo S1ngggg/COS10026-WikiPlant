@@ -43,6 +43,26 @@ try {
     );
 }
 
+if (!function_exists('db_add_missing_columns')) {
+    /** Adds any missing columns from a column-name => SQL-definition map. */
+    function db_add_missing_columns(mysqli $conn, string $table, array $columns): void
+    {
+        foreach ($columns as $columnName => $columnDefinition) {
+            $columnCheck = mysqli_query($conn, "SHOW COLUMNS FROM `{$table}` LIKE '{$columnName}'");
+            if ($columnCheck) {
+                $columnMissing = mysqli_num_rows($columnCheck) === 0;
+                mysqli_free_result($columnCheck);
+                if (
+                    $columnMissing &&
+                    !mysqli_query($conn, "ALTER TABLE `{$table}` ADD COLUMN `{$columnName}` {$columnDefinition}")
+                ) {
+                    error_log("Failed to add {$table}.{$columnName}: " . mysqli_error($conn));
+                }
+            }
+        }
+    }
+}
+
 // Auto-create tables
 
 // Table: admin
@@ -113,6 +133,9 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `contribute` (
     `plant_name` VARCHAR(50) NOT NULL,
     `plant_category` VARCHAR(20) NOT NULL,
     `other_category` VARCHAR(25) DEFAULT NULL,
+    `scientific_name` VARCHAR(100) DEFAULT NULL,
+    `family` VARCHAR(50) DEFAULT NULL,
+    `genus` VARCHAR(50) DEFAULT NULL,
     `photo_path` VARCHAR(255) NOT NULL,
     `comments` VARCHAR(500) NOT NULL,
     `accuracy` VARCHAR(20) NOT NULL,
@@ -140,6 +163,12 @@ $check = mysqli_query($conn, "SHOW COLUMNS FROM `contribute` LIKE 'user_id'");
 if ($check && mysqli_num_rows($check) === 0) {
     mysqli_query($conn, "ALTER TABLE `contribute` ADD `user_id` INT DEFAULT NULL AFTER `contribute_id`");
 }
+
+db_add_missing_columns($conn, 'contribute', [
+    'scientific_name' => 'VARCHAR(100) DEFAULT NULL AFTER `other_category`',
+    'family' => 'VARCHAR(50) DEFAULT NULL AFTER `scientific_name`',
+    'genus' => 'VARCHAR(50) DEFAULT NULL AFTER `family`',
+]);
 
 // Migration: Standardise contribute columns only when definitions differ
 $check = mysqli_query(
@@ -280,6 +309,14 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `plant` (
     `photo_path` VARCHAR(255) DEFAULT NULL
 ) ENGINE=InnoDB;");
 
+
+// Migration: Add missing columns to existing plant table.
+db_add_missing_columns($conn, 'plant', [
+    'plant_name' => 'VARCHAR(100) DEFAULT NULL AFTER `description`',
+    'plant_category' => 'VARCHAR(30) DEFAULT NULL AFTER `plant_name`',
+    'other_category' => 'VARCHAR(25) DEFAULT NULL AFTER `plant_category`',
+    'comments' => 'TEXT DEFAULT NULL AFTER `other_category`',
+]);
 
 // Migration: Ensure plant_name supports 100 characters.
 $plantNameColumnResult = mysqli_query(

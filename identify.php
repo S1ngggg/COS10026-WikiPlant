@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
         $keyword = '%' . $searchTerm . '%';
 
         $sql = "SELECT plant_id, scientific_name, common_name,
-                       family, genus, description, photo_path
+                       family, genus, description, photo_path, plant_category, other_category, comments
                 FROM plant
                 WHERE scientific_name LIKE ?
                    OR common_name LIKE ?
@@ -64,7 +64,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
                     $family,
                     $genus,
                     $description,
-                    $photoPath
+                    $photoPath,
+                    $plantCategory,
+                    $otherCategory,
+                    $comments
                 );
 
                 while (mysqli_stmt_fetch($stmt)) {
@@ -75,7 +78,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
                         'family' => $family,
                         'genus' => $genus,
                         'description' => $description,
-                        'photo_path' => $photoPath
+                        'photo_path' => $photoPath,
+                        'plant_category' => $plantCategory,
+                        'other_category' => $otherCategory,
+                        'comments' => $comments
                     ];
                 }
             } else {
@@ -117,7 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
 
         <h2 id="plant-search-heading">Search Our Plant Database</h2>
 
-        <p>Search for plants using their common name, scientific name, family or genus.</p>
+        <p>Search for plants using their plant name.</p>
 
         <form method="get" action="identify.php" class="plant-search-form">
 
@@ -129,7 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
                     id="plant-search"
                     name="plant_search"
                     value="<?= htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8') ?>"
-                    placeholder="e.g. Snake Plant, Dracaena..."
+                    placeholder="e.g. Snake Plant, Rose..."
                     maxlength="100"
                     required
                 >
@@ -174,24 +180,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
                                     <?= htmlspecialchars($plant['common_name'], ENT_QUOTES, 'UTF-8') ?>
                                 </h3>
 
-                                <p>
-                                    <strong>Scientific Name:</strong>
-                                    <em><?= htmlspecialchars(trim((string) ($plant['scientific_name'] ?? '')) !== '' ? $plant['scientific_name'] : 'Not available', ENT_QUOTES, 'UTF-8') ?></em>
-                                </p>
+                                <?php if (trim((string) ($plant['plant_category'] ?? '')) !== ''): ?>
+                                    <p>
+                                        <strong>Category:</strong>
+                                        <?= htmlspecialchars($plant['plant_category'], ENT_QUOTES, 'UTF-8') ?>
+                                    </p>
+                                <?php endif; ?>
 
-                                <p>
-                                    <strong>Family:</strong>
-                                    <?= htmlspecialchars(trim((string) ($plant['family'] ?? '')) !== '' ? $plant['family'] : 'Not available', ENT_QUOTES, 'UTF-8') ?>
-                                </p>
+                                <?php if (trim((string) ($plant['other_category'] ?? '')) !== ''): ?>
+                                    <p>
+                                        <strong>Other Category:</strong>
+                                        <?= htmlspecialchars($plant['other_category'], ENT_QUOTES, 'UTF-8') ?>
+                                    </p>
+                                <?php endif; ?>
 
-                                <p>
-                                    <strong>Genus:</strong>
-                                    <?= htmlspecialchars(trim((string) ($plant['genus'] ?? '')) !== '' ? $plant['genus'] : 'Not available', ENT_QUOTES, 'UTF-8') ?>
-                                </p>
-
-                                <p>
-                                    <?= htmlspecialchars(trim((string) ($plant['description'] ?? '')) !== '' ? $plant['description'] : 'No description available.', ENT_QUOTES, 'UTF-8') ?>
-                                </p>
+                                <?php if (trim((string) ($plant['comments'] ?? '')) !== ''): ?>
+                                    <p>
+                                        <strong>Comments / Observations:</strong>
+                                        <?= htmlspecialchars($plant['comments'], ENT_QUOTES, 'UTF-8') ?>
+                                    </p>
+                                <?php endif; ?>
 
                             </div>
 
@@ -217,16 +225,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
         <div class="how-to-identify">
             <h2 id="how-to-identify-heading">How to Search Plant Records</h2>
             <p class="how-to-identify__desc">
-                Use the database search above to find a plant's identification details.
+                Use the database search above to find stored plant information.
             </p>
 
             <ol class="identify-steps" aria-label="Identification steps">
                 <li class="identify-step">
                     <div class="identify-step__card">
                         <span class="identify-step__num" aria-hidden="true">1</span>
-                        <h3 class="identify-step__title">Enter a Search Term</h3>
+                        <h3 class="identify-step__title">Enter a Plant Name</h3>
                         <p class="identify-step__body">
-                            Enter a common name, scientific name, family or genus.
+                            Enter the name of the plant you want to find.
                         </p>
                     </div>
                     <span class="identify-step__arrow" aria-hidden="true">&#8594;</span>
@@ -237,7 +245,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
                         <span class="identify-step__num" aria-hidden="true">2</span>
                         <h3 class="identify-step__title">Search the Database</h3>
                         <p class="identify-step__body">
-                            Submit the search to query the stored plant records.
+                            Submit your search to find matching plant records.
                         </p>
                     </div>
                     <span class="identify-step__arrow" aria-hidden="true">&#8594;</span>
@@ -246,9 +254,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
                 <li class="identify-step">
                     <div class="identify-step__card">
                         <span class="identify-step__num" aria-hidden="true">3</span>
-                        <h3 class="identify-step__title">Choose a Matching Plant</h3>
+                        <h3 class="identify-step__title">Review Search Results</h3>
                         <p class="identify-step__body">
-                            Review the matching plant names and select the most relevant record.
+                            Browse the matching plants and their photos.
                         </p>
                     </div>
                     <span class="identify-step__arrow" aria-hidden="true">&#8594;</span>
@@ -259,7 +267,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
                         <span class="identify-step__num" aria-hidden="true">4</span>
                         <h3 class="identify-step__title">View Plant Details</h3>
                         <p class="identify-step__body">
-                            Review the common name, scientific name, classification, description and image.
+                            Review the plant name, category, photo and observations, where available.
                         </p>
                     </div>
                 </li>

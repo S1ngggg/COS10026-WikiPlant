@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     mysqli_close($conn);
 
                     session_regenerate_id(true);
-                    unset($_SESSION['user_id']);
+                    unset($_SESSION['user_id'], $_SESSION['profile_picture']);
                     $_SESSION['admin_id'] = $adminId;
                     $_SESSION['username'] = $adminUsername;
 
@@ -109,7 +109,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($loginError === '') {
-            $sql = 'SELECT user_id, username, password
+            $sql = 'SELECT user_id, username, password, profile_picture
                     FROM `user`
                     WHERE username = ?
                     LIMIT 1';
@@ -129,12 +129,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $userId = 0;
                     $dbUsername = '';
                     $passwordHash = '';
+                    $dbProfilePicture = '';
 
                     mysqli_stmt_bind_result(
                         $stmt,
                         $userId,
                         $dbUsername,
-                        $passwordHash
+                        $passwordHash,
+                        $dbProfilePicture
                     );
 
                     $validLogin = false;
@@ -151,6 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         unset($_SESSION['admin_id']);
                         $_SESSION['user_id'] = $userId;
                         $_SESSION['username'] = $dbUsername;
+                        $_SESSION['profile_picture'] = normalizeProfilePicturePath($dbProfilePicture);
 
                         header('Location: index.php');
                         exit;

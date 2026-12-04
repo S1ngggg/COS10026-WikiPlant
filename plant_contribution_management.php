@@ -244,6 +244,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $lookup = mysqli_prepare(
                 $conn,
                 'SELECT plant_name, plant_category, other_category,
+                        scientific_name, family, genus,
                         photo_path, comments, status
                  FROM `contribute`
                  WHERE contribute_id = ?
@@ -267,6 +268,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $contributionPlantName,
                 $contributionCategory,
                 $contributionOtherCategory,
+                $contributionScientificName,
+                $contributionFamily,
+                $contributionGenus,
                 $contributionPhotoPath,
                 $contributionComments,
                 $currentStatus
@@ -293,13 +297,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'INSERT INTO `plant`
                     (
                         common_name,
+                        scientific_name,
+                        family,
+                        genus,
+                        description,
                         plant_name,
                         plant_category,
                         other_category,
                         comments,
                         photo_path
                     )
-                    VALUES (?, ?, ?, ?, ?, ?)'
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 );
 
                 if (!$insertPlant) {
@@ -308,8 +316,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 mysqli_stmt_bind_param(
                     $insertPlant,
-                    'ssssss',
+                    'ssssssssss',
                     $commonName,
+                    $contributionScientificName,
+                    $contributionFamily,
+                    $contributionGenus,
+                    $contributionComments,
                     $contributionPlantName,
                     $contributionCategory,
                     $contributionOtherCategory,
@@ -686,10 +698,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $conn,
                 'UPDATE `plant`
                  SET common_name = ?,
-                 scientific_name = ?,
-                 family = ?,
-                 genus = ?,
-                 description = ?,
+                 scientific_name = COALESCE(NULLIF(?, SPACE(0)), scientific_name),
+                 family = COALESCE(NULLIF(?, SPACE(0)), family),
+                 genus = COALESCE(NULLIF(?, SPACE(0)), genus),
+                 description = COALESCE(NULLIF(?, SPACE(0)), description),
                      plant_name = ?,
                      plant_category = ?,
                      other_category = ?,
@@ -1101,8 +1113,8 @@ $contributionOffset = ($contributionPage - 1) * $contributionPerPage;
 // Load contribution records.
 if ($contributionError === '') {
     $contributionSql = 'SELECT contribute_id, contributor_name, plant_name,
-                plant_category, other_category, photo_path,
-                comments, accuracy, status, submitted_at
+                plant_category, other_category, scientific_name, family, genus,
+                photo_path, comments, accuracy, status, submitted_at
          FROM `contribute`';
     if ($contributionStatus !== 'all') {
         $contributionSql .= ' WHERE status = ?';
@@ -1128,6 +1140,9 @@ if ($contributionError === '') {
                 $contributionPlantName,
                 $contributionCategory,
                 $contributionOtherCategory,
+                $contributionScientificName,
+                $contributionFamily,
+                $contributionGenus,
                 $contributionPhotoPath,
                 $contributionComments,
                 $contributionAccuracy,
@@ -1143,6 +1158,9 @@ if ($contributionError === '') {
                     'plant_name' => $contributionPlantName,
                     'plant_category' => $contributionCategory,
                     'other_category' => $contributionOtherCategory,
+                    'scientific_name' => $contributionScientificName ?? '',
+                    'family' => $contributionFamily ?? '',
+                    'genus' => $contributionGenus ?? '',
                     'photo_path' => $contributionPhotoPath,
                     'comments' => $contributionComments,
                     'accuracy' => $contributionAccuracy,
@@ -1364,6 +1382,15 @@ require 'includes/admin_sidebar.inc.php';
                     </div>
 
 
+
+
+
+
+
+
+
+
+
                     <div class="admin-user-field admin-user-address">
 
                         <label for="plant_photo">
@@ -1398,6 +1425,9 @@ require 'includes/admin_sidebar.inc.php';
                         <?php endif; ?>
 
                     </div>
+
+
+
 
 
                     <div class="admin-user-field admin-user-address">
@@ -1586,10 +1616,16 @@ require 'includes/admin_sidebar.inc.php';
                             (<?= plant_escape($plant['other_category']) ?>)
                         <?php endif; ?>
                     <?php endif; ?>
+
+
+
                 </td>
 
                 <td>
-                    <?= nl2br(plant_escape($plant['comments'])) ?>
+
+                    <?php if (!empty($plant['comments'])): ?>
+                        <?= nl2br(plant_escape($plant['comments'])) ?>
+                    <?php endif; ?>
                 </td>
 
 
@@ -1616,7 +1652,7 @@ require 'includes/admin_sidebar.inc.php';
                                         <form
                                             method="post"
                                             action="<?= plant_escape(plant_management_url()) ?>"
-                                            
+
                                         >
 
                                             <input
@@ -1764,6 +1800,9 @@ require 'includes/admin_sidebar.inc.php';
                                             Other:
                                             <?= plant_escape($contribution['other_category']) ?>
                                         <?php endif; ?>
+
+
+
                                     </td>
 
                                     <td>
@@ -1811,7 +1850,7 @@ require 'includes/admin_sidebar.inc.php';
 
        <td class="contribution-submitted-at">
             <?php
-        $submittedTimestamp = strtotime(                            
+        $submittedTimestamp = strtotime(
     (string)($contribution['submitted_at'] ?? '')
 );
 ?>
@@ -1865,7 +1904,7 @@ require 'includes/admin_sidebar.inc.php';
                                                     name="status"
                                                     value="approved"
                                                     class="admin-user-cancel-button"
-                                                    
+
                                                 >
                                                     Approve
                                                 </button>
@@ -1875,7 +1914,7 @@ require 'includes/admin_sidebar.inc.php';
                                                     name="status"
                                                     value="rejected"
                                                     class="admin-user-cancel-button"
-                                                    
+
                                                 >
                                                     Reject
                                                 </button>

@@ -11,3 +11,24 @@ if (session_status() === PHP_SESSION_NONE) {
     ]);
 }
 ensureCsrfToken();
+
+/** Returns a validated local profile picture path or the default avatar. */
+function normalizeProfilePicturePath(mixed $value): string
+{
+    if (
+        is_string($value)
+        && preg_match('#\Aimages/(?:profiles/[a-f0-9]{32}\.(?:jpg|png|webp)|default-avatar\.svg)\z#', $value) === 1
+    ) {
+        return $value;
+    }
+
+    return 'images/default-avatar.svg';
+}
+
+/** Checks whether the given path points to an existing uploaded custom avatar. */
+function isCustomProfilePicturePath(mixed $value): bool
+{
+    return is_string($value)
+        && preg_match('#\Aimages/profiles/[a-f0-9]{32}\.(?:jpg|png|webp)\z#', $value) === 1
+        && is_file(__DIR__ . '/../' . $value);
+}

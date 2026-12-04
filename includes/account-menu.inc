@@ -7,11 +7,23 @@ if (empty($_SESSION['user_id']) && empty($_SESSION['admin_id'])): ?>
 </div>
 <?php else:
     $menuUsername = htmlspecialchars($_SESSION['username'] ?? 'Member', ENT_QUOTES, 'UTF-8');
+    $menuAvatarPath = '';
+    if (
+        empty($_SESSION['admin_id'])
+        && !empty($_SESSION['user_id'])
+        && isCustomProfilePicturePath($_SESSION['profile_picture'] ?? null)
+    ) {
+        $menuAvatarPath = $_SESSION['profile_picture'];
+    }
 ?>
 <div class="member-navigation">
     <details class="member-dropdown">
-        <summary class="member-avatar" aria-label="Open account menu for <?= $menuUsername ?>">
+        <summary class="member-avatar<?= $menuAvatarPath !== '' ? ' member-avatar--photo' : '' ?>" aria-label="Open account menu for <?= $menuUsername ?>">
+            <?php if ($menuAvatarPath !== ''): ?>
+            <img src="<?= htmlspecialchars($menuAvatarPath, ENT_QUOTES, 'UTF-8') ?>" alt="">
+            <?php else: ?>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
+            <?php endif; ?>
         </summary>
         <div class="member-menu">
             <?php if (!empty($_SESSION['admin_id'])): ?>
