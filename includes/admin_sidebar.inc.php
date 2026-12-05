@@ -1,5 +1,16 @@
 <?php
 /** Shared navigation sidebar for protected administrator pages. */
+
+// Only render this sidebar inside an authenticated administrator page.
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
+if (empty($_SESSION['admin_id'])) {
+    return;
+}
+
 if (!isset($adminSidebarActive)) {
     $adminSidebarActive = '';
 }

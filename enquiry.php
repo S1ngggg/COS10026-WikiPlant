@@ -136,6 +136,7 @@ $cssVersion = 'account-paper-1';
                         name="email"
                         value="<?= htmlspecialchars($enquiryValues['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                         placeholder="name@domain.com"
+                        maxlength="100"
                         required
                     >
                 </div>
@@ -189,6 +190,7 @@ $cssVersion = 'account-paper-1';
                     name="problem_review"
                     rows="5"
                     cols="40"
+                    maxlength="1000"
                     placeholder="Write down your questions or comments here..."
                     required
                 ><?= htmlspecialchars($enquiryValues['problem_review'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>

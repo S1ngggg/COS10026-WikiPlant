@@ -1,0 +1,4 @@
+# Protect internal PHP includes and SQL files
+<FilesMatch "(?i:\.inc(?:\.php)?|\.sql)$">
+    Require all denied
+</FilesMatch>

@@ -93,6 +93,11 @@ if ($comments === '') {
     $reject('Please enter your question or comment.');
 }
 
+if (!mb_check_encoding($comments, 'UTF-8')
+    || mb_strlen($comments, 'UTF-8') > 1000) {
+    $reject('Please enter a valid question or comment of no more than 1000 characters.');
+}
+
 // Connect to MySQL Database
 require_once __DIR__ . '/includes/db_connect.inc.php';
 require_once __DIR__ . '/includes/enquiry_rate_limit.inc.php';

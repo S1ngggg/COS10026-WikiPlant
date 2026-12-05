@@ -102,7 +102,7 @@ $cssVersion = 'account-paper-1';
             <div class="enhancement-content">
                 <div class="enhancement-image">
                     <video autoplay muted loop playsinline controls preload="metadata">
-                        <source src="images/Fixed Navigation Bar.mp4" type="video/mp4">
+                        <source src="images/Fixed%20Navigation%20Bar.mp4" type="video/mp4">
                         Your browser does not support the video element.
                     </video>
                 </div>
@@ -157,7 +157,7 @@ $cssVersion = 'account-paper-1';
             <div class="enhancement-content">
                 <div class="enhancement-image">
                     <video autoplay muted loop playsinline controls preload="metadata">
-                        <source src="images/Flip Card.mp4" type="video/mp4">
+                        <source src="images/Flip%20Card.mp4" type="video/mp4">
                         Your browser does not support the video element.
                     </video>
                 </div>
@@ -197,7 +197,7 @@ $cssVersion = 'account-paper-1';
             <div class="enhancement-content">
                 <div class="enhancement-image">
                     <video autoplay muted loop playsinline controls preload="metadata">
-                        <source src="images/Google Map.mp4" type="video/mp4">
+                        <source src="images/Google%20Map.mp4" type="video/mp4">
                         Your browser does not support the video element.
                     </video>
                 </div>
