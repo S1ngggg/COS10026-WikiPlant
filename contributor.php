@@ -213,7 +213,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
 
                                     <input type="hidden" name="action" value="save_comment">
                                     <input type="hidden" name="csrf_token" value="<?= contributor_escape($_SESSION['csrf_token']) ?>">
-                                    <input type="hidden" name="contribute_id" value="1">
+
 
                                     <input type="hidden"
                                            name="observation_name"
@@ -238,7 +238,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
                                         <textarea id="comment-strawberry"
                                                   name="comment_text"
                                                   rows="3"
-                                                  maxlength="1000"
+                                                  maxlength="500"
                                                   placeholder="Share a helpful thought about this observation."
                                                   required></textarea>
                                     </div>
@@ -326,7 +326,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
                                         <textarea id="comment-peace-lily"
                                                   name="comment_text"
                                                   rows="3"
-                                                  maxlength="1000"
+                                                  maxlength="500"
                                                   placeholder="Share a helpful thought about this observation."
                                                   required></textarea>
                                     </div>

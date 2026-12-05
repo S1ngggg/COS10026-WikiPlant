@@ -69,7 +69,7 @@ unset($_SESSION['contribution_form_values'], $_SESSION['contribution_form_error'
                     <input type="text"
                             id="fullname"
                             name="fullname"
-                            value="<?= htmlspecialchars($contributionValues['fullname'] ?? ($_SESSION['username'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                            value="<?= htmlspecialchars($contributionValues['fullname'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                             maxlength="25"
                             title="Maximum 25 characters."
                             required>
