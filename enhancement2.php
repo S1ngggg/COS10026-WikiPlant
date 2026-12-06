@@ -147,11 +147,7 @@ function enhancement_escape($value): string
 </button>
                 <figcaption>Figure 1: Plant creation form, existing plant records and CRUD management controls.</figcaption>
             </figure>
-<p class="enhancement-action">
-                <a href="manage_plants.php">
-                    Open Plants Management
-                </a>
-            </p>
+<p class="enhancement-action">Available from the Admin Dashboard after signing in.</p>
 
         </article>
 
