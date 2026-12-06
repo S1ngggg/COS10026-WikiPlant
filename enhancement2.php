@@ -176,9 +176,7 @@ function enhancement_escape($value): string
             <h3>How it goes beyond the specified requirements</h3>
 
             <p>
-                This feature extends the Identify page by allowing
-                authenticated users to search for existing plant
-                information in the WikiPlant database.
+                The essential requirements store and display submitted data. This feature adds a searchable plant reference. Logged-in users and administrators can search the plant table by common name, scientific name, plant name, family or genus and view matching records with photo, scientific name, family, genus, category and observations.
             </p>
 
             <p>
