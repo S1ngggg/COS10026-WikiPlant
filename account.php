@@ -27,7 +27,7 @@ $contributions = [];
 $profilePicture = 'images/default-avatar.svg';
 
 try {
-    require __DIR__ . '/includes/db_connect.inc.php';
+    require __DIR__ . '/includes/db_connect.inc';
     $userId = (int) $_SESSION['user_id'];
     $stmt = mysqli_prepare($conn, 'SELECT username, email, phone, address, password, profile_picture FROM `user` WHERE user_id = ?');
     if (!$stmt) throw new RuntimeException('Unable to prepare account query.');
@@ -222,6 +222,7 @@ try {
     <meta name="author" content="WikiPlant Project Team">
     <title><?= account_text($sections[$section][0]) ?> - WikiPlant</title>
     <link rel="stylesheet" href="css/style.css?v=member-account-1">
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, account">
 </head>
 <body class="member-account-page">
 <?php include __DIR__ . '/includes/header.inc'; ?>

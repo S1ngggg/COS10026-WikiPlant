@@ -22,6 +22,7 @@ unset($_SESSION['register_form_values'], $_SESSION['register_form_error']);
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
 
     <link rel="stylesheet" href="css/style.css?v=<?= urlencode($cssVersion) ?>">
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, register">
 </head>
 
 <body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?>">

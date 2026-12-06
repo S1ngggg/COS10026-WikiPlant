@@ -36,6 +36,7 @@ function explorer_escape($value): string
         rel="stylesheet"
         href="css/style.css?v=<?= urlencode($cssVersion) ?>"
     >
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, explorer">
 </head>
 
 <body class="<?= explorer_escape($bodyClass) ?>">

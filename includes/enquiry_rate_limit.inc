@@ -160,7 +160,8 @@ function renderEnquiryBlockedPage(): void
         <meta name="author" content="WikiPlant Project Team">
         <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
         <link rel="stylesheet" href="css/style.css?v=<?= urlencode($cssVersion) ?>">
-    </head>
+        <meta name="keywords" content="WikiPlant, plants, biodiversity, enquiry rate limit">
+</head>
 
     <body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?> rate-limit-page">
 

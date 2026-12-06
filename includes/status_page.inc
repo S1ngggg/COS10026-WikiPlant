@@ -21,7 +21,8 @@ function renderSiteStatusPage(
         <meta name="author" content="WikiPlant Project Team">
         <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
         <link rel="stylesheet" href="css/style.css?v=account-paper-1">
-    </head>
+        <meta name="keywords" content="WikiPlant, plants, biodiversity, status page">
+</head>
     <body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?>">
         <?php include __DIR__ . '/header.inc'; ?>
         <main class="page_main contribution-main account-main" id="main-content">

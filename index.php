@@ -12,6 +12,7 @@ require_once __DIR__ . '/includes/session.php'; ?>
     <meta name="author" content="Joshua Wong">
     <title>WikiPlant | Home</title>
     <link rel="stylesheet" href="css/style.css">
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, index">
 </head>
 
 <!-- navigation part at the top -->

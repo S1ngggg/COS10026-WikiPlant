@@ -25,6 +25,7 @@ $statusCssVersion = $statusCssVersion ?? 'account-paper-1';
     <meta name="author" content="WikiPlant Project Team">
     <title><?= $statusEscape($statusPageTitle) ?></title>
     <link rel="stylesheet" href="css/style.css?v=<?= urlencode($statusCssVersion) ?>">
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, form status page">
 </head>
 <body class="<?= $statusEscape($statusBodyClass) ?>">
     <?php include __DIR__ . '/header.inc'; ?>

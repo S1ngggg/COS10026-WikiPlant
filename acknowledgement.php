@@ -12,6 +12,7 @@ require_once __DIR__ . '/includes/session.php'; ?>
     <meta name="author" content="Joshua Wong">
     <title>WikiPlant | Acknowledgement</title>
     <link rel="stylesheet" href="css/style.css">
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, acknowledgement">
 </head>
 
 <body class="blank-page acknowledgement-page">

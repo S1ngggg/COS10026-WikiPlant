@@ -7,7 +7,7 @@ if (empty($_SESSION['admin_id'])) {
     exit;
 }
 
-require_once __DIR__ . '/includes/db_connect.inc.php';
+require_once __DIR__ . '/includes/db_connect.inc';
 require_once __DIR__ . '/includes/admin_activity_logger.php';
 
 $adminId = filter_var($_SESSION['admin_id'], FILTER_VALIDATE_INT);
@@ -571,6 +571,7 @@ mysqli_close($conn);
     <meta name="author" content="WikiPlant Project Team">
     <title>User Management - WikiPlant</title>
     <link rel="stylesheet" href="css/style.css?v=user-management-20261120">
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, manage users">
 </head>
 
 <body class="admin-page admin-user-management">
@@ -582,7 +583,7 @@ $adminSidebarActive = (defined('WIKIPLANT_EMBEDDED_USER_MANAGEMENT') || defined(
     ? 'user'
     : 'manage-users';
 $adminSidebarMode = 'database';
-require 'includes/admin_sidebar.inc.php';
+require 'includes/admin_sidebar.inc';
 ?>
 
 

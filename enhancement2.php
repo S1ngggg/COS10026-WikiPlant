@@ -4,7 +4,7 @@ require_once __DIR__ . '/includes/session.php';
 
 $pageTitle = 'Enhancements - WikiPlant';
 $bodyClass = 'enhancement-page';
-$cssVersion = 'enhancement2-1';
+$cssVersion = 'enhancement2-final';
 
 function enhancement_escape($value): string
 {
@@ -35,13 +35,14 @@ function enhancement_escape($value): string
         rel="stylesheet"
         href="css/style.css?v=<?= urlencode($cssVersion) ?>"
     >
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, enhancement2">
 </head>
 
 <body class="<?= enhancement_escape($bodyClass) ?>">
 
 <?php include __DIR__ . '/includes/header.inc'; ?>
 
-<main id="main-content">
+<main id="main-content" class="enhancement2-layout">
 
     <section class="page-header">
         <div class="wrap">
@@ -84,7 +85,7 @@ function enhancement_escape($value): string
         <!-- Enhancement 1 -->
         <article class="enhancement-card">
 
-            <span class="enhancement-number">Enhancement 01</span>
+            <span class="enhancement-number">Group Enhancement 01</span>
 
             <h2>Plants Management Module</h2>
 
@@ -113,15 +114,43 @@ function enhancement_escape($value): string
             <h3>Implementation</h3>
 
             <p>
-                The module uses the existing MySQL <code>plant</code>
-                table, which stores plant IDs, names, categories, photos, comments and existing botanical information.
+                The module uses the MySQL <code>plant</code> table
+                and the existing administration system.
             </p>
 
-            <p>
-                The Plant and Contribution Management module is accessed through <code>view_contribute.php</code> and implemented in <code>plant_contribution_management.php</code>. It handles Create, View, Edit and Delete operations.
-                Prepared statements are used for database modification,
-                while administrator session authentication restricts
-                access to authorised administrators.
+            <ol>
+                <li>Create the plant table and define its fields.</li>
+                <li>Restrict management access to authenticated administrators.</li>
+                <li>Provide management forms through <code>view_contribute.php</code>.</li>
+                <li>Implement CRUD operations in <code>plant_contribution_management.php</code>.</li>
+                <li>Use prepared statements to modify database records securely.</li>
+            </ol>
+
+            <h3>Key Functions</h3>
+
+            <ul>
+                <li>Create new plant records.</li>
+                <li>View existing plant information.</li>
+                <li>Edit plant details.</li>
+                <li>Delete plant records.</li>
+            </ul>
+
+
+            <figure class="enhancement-evidence">
+                <button type="button"
+        class="enhancement-preview-trigger"
+        popovertarget="preview-plants-management"
+        aria-label="Enlarge Plants Management Module">
+    <img src="images/enhancements2/enhancement2-plants-management.png"
+                         alt="Plant creation form and CRUD management controls"
+                         loading="lazy">
+</button>
+                <figcaption>Figure 1: Plant creation form, existing plant records and CRUD management controls.</figcaption>
+            </figure>
+<p class="enhancement-action">
+                <a href="manage_plants.php">
+                    Open Plants Management
+                </a>
             </p>
 
         </article>
@@ -148,20 +177,63 @@ function enhancement_escape($value): string
             <h3>Implementation</h3>
 
             <p>
-                The team uses Selenium IDE as an external record-and-playback
-                testing tool. It records browser interactions without adding
-                JavaScript, Node.js packages or test-source files to the
-                WikiPlant website folder.
+                Selenium IDE is an external browser-based testing tool.
+                No additional testing dependencies are required
+                inside the WikiPlant website.
+            </p>
+
+            <ol>
+                <li>Start Apache and MySQL using XAMPP.</li>
+                <li>Install Selenium IDE and open the testing project.</li>
+                <li>Record or create test cases using commands and locators.</li>
+                <li>Add assertions and waits to verify expected behaviour.</li>
+                <li>Run the complete test suite and review execution logs.</li>
+            </ol>
+
+            <h3>Testing Results</h3>
+
+            <div class="enhancement-test-results">
+                <div>
+                    <strong>20</strong>
+                    <span>Total Tests</span>
+                </div>
+                <div>
+                    <strong>20</strong>
+                    <span>Passed</span>
+                </div>
+                <div>
+                    <strong>0</strong>
+                    <span>Failed</span>
+                </div>
+                <div>
+                    <strong>100%</strong>
+                    <span>Pass Rate</span>
+                </div>
+            </div>
+
+            <p>
+                All 20 regression test cases passed on 6 December 2026 against Git commit
+                <code>0219c55</code>.
             </p>
 
             <p>
-                After Apache and MySQL are started in XAMPP, Selenium IDE can
-                record and replay key workflows such as administrator login,
-                protected-page access and plant database search. The team will
-                demonstrate this process in its Web UI Testing tutorial video.
+                The test suite covers authentication, navigation,
+                form validation, plant identification, comments,
+                enquiries, user management and contribution management.
             </p>
 
-        </article>
+            <figure class="enhancement-evidence">
+                <button type="button"
+        class="enhancement-preview-trigger"
+        popovertarget="preview-selenium-results"
+        aria-label="Enlarge Selenium IDE Testing Results">
+    <img src="images/enhancements2/enhancement2-selenium-results.png"
+                         alt="Selenium IDE showing all 20 test cases passing"
+                         loading="lazy">
+</button>
+                <figcaption>Figure 2: Final Selenium IDE regression test showing all 20 test cases passing.</figcaption>
+            </figure>
+</article>
 
         <!-- Assessed enhancement 2 -->
         <article class="enhancement-card">
@@ -206,9 +278,7 @@ function enhancement_escape($value): string
             </p>
 
             <p>
-                <strong>Step 4:</strong> Connect with mysqli, escape the
-                <code>%</code> and <code>_</code> characters in the keyword and
-                run one prepared statement that applies <code>LIKE</code> to
+                <strong>Step 4:</strong> Connect with mysqli, wrap the keyword with <code>%</code> for a partial match and run one prepared statement that applies <code>LIKE</code> to
                 scientific name, common name, plant name, family and genus,
                 limited to 30 rows.
             </p>
@@ -219,6 +289,25 @@ function enhancement_escape($value): string
                 <code>htmlspecialchars</code>. Missing optional details are
                 hidden, existing descriptions are used when comments are empty,
                 and a "No plants found" message is shown when nothing matches.
+            </p>
+
+
+
+            <figure class="enhancement-evidence">
+                <button type="button"
+        class="enhancement-preview-trigger"
+        popovertarget="preview-plant-identification"
+        aria-label="Enlarge Plant Identification">
+    <img src="images/enhancements2/enhancement2-plant-identification.png"
+                         alt="Plant database search result for Rosa canina"
+                         loading="lazy">
+</button>
+                <figcaption>Figure 3: Plant identification search result for Rosa canina, including botanical classification and observations.</figcaption>
+            </figure>
+<p class="enhancement-action">
+                <a href="identify.php">
+                    Open Plant Identification
+                </a>
             </p>
 
         </article>
@@ -252,7 +341,7 @@ function enhancement_escape($value): string
 
             <p>
                 The feature is implemented through
-                <code>includes/enquiry_rate_limit.inc.php</code>
+                <code>includes/enquiry_rate_limit.inc</code>
                 and integrated into <code>enquiry_process.php</code>.
             </p>
 
@@ -267,6 +356,29 @@ function enhancement_escape($value): string
                 When the submission limit is exceeded, the system
                 displays a temporary access restriction page with
                 HTTP status code 429.
+            </p>
+
+
+
+            <figure class="enhancement-evidence">
+                <button type="button"
+                        class="enhancement-preview-trigger"
+                        popovertarget="preview-anti-spam"
+                        aria-label="Enlarge Anti-Spam Protection">
+                    <img src="images/enhancements2/enhancement2-anti-spam.png"
+                         alt="Enquiry submission limit reached with a ten-minute waiting period"
+                         loading="lazy">
+                </button>
+                <figcaption>
+                    Figure 4: Anti-Spam Protection displaying a temporary
+                    enquiry submission restriction after the submission
+                    limit has been reached.
+                </figcaption>
+            </figure>
+<p class="enhancement-action">
+                <a href="enquiry.php">
+                    Open Enquiry Form
+                </a>
             </p>
 
         </article>
@@ -322,6 +434,25 @@ function enhancement_escape($value): string
                 <code>activity_log.php</code>.
             </p>
 
+
+
+            <figure class="enhancement-evidence">
+                <button type="button"
+        class="enhancement-preview-trigger"
+        popovertarget="preview-contribution-management"
+        aria-label="Enlarge Contribution Management">
+    <img src="images/enhancements2/enhancement2-contribution-management.png"
+                         alt="Contribution records and administrative review statuses"
+                         loading="lazy">
+</button>
+                <figcaption>Figure 5: Contribution management interface showing submitted records, review statuses and filtering controls.</figcaption>
+            </figure>
+<p class="enhancement-action">
+                <a href="view_contribute.php">
+                    Open Contribution Management
+                </a>
+            </p>
+
         </article>
 
         <div class="enhancement-conclusion">
@@ -342,6 +473,118 @@ function enhancement_escape($value): string
     </section>
 
 </main>
+
+<div id="preview-anti-spam"
+     class="enhancement-preview"
+     popover="auto"
+     role="dialog"
+     aria-label="Anti-Spam Protection">
+
+    <div class="enhancement-preview-header">
+        <strong>Anti-Spam Protection</strong>
+
+        <button type="button"
+                class="enhancement-preview-close"
+                popovertarget="preview-anti-spam"
+                popovertargetaction="hide"
+                aria-label="Close image preview">
+            &#215;
+        </button>
+    </div>
+
+    <img src="images/enhancements2/enhancement2-anti-spam.png"
+         alt="WikiPlant temporary enquiry submission restriction">
+</div>
+
+
+<div id="preview-plants-management"
+     class="enhancement-preview"
+     popover="auto"
+     role="dialog"
+     aria-label="Plants Management Module">
+
+    <div class="enhancement-preview-header">
+        <strong>Plants Management Module</strong>
+
+        <button type="button"
+                class="enhancement-preview-close"
+                popovertarget="preview-plants-management"
+                popovertargetaction="hide"
+                aria-label="Close image preview">
+            &#215;
+        </button>
+    </div>
+
+    <img src="images/enhancements2/enhancement2-plants-management.png"
+         alt="Plants Management Module">
+</div>
+
+<div id="preview-selenium-results"
+     class="enhancement-preview"
+     popover="auto"
+     role="dialog"
+     aria-label="Selenium IDE Testing Results">
+
+    <div class="enhancement-preview-header">
+        <strong>Selenium IDE Testing Results</strong>
+
+        <button type="button"
+                class="enhancement-preview-close"
+                popovertarget="preview-selenium-results"
+                popovertargetaction="hide"
+                aria-label="Close image preview">
+            &#215;
+        </button>
+    </div>
+
+    <img src="images/enhancements2/enhancement2-selenium-results.png"
+         alt="Selenium IDE Testing Results">
+</div>
+
+<div id="preview-plant-identification"
+     class="enhancement-preview"
+     popover="auto"
+     role="dialog"
+     aria-label="Plant Identification">
+
+    <div class="enhancement-preview-header">
+        <strong>Plant Identification</strong>
+
+        <button type="button"
+                class="enhancement-preview-close"
+                popovertarget="preview-plant-identification"
+                popovertargetaction="hide"
+                aria-label="Close image preview">
+            &#215;
+        </button>
+    </div>
+
+    <img src="images/enhancements2/enhancement2-plant-identification.png"
+         alt="Plant Identification">
+</div>
+
+<div id="preview-contribution-management"
+     class="enhancement-preview"
+     popover="auto"
+     role="dialog"
+     aria-label="Contribution Management">
+
+    <div class="enhancement-preview-header">
+        <strong>Contribution Management</strong>
+
+        <button type="button"
+                class="enhancement-preview-close"
+                popovertarget="preview-contribution-management"
+                popovertargetaction="hide"
+                aria-label="Close image preview">
+            &#215;
+        </button>
+    </div>
+
+    <img src="images/enhancements2/enhancement2-contribution-management.png"
+         alt="Contribution Management">
+</div>
+
 
 <?php include __DIR__ . '/includes/footer.inc'; ?>
 

@@ -8,7 +8,7 @@ if (empty($_SESSION['admin_id'])) {
     exit;
 }
 
-require_once __DIR__ . '/includes/db_connect.inc.php';
+require_once __DIR__ . '/includes/db_connect.inc';
 require_once __DIR__ . '/includes/admin_activity_logger.php';
 
 $adminId = filter_var($_SESSION['admin_id'], FILTER_VALIDATE_INT);
@@ -1146,7 +1146,7 @@ if ($contributionError === '') {
                 $contributionPhotoPath,
                 $contributionComments,
                 $contributionAccuracy,
-                $contributionStatus,
+                $contributionRowStatus,
                 $contributionSubmittedAt
             );
 
@@ -1164,7 +1164,7 @@ if ($contributionError === '') {
                     'photo_path' => $contributionPhotoPath,
                     'comments' => $contributionComments,
                     'accuracy' => $contributionAccuracy,
-                    'status' => $contributionStatus,
+                    'status' => $contributionRowStatus,
                     'submitted_at' => $contributionSubmittedAt
                 ];
             }
@@ -1194,6 +1194,7 @@ mysqli_close($conn);
     <title>Plant &amp; Contribution Management - WikiPlant</title>
 
     <link rel="stylesheet" href="css/style.css?v=plant-contribution-202611200261120">
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, plant contribution management">
 </head>
 
 <body class="admin-page admin-user-management admin-plant-contribution">
@@ -1204,7 +1205,7 @@ mysqli_close($conn);
     <?php
 $adminSidebarActive = 'plant-contribution';
 $adminSidebarMode = 'database';
-require 'includes/admin_sidebar.inc.php';
+require 'includes/admin_sidebar.inc';
 ?>
 
 

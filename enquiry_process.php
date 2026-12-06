@@ -99,8 +99,8 @@ if (!mb_check_encoding($comments, 'UTF-8')
 }
 
 // Connect to MySQL Database
-require_once __DIR__ . '/includes/db_connect.inc.php';
-require_once __DIR__ . '/includes/enquiry_rate_limit.inc.php';
+require_once __DIR__ . '/includes/db_connect.inc';
+require_once __DIR__ . '/includes/enquiry_rate_limit.inc';
 
 $enquiryIpHash = getEnquiryIpHash();
 
@@ -162,6 +162,6 @@ $statusPrimaryLabel = 'Back to Home';
 $statusSecondaryUrl = 'enquiry.php';
 $statusSecondaryLabel = 'Submit Another Enquiry';
 
-require __DIR__ . '/includes/form_status_page.inc.php';
+require __DIR__ . '/includes/form_status_page.inc';
 
 
