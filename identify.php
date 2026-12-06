@@ -121,7 +121,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
     <div class="identifier-intro">
         <h1>Search the Plant Database</h1>
         <p>
-            Search the WikiPlant database by plant name to view matching plant records, categories, photos and observations, where available.
+            Search the WikiPlant database by common name, scientific name, family or genus to view matching plant records, categories, photos and observations, where available.
         </p>
     </div>
     <section class="plant-search-section" aria-labelledby="plant-search-heading">
@@ -132,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
 
         <form method="get" action="identify.php" class="plant-search-form">
 
-            <label for="plant-search">Enter Plant Name</label>
+            <label for="plant-search">Enter a plant name, family or genus</label>
 
             <div class="plant-search-controls">
                 <input
@@ -140,7 +140,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
                     id="plant-search"
                     name="plant_search"
                     value="<?= htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8') ?>"
-                    placeholder="e.g. Snake Plant, Rose..."
+                    placeholder="e.g. Snake Plant, Rosa canina, Araceae..."
                     maxlength="100"
                     required
                 >
@@ -184,6 +184,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
                                 <h3>
                                     <?= htmlspecialchars($plant['common_name'], ENT_QUOTES, 'UTF-8') ?>
                                 </h3>
+
+                                <?php foreach (['scientific_name' => 'Scientific Name', 'family' => 'Family', 'genus' => 'Genus'] as $field => $label): ?>
+                                    <?php if (trim((string) ($plant[$field] ?? '')) !== ''): ?>
+                                            <p><strong><?= $label ?>:</strong>
+                                                <?= htmlspecialchars($plant[$field], ENT_QUOTES, 'UTF-8') ?></p>
+                                        <?php endif; ?>
+                                    <?php endforeach; ?>
 
                                 <?php if (trim((string) ($plant['plant_category'] ?? '')) !== ''): ?>
                                     <p>
