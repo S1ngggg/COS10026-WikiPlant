@@ -304,7 +304,7 @@ try {
                         <?= account_text($contribution['plant_category']) ?>
 
                         <?php if ($contribution['plant_category'] === 'Others'
-                            && $contribution['other_category'] !== ''): ?>
+                            && !empty($contribution['other_category'])): ?>
                             (<?= account_text($contribution['other_category']) ?>)
                         <?php endif; ?>
                     </p>
