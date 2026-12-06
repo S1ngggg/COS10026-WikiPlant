@@ -179,9 +179,6 @@ function enhancement_escape($value): string
                 The essential requirements store and display submitted data. This feature adds a searchable plant reference. Logged-in users and administrators can search the plant table by common name, scientific name, plant name, family or genus and view matching records with photo, scientific name, family, genus, category and observations.
             </p>
 
-            <p>
-                Users can search by plant name or other supported keywords. The results help users review stored plant information, including categories, photos and observations, where available.
-            </p>
 
             <h3>Implementation</h3>
 
