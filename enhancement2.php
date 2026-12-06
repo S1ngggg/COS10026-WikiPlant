@@ -187,14 +187,41 @@ function enhancement_escape($value): string
 
             <p>
                 The feature is implemented in <code>identify.php</code>.
-                PHP checks the user's login session before allowing
-                access to the page.
+                A programmer needs to complete the following steps.
             </p>
 
             <p>
-                When a user submits a keyword, PHP executes a prepared
-                MySQL query against the <code>plant</code> table and
-                displays matching plant names, categories, other categories, photos and observations when available. Existing descriptions are used when comments are empty. Missing optional details are hidden.
+                <strong>Step 1:</strong> Create the <code>plant</code> table
+                and seed it with the website species
+                (<code>wikiplant_db.sql</code>).
+            </p>
+
+            <p>
+                <strong>Step 2:</strong> Load <code>includes/session.php</code>
+                and redirect to <code>login.php</code> unless a user or
+                administrator session exists.
+            </p>
+
+            <p>
+                <strong>Step 3:</strong> Add a GET search form and validate the
+                keyword: it must be text, trimmed, not empty and at most
+                100 characters.
+            </p>
+
+            <p>
+                <strong>Step 4:</strong> Connect with mysqli, escape the
+                <code>%</code> and <code>_</code> characters in the keyword and
+                run one prepared statement that applies <code>LIKE</code> to
+                scientific name, common name, plant name, family and genus,
+                limited to 30 rows.
+            </p>
+
+            <p>
+                <strong>Step 5:</strong> Bind the result columns, loop through
+                the rows and escape every value with
+                <code>htmlspecialchars</code>. Missing optional details are
+                hidden, existing descriptions are used when comments are empty,
+                and a "No plants found" message is shown when nothing matches.
             </p>
 
         </article>
