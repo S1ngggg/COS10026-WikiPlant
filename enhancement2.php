@@ -212,8 +212,10 @@ function enhancement_escape($value): string
             </div>
 
             <p>
-                All 20 regression test cases passed on 6 December 2026 against Git commit
-                <code>0219c55</code>.
+                All 20 regression test cases passed on 6 December 2026 at 16:55 MYT
+                in an isolated QA environment, using Git commit
+                <code>e547e20</code> with the final public admin link removal.
+                Subsequent MySQL verification returned OK for all 11 tables.
             </p>
 
             <p>
@@ -447,11 +449,7 @@ function enhancement_escape($value): string
 </button>
                 <figcaption>Figure 5: Contribution management interface showing submitted records, review statuses and filtering controls.</figcaption>
             </figure>
-<p class="enhancement-action">
-                <a href="view_contribute.php">
-                    Open Contribution Management
-                </a>
-            </p>
+
 
         </article>
 
