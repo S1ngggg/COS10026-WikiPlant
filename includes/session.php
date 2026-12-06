@@ -1,4 +1,8 @@
 <?php
+/**
+ * File: includes\session.php
+ * Description: Initialises sessions and shared website security controls.
+ */
 // Load before any page output so the account menu works throughout the site.
 require_once __DIR__ . '/csrf.inc';
 require_once __DIR__ . '/status_page.inc';
@@ -32,3 +36,7 @@ function isCustomProfilePicturePath(mixed $value): bool
         && preg_match('#\Aimages/profiles/[a-f0-9]{32}\.(?:jpg|png|webp)\z#', $value) === 1
         && is_file(__DIR__ . '/../' . $value);
 }
+
+// Enforce temporary access restrictions before page processing.
+require_once __DIR__ . '/site_access_guard.inc';
+enforceSiteAccessLimit();

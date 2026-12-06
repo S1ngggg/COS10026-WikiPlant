@@ -431,9 +431,12 @@ $plantGroups = [
                                         Genus: <?= htmlspecialchars($genus['name'], ENT_QUOTES, 'UTF-8') ?>
                                     </a>
 
-                                    <span class="tag">
+                                    <a
+                                        class="tag"
+                                        href="#<?= htmlspecialchars($plant['id'], ENT_QUOTES, 'UTF-8') ?>"
+                                    >
                                         Species: <?= htmlspecialchars($plant['epithet'], ENT_QUOTES, 'UTF-8') ?>
-                                    </span>
+                                    </a>
 
                                 </div>
 

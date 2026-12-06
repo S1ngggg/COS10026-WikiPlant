@@ -252,7 +252,7 @@ unset($_SESSION['register_form_values'], $_SESSION['register_form_error']);
                         value="<?= htmlspecialchars($oldValues['logUser'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                     pattern="[A-Za-z\s]+"
                     maxlength="10"
-                    title="Maximum 10 alphabetical characters only"
+                    title="Letters and spaces only, up to 10 characters"
                     required
                 >
             </div>

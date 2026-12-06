@@ -4,7 +4,7 @@ require_once __DIR__ . '/includes/session.php';
 
 $pageTitle = 'Enhancements - WikiPlant';
 $bodyClass = 'enhancement-page';
-$cssVersion = 'enhancement2-final';
+$cssVersion = 'enhancement2-20261207';
 
 function enhancement_escape($value): string
 {

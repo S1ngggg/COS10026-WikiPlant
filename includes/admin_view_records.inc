@@ -1,6 +1,7 @@
 <?php
 /** Reusable protected table view for administrator database records. */
 require_once __DIR__ . '/session.php';
+require_once __DIR__ . '/admin_reply.inc';
 
 if (empty($_SESSION['admin_id'])) {
     header('Location: login.php');
@@ -82,6 +83,26 @@ if (!isset($recordType) || !isset($recordPages[$recordType])) {
 
 $config = $recordPages[$recordType];
 
+$recordPage = basename($_SERVER['SCRIPT_NAME'] ?? '');
+$allowedRecordPages = [
+    'enquiry' => ['view_enquiry.php', 'manage_enquiries.php'],
+    'comments' => ['view_comments.php', 'manage_comments.php'],
+];
+
+if (
+    !isset($allowedRecordPages[$recordType])
+    || !in_array($recordPage, $allowedRecordPages[$recordType], true)
+) {
+    $recordPage = $recordType === 'comments'
+        ? 'manage_comments.php'
+        : 'manage_enquiries.php';
+}
+
+// Keep enquiry updates on the current, permitted entry point.
+$enquiryPage = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'manage_enquiries.php'
+    ? 'manage_enquiries.php'
+    : 'view_enquiry.php';
+
 $records = [];
 $totalRecords = 0;
 $perPage = 20;
@@ -97,6 +118,7 @@ $currentPage = ($pageNumber !== false && $pageNumber > 0)
     : 1;
 
 $errorMessage = '';
+$replySaved = false;
 
 try {
     require_once __DIR__ . '/db_connect.inc';
@@ -139,6 +161,45 @@ try {
 
     $_SESSION['username'] = $adminUsername;
 
+    // Minimal administrator reply system for enquiries and public comments.
+    if (
+        in_array($recordType, ['enquiry', 'comments'], true)
+        && $_SERVER['REQUEST_METHOD'] === 'POST'
+        && ($_POST['action'] ?? '') === 'reply'
+    ) {
+        $sessionToken = $_SESSION['csrf_token'] ?? null;
+        $submittedToken = $_POST['csrf_token'] ?? null;
+        $rawRecordId = $_POST['record_id'] ?? null;
+        $replyText = is_string($_POST['reply_text'] ?? null)
+            ? trim($_POST['reply_text'])
+            : '';
+        $recordId = is_string($rawRecordId)
+            ? filter_var($rawRecordId, FILTER_VALIDATE_INT)
+            : false;
+
+        if (
+            !is_string($sessionToken)
+            || !is_string($submittedToken)
+            || !hash_equals($sessionToken, $submittedToken)
+        ) {
+            renderSiteStatusPage(403, 'Security check expired', 'Please refresh the page and try again.', $recordPage, 'Return to Records');
+        }
+
+        if ($recordId === false || $recordId < 1 || !admin_reply_text_valid($replyText)) {
+            renderSiteStatusPage(400, 'Invalid reply', 'A reply must contain between 1 and 1000 characters.', $recordPage, 'Return to Records');
+        }
+
+        if (!admin_save_reply($conn, $recordType, $recordId, $adminId, $replyText)) {
+            renderSiteStatusPage(404, 'Record not found', 'The selected record is no longer available.', $recordPage, 'Return to Records');
+        }
+
+        // Show success only after the transaction has committed.
+        $_SESSION['admin_reply_flash'] = ['page' => $recordPage, 'admin_id' => $adminId];
+        mysqli_close($conn);
+        header('Location: ' . $recordPage . '?page=' . $currentPage . '&reply=1');
+        exit;
+    }
+
     // Handle enquiry status updates.
     if (
         $recordType === 'enquiry'
@@ -152,7 +213,7 @@ try {
             !is_string($submittedToken) ||
             !hash_equals($sessionToken, $submittedToken)
         ) {
-            renderSiteStatusPage(403, 'Security check expired', 'Please refresh the page and try again.', 'view_enquiry.php', 'Return to Enquiries');
+            renderSiteStatusPage(403, 'Security check expired', 'Please refresh the page and try again.', $enquiryPage, 'Return to Enquiries');
         }
 
         $rawEnquiryId = $_POST['enquiry_id'] ?? null;
@@ -173,7 +234,7 @@ try {
                 true
             )
         ) {
-            renderSiteStatusPage(400, 'Invalid enquiry update', 'Please return to the enquiry list and try again.', 'view_enquiry.php', 'Return to Enquiries');
+            renderSiteStatusPage(400, 'Invalid enquiry update', 'Please return to the enquiry list and try again.', $enquiryPage, 'Return to Enquiries');
         }
 
         $updateStmt = mysqli_prepare(
@@ -236,14 +297,14 @@ try {
 
             if (!$enquiryExists) {
                 mysqli_close($conn);
-                renderSiteStatusPage(404, 'Enquiry not found', 'The selected enquiry is no longer available.', 'view_enquiry.php', 'Return to Enquiries');
+                renderSiteStatusPage(404, 'Enquiry not found', 'The selected enquiry is no longer available.', $enquiryPage, 'Return to Enquiries');
             }
         }
 
         mysqli_close($conn);
 
         header(
-            'Location: view_enquiry.php?page='
+            'Location: ' . $enquiryPage . '?page='
             . $currentPage
             . '&updated='
             . $updated
@@ -377,6 +438,43 @@ try {
 
     while ($row = mysqli_fetch_assoc($result)) {
         $records[] = $row;
+    }
+
+    $repliesByRecord = [];
+
+    if (in_array($recordType, ['enquiry', 'comments'], true) && $records) {
+        $idColumn = $recordType === 'enquiry' ? 'enquiry_id' : 'comment_id';
+        $replyTable = $recordType === 'enquiry' ? 'enquiry_reply' : 'comment_reply';
+        $recordIds = array_map(static fn(array $record): int => (int) $record[$idColumn], $records);
+        $idList = implode(',', array_filter($recordIds, static fn(int $id): bool => $id > 0));
+
+        if ($idList !== '') {
+            $replyResult = mysqli_query(
+                $conn,
+                "SELECT r.`{$idColumn}` AS record_id, r.`reply_text`, r.`created_at`, a.`username`
+                 FROM `{$replyTable}` r
+                 INNER JOIN `admin` a ON a.`admin_id` = r.`admin_id`
+                 WHERE r.`{$idColumn}` IN ({$idList})
+                 ORDER BY r.`created_at` ASC, r.`{$replyTable}_id` ASC"
+            );
+
+            if (!$replyResult) {
+                throw new RuntimeException('Unable to load reply history.');
+            }
+
+            while ($reply = mysqli_fetch_assoc($replyResult)) {
+                $repliesByRecord[(int) $reply['record_id']][] = $reply;
+            }
+
+            mysqli_free_result($replyResult);
+        }
+    }
+
+    if (($_GET['reply'] ?? '') === '1'
+        && ($_SESSION['admin_reply_flash']['page'] ?? null) === $recordPage
+        && ($_SESSION['admin_reply_flash']['admin_id'] ?? null) === $adminId) {
+        $replySaved = true;
+        unset($_SESSION['admin_reply_flash']);
     }
 
     mysqli_close($conn);
@@ -514,14 +612,20 @@ require __DIR__ . '/admin_sidebar.inc';
 
         <!-- Update Feedback Message -->
         <?php if (
-            in_array($recordType, ['contribute', 'enquiry'], true)
-            && isset($_GET['updated'])
-            && in_array($_GET['updated'], ['0', '1'], true)
+            in_array($recordType, ['contribute', 'enquiry', 'comments'], true)
+            && (
+                (isset($_GET['updated']) && in_array($_GET['updated'], ['0', '1'], true))
+                || $replySaved
+            )
         ): ?>
 
-            <p class="admin-message" role="<?= $_GET['updated'] === '1' ? 'status' : 'alert' ?>">
+            <p class="admin-message" role="<?= ($replySaved || ($_GET['updated'] ?? '') === '1') ? 'status' : 'alert' ?>">
 
-                <?php if ($_GET['updated'] === '1'): ?>
+                <?php if ($replySaved): ?>
+
+                    Administrator reply saved successfully.
+
+                <?php elseif (($_GET['updated'] ?? '') === '1'): ?>
 
                     <?= $recordType === 'contribute'
                         ? 'Contribution status updated successfully.'
@@ -588,6 +692,12 @@ require __DIR__ . '/admin_sidebar.inc';
 
                                     <th>Update Status</th>
 
+                                    <th>Reply History</th>
+
+                                <?php elseif ($recordType === 'comments'): ?>
+
+                                    <th>Reply History</th>
+
                                 <?php endif; ?>
 
                             </tr>
@@ -600,7 +710,7 @@ require __DIR__ . '/admin_sidebar.inc';
 
                                 <tr>
 
-                                    <td colspan="<?= count($config['headers']) + ($recordType === 'register' ? 0 : 1) ?>">
+                                    <td colspan="<?= count($config['headers']) + (in_array($recordType, ['enquiry', 'comments'], true) ? 2 : ($recordType === 'register' ? 0 : 1)) ?>">
                                         No records found.
                                     </td>
 
@@ -722,7 +832,7 @@ require __DIR__ . '/admin_sidebar.inc';
 
                                                 <form
                                                     method="post"
-                                                    action="view_enquiry.php"
+                                                    action="<?= record_escape($enquiryPage) ?>?page=<?= (int) $currentPage ?>"
                                                 >
 
                                                     <input
@@ -766,6 +876,35 @@ require __DIR__ . '/admin_sidebar.inc';
                                                         Save
                                                     </button>
 
+                                                </form>
+
+                                            </td>
+
+                                        <?php endif; ?>
+
+                                        <?php if (in_array($recordType, ['enquiry', 'comments'], true)): ?>
+
+                                            <?php $replyRecordId = (int) $record[$recordType === 'enquiry' ? 'enquiry_id' : 'comment_id']; ?>
+
+                                            <td class="admin-reply-cell">
+
+                                                <?php foreach ($repliesByRecord[$replyRecordId] ?? [] as $reply): ?>
+                                                    <div class="admin-reply-history">
+                                                        <strong><?= record_escape($reply['username']) ?></strong>
+                                                        <span><?= record_escape($reply['created_at']) ?></span>
+                                                        <p><?= nl2br(record_escape($reply['reply_text'])) ?></p>
+                                                    </div>
+                                                <?php endforeach; ?>
+
+                                                <form method="post" action="<?= record_escape($recordPage) ?>?page=<?= (int) $currentPage ?>" class="admin-reply-form">
+                                                    <input type="hidden" name="csrf_token" value="<?= record_escape($_SESSION['csrf_token']) ?>">
+                                                    <input type="hidden" name="action" value="reply">
+                                                    <input type="hidden" name="record_id" value="<?= $replyRecordId ?>">
+                                                    <label>
+                                                        <span class="sr-only">Reply to this <?= $recordType === 'enquiry' ? 'enquiry' : 'comment' ?></span>
+                                                        <textarea name="reply_text" rows="3" maxlength="1000" required placeholder="Write an administrator reply..."></textarea>
+                                                    </label>
+                                                    <button type="submit">Send Reply</button>
                                                 </form>
 
                                             </td>

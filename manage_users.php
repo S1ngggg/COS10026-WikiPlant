@@ -74,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         !is_string($submittedToken) ||
         !hash_equals($sessionToken, $submittedToken)
     ) {
-        renderSiteStatusPage(403, 'Security check expired', 'Please refresh the page and try again.', 'view_register.php', 'Return to User Management');
+        renderSiteStatusPage(403, 'Security check expired', 'Please refresh the page and try again.', user_management_url(), 'Return to User Management');
     }
 
     $action = $_POST['action'] ?? '';
@@ -95,10 +95,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if (
                 $username === '' ||
-                strlen($username) > 25 ||
-                !preg_match('/\A[a-zA-Z0-9_]+\z/', $username)
+                !preg_match('/\A[A-Za-z ]{1,10}\z/', $username)
             ) {
-                throw new RuntimeException('Username must contain 1-25 letters, numbers or underscores.');
+                throw new RuntimeException('Username must contain only letters and spaces, up to 10 characters.');
+            }
+
+            if (strcasecmp($username, 'Admin') === 0) {
+                throw new RuntimeException('Admin is reserved and cannot be used as a user username.');
             }
 
             if (!filter_var($email, FILTER_VALIDATE_EMAIL) ||
@@ -111,8 +114,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Password must be 8-15 characters with uppercase, lowercase and a number.');
             }
 
-            if (strlen($phone) > 15) {
-                throw new RuntimeException('Phone number must not exceed 15 characters.');
+            if ($phone !== '' && !preg_match('/\A[0-9]{9,15}\z/', $phone)) {
+                throw new RuntimeException('Phone number must contain 9-15 digits.');
             }
 
             $profileUpload = $_FILES['profile_picture'] ?? null;
@@ -236,10 +239,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if (
                 $username === '' ||
-                strlen($username) > 25 ||
-                !preg_match('/\A[a-zA-Z0-9_]+\z/', $username)
+                !preg_match('/\A[A-Za-z ]{1,10}\z/', $username)
             ) {
-                throw new RuntimeException('Invalid username.');
+                throw new RuntimeException('Username must contain only letters and spaces, up to 10 characters.');
+            }
+
+            if (strcasecmp($username, 'Admin') === 0) {
+                throw new RuntimeException('Admin is reserved and cannot be used as a user username.');
             }
 
             if (!filter_var($email, FILTER_VALIDATE_EMAIL) ||
@@ -247,8 +253,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Please enter a valid email address.');
             }
 
-            if (strlen($phone) > 15) {
-                throw new RuntimeException('Phone number must not exceed 15 characters.');
+            if ($phone !== '' && !preg_match('/\A[0-9]{9,15}\z/', $phone)) {
+                throw new RuntimeException('Phone number must contain 9-15 digits.');
             }
 
             if ($password !== '') {
@@ -570,7 +576,7 @@ mysqli_close($conn);
     <meta name="description" content="Create, view, update and manage WikiPlant user accounts.">
     <meta name="author" content="WikiPlant Project Team">
     <title>User Management - WikiPlant</title>
-    <link rel="stylesheet" href="css/style.css?v=user-management-20261120">
+    <link rel="stylesheet" href="css/style.css?v=user-management-20261206">
     <meta name="keywords" content="WikiPlant, plants, biodiversity, manage users">
 </head>
 
@@ -654,8 +660,8 @@ require 'includes/admin_sidebar.inc';
 
                     <div class="admin-user-field">
                         <label for="username">Username</label>
-                        <input type="text" id="username" name="username" pattern="[A-Za-z0-9_]+"
-                            maxlength="25" required
+                        <input type="text" id="username" name="username" pattern="[A-Za-z ]+"
+                            maxlength="10" title="Letters and spaces only, up to 10 characters" required
                             placeholder="Enter username"
                             value="<?= user_escape($editUser['username'] ?? '') ?>">
                     </div>
@@ -670,8 +676,8 @@ require 'includes/admin_sidebar.inc';
 
                     <div class="admin-user-field">
                         <label for="phone">Phone Number</label>
-                        <input type="text" id="phone" name="phone"
-                            maxlength="15"
+                        <input type="tel" id="phone" name="phone" pattern="[0-9]{9,15}"
+                            maxlength="15" title="9-15 digits"
                             placeholder="Enter phone number"
                             value="<?= user_escape($editUser['phone'] ?? '') ?>">
                     </div>

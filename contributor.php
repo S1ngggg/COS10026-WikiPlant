@@ -13,42 +13,109 @@ $commentSuccess = isset($_GET['comment']) && $_GET['comment'] === 'sent';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_comment') {
     $token = $_POST['csrf_token'] ?? '';
-    $name = trim((string) ($_POST['commenter_name'] ?? ''));
-    $comment = trim((string) ($_POST['comment_text'] ?? ''));
-    $observation = trim((string) ($_POST['observation_name'] ?? ''));
+    $name = is_string($_POST['commenter_name'] ?? null) ? trim($_POST['commenter_name']) : '';
+    $comment = is_string($_POST['comment_text'] ?? null) ? trim($_POST['comment_text']) : '';
+    $observation = is_string($_POST['observation_name'] ?? null) ? trim($_POST['observation_name']) : '';
     $rawContributionId = $_POST['contribute_id'] ?? '';
-    $contributionId = filter_var($rawContributionId, FILTER_VALIDATE_INT);
+    $contributionId = is_string($rawContributionId) ? filter_var($rawContributionId, FILTER_VALIDATE_INT) : false;
 
     if (!is_string($token) || !hash_equals($_SESSION['csrf_token'], $token)) {
         $commentError = 'Your form session has expired. Please try again.';
     } elseif (!preg_match("/\\A[\\p{L}][\\p{L} .'-]{1,79}\\z/u", $name)) {
         $commentError = 'Please enter a valid name.';
-    } elseif (mb_strlen($comment) < 2 || mb_strlen($comment) > 500) {
+    } elseif (!mb_check_encoding($comment, 'UTF-8') || mb_strlen($comment, 'UTF-8') < 2 || mb_strlen($comment, 'UTF-8') > 500) {
         $commentError = 'A comment must contain between 2 and 500 characters.';
-    } elseif ($observation === '' || mb_strlen($observation) > 120) {
+    } elseif ($contributionId === false || $contributionId < 1) {
         $commentError = 'The selected observation is invalid.';
     } else {
         $contributionId = ($contributionId !== false && $contributionId > 0) ? $contributionId : 0;
-        $stmt = mysqli_prepare(
-            $conn,
-            'INSERT INTO `comment` (`contribute_id`, `observation_name`, `commenter_name`, `comment_text`) VALUES (NULLIF(?, 0), ?, ?, ?)'
-        );
+        $ownerUserId = isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : 0;
+        try {
+            $stmt = mysqli_prepare(
+                $conn,
+                "INSERT INTO `comment`
+    (`contribute_id`, `user_id`, `observation_name`,
+     `commenter_name`, `comment_text`)
+ SELECT contribute_id, NULLIF(?, 0), plant_name, ?, ?
+ FROM `contribute`
+ WHERE contribute_id = ? AND status = 'approved'"
+            );
 
-        if (!$stmt) {
-            $commentError = 'We could not prepare your comment. Please try again.';
-        } else {
-            mysqli_stmt_bind_param($stmt, 'isss', $contributionId, $observation, $name, $comment);
-
-            if (mysqli_stmt_execute($stmt)) {
-                mysqli_stmt_close($stmt);
-                header('Location: contributor.php?comment=sent#recent-observations');
-                exit;
+            if (!$stmt) {
+                throw new RuntimeException('Unable to prepare comment.');
             }
 
-            mysqli_stmt_close($stmt);
-            $commentError = 'We could not save your comment. Please try again.';
+            try {
+                if (!mysqli_stmt_bind_param($stmt, 'issi', $ownerUserId, $name, $comment, $contributionId)
+                    || !mysqli_stmt_execute($stmt)
+                    || mysqli_stmt_affected_rows($stmt) !== 1) {
+                    throw new RuntimeException('Unable to save comment.');
+                }
+            } finally {
+                mysqli_stmt_close($stmt);
+            }
+
+            header('Location: contributor.php?comment=sent#recent-observations');
+            exit;
+
+        } catch (Throwable $exception) {
+            error_log('Comment submission failed: ' . $exception->getMessage());
+            $commentError = 'We could not save your comment. Please refresh the page and try again.';
         }
     }
+}
+/** Load approved community records for both public sections. */
+$observations = [];
+$contributors = [];
+$observationLoadError = false;
+
+try {
+    $result = mysqli_query(
+        $conn,
+        "SELECT contribute_id, user_id, contributor_name,
+                plant_name, scientific_name, photo_path,
+                comments, submitted_at
+         FROM `contribute`
+         WHERE status = 'approved'
+         ORDER BY submitted_at DESC, contribute_id DESC"
+    );
+
+    while ($row = mysqli_fetch_assoc($result)) {
+        $observations[] = $row;
+
+        // Use the account ID to avoid duplicate contributor cards.
+        $key = !empty($row['user_id'])
+            ? 'user-' . $row['user_id']
+            : 'record-' . $row['contribute_id'];
+
+        if (!isset($contributors[$key])) {
+            $contributors[$key] = $row;
+        }
+    }
+
+    mysqli_free_result($result);
+
+} catch (Throwable $exception) {
+    error_log('Contributor feed failed: ' . $exception->getMessage());
+
+    $observations = [];
+    $contributors = [];
+    $observationLoadError = true;
+}
+
+/** Return a verified local contribution image path. */
+function contributor_photo($path): string
+{
+    $path = (string) $path;
+
+    if (!preg_match(
+        '~\Aimages/contributions/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp|gif)\z~i',
+        $path
+    )) {
+        return '';
+    }
+
+    return is_file(__DIR__ . '/' . $path) ? $path : '';
 }
 ?>
 
@@ -59,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description"
-          content="Meet the WikiPlant community and explore sample plant observations from Malaysia.">
+          content="Meet the WikiPlant community and explore approved plant observations from Malaysia.">
     <meta name="keywords" content="WikiPlant, contributors, plants, biodiversity, citizen science">
     <meta name="author" content="Bryan">
     <title>Community contributors | WikiPlant</title>
@@ -82,7 +149,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
 
             <p class="intro-copy">
                 Local observations help build a richer picture of Malaysia's
-                plant life. Explore sample records from the WikiPlant community
+                plant life. Explore approved records from the WikiPlant community
                 and learn how to share an observation responsibly.
             </p>
 
@@ -163,182 +230,146 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
                             <p class="member-message member-error" role="alert"><?= contributor_escape($commentError) ?></p>
                         <?php endif; ?>
 
-                        <!-- Observation 1 - Bryan Tan -->
-                        <article class="feed_card">
+                                                <?php if ($observationLoadError): ?>
+                            <p role="alert">
+                                Observations are temporarily unavailable.
+                                Please try again later.
+                            </p>
+                        <?php elseif (!$observations): ?>
+                            <p>
+                                No approved observations yet.
+                                <a href="contribute.php">
+                                    Share an observation
+                                </a>.
+                            </p>
+                        <?php endif; ?>
 
-                            <figure class="feed_img_box">
-                                <img src="images/fragaria-vesca.jpg"
-                                     alt="Wild strawberry (Fragaria vesca)"
-                                     class="feed_img"
-                                     width="900"
-                                     height="600"
-                                     loading="lazy">
-                                <figcaption>Contributor photo</figcaption>
-                            </figure>
+                        <?php foreach ($observations as $record): ?>
+                            <?php
+                            $id = (int) $record['contribute_id'];
+                            $photo = contributor_photo($record['photo_path']);
+                            ?>
 
-                            <div class="feed_info">
+                            <article class="feed_card"
+                                     id="observation-<?= $id ?>">
 
-                                <p class="record-type">
-                                    COMMUNITY OBSERVATION
-                                </p>
+                                <figure class="feed_img_box">
 
-                                <h2>
-                                    Wild strawberry
-                                    <i>(Fragaria vesca)</i>
-                                </h2>
+                                    <?php if ($photo !== ''): ?>
+                                        <img
+                                            src="<?= contributor_escape($photo) ?>"
+                                            alt="<?= contributor_escape($record['plant_name']) ?>"
+                                            class="feed_img"
+                                            loading="lazy">
+                                    <?php else: ?>
+                                        <p>Photo unavailable</p>
+                                    <?php endif; ?>
 
-                                <p class="feed_meta">
-                                    <span>Contributor</span>
-                                    Bryan Tan
-                                    <span>Date</span>
-                                    28 September 2026
-                                </p>
+                                    <figcaption>Contributor photo</figcaption>
+                                </figure>
 
-                                <p class="feed_desc">
-                                    &ldquo;Trifoliate leaves and small white flowers,
-                                    followed by fruit far smaller than its
-                                    cultivated relatives.&rdquo;
-                                </p>
+                                <div class="feed_info">
 
-                            </div>
+                                    <p class="record-type">
+                                        COMMUNITY OBSERVATION
+                                    </p>
 
-                            <details class="observation-comments">
-                                <summary>Write a comment</summary>
+                                    <h3>
+                                        <?= contributor_escape($record['plant_name']) ?>
 
-                                <p class="comment-form-note">Your comment will be saved in WikiPlant's community comment records.</p>
+                                        <?php if (!empty($record['scientific_name'])): ?>
+                                            <i>
+                                                (<?= contributor_escape($record['scientific_name']) ?>)
+                                            </i>
+                                        <?php endif; ?>
+                                    </h3>
 
-                                <form class="observation-comment-form"
-                                      action="contributor.php#recent-observations"
-                                      method="post">
+                                    <p class="feed_meta">
+                                        <span>Contributor</span>
+                                        <?= contributor_escape($record['contributor_name']) ?>
 
-                                    <input type="hidden" name="action" value="save_comment">
-                                    <input type="hidden" name="csrf_token" value="<?= contributor_escape($_SESSION['csrf_token']) ?>">
+                                        <span>Date</span>
+                                        <?= contributor_escape(date(
+                                            'j F Y',
+                                            strtotime($record['submitted_at'])
+                                        )) ?>
+                                    </p>
 
+                                    <p class="feed_desc">
+                                        <?= nl2br(contributor_escape($record['comments'])) ?>
+                                    </p>
 
-                                    <input type="hidden"
-                                           name="observation_name"
-                                           value="Wild strawberry (Fragaria vesca) - Bryan Tan">
+                                </div>
 
-                                    <div class="comment-field">
-                                        <label for="comment-name-strawberry">
-                                            Your name
-                                        </label>
-                                        <input id="comment-name-strawberry"
-                                               name="commenter_name"
-                                               type="text"
-                                               minlength="2" maxlength="80"
-                                               autocomplete="name"
-                                               required>
-                                    </div>
+                                <details class="observation-comments">
+                                    <summary>Write a comment</summary>
 
-                                    <div class="comment-field">
-                                        <label for="comment-strawberry">
-                                            Comment
-                                        </label>
-                                        <textarea id="comment-strawberry"
-                                                  name="comment_text"
-                                                  rows="3"
-                                                  minlength="2" maxlength="500"
-                                                  placeholder="Share a helpful thought about this observation."
-                                                  required></textarea>
-                                    </div>
+                                    <p class="comment-form-note">
+                                        Your comment will be saved in
+                                        WikiPlant's community comment records.
+                                    </p>
 
-                                    <button class="comment-submit" type="submit">
-                                        Send comment
-                                    </button>
+                                    <form class="observation-comment-form"
+                                          action="contributor.php#recent-observations"
+                                          method="post">
 
-                                </form>
-                            </details>
+                                        <input type="hidden"
+                                               name="action"
+                                               value="save_comment">
 
-                        </article>
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="<?= contributor_escape($_SESSION['csrf_token']) ?>">
 
-                        <!-- Observation 2 - Sarah Lim -->
-                        <article class="feed_card">
+                                        <input type="hidden"
+                                               name="contribute_id"
+                                               value="<?= $id ?>">
 
-                            <figure class="feed_img_box">
-                                <img src="images/spathiphyllum-wallisii.jpg"
-                                     alt="Peace lily (Spathiphyllum wallisii)"
-                                     class="feed_img"
-                                     width="1000"
-                                     height="750"
-                                     loading="lazy">
-                                <figcaption>Contributor photo</figcaption>
-                            </figure>
+                                        <input type="hidden"
+                                               name="observation_name"
+                                               value="<?= contributor_escape($record['plant_name']) ?>">
 
-                            <div class="feed_info">
+                                        <div class="comment-field">
+                                            <label for="comment-name-<?= $id ?>">
+                                                Your name
+                                            </label>
 
-                                <p class="record-type">
-                                    COMMUNITY OBSERVATION
-                                </p>
+                                            <input
+                                                id="comment-name-<?= $id ?>"
+                                                name="commenter_name"
+                                                type="text"
+                                                minlength="2"
+                                                maxlength="80"
+                                                autocomplete="name"
+                                                required>
+                                        </div>
 
-                                <h2>
-                                    Peace lily
-                                    <i>(Spathiphyllum wallisii)</i>
-                                </h2>
+                                        <div class="comment-field">
+                                            <label for="comment-<?= $id ?>">
+                                                Comment
+                                            </label>
 
-                                <p class="feed_meta">
-                                    <span>Contributor</span>
-                                    Sarah Lim
-                                    <span>Date</span>
-                                    27 September 2026
-                                </p>
+                                            <textarea
+                                                id="comment-<?= $id ?>"
+                                                name="comment_text"
+                                                rows="3"
+                                                minlength="2"
+                                                maxlength="500"
+                                                placeholder="Share a helpful thought about this observation."
+                                                required></textarea>
+                                        </div>
 
-                                <p class="feed_desc">
-                                    &ldquo;Dark lance-shaped leaves and a single white
-                                    spathe curling around a pale spadix.
-                                    Tolerant of low light.&rdquo;
-                                </p>
+                                        <button class="comment-submit"
+                                                type="submit">
+                                            Send comment
+                                        </button>
 
-                            </div>
+                                    </form>
+                                </details>
 
-                            <details class="observation-comments">
-                                <summary>Write a comment</summary>
+                            </article>
 
-                                <p class="comment-form-note">Your comment will be saved in WikiPlant's community comment records.</p>
-
-                                <form class="observation-comment-form"
-                                      action="contributor.php#recent-observations"
-                                      method="post">
-
-                                    <input type="hidden" name="action" value="save_comment">
-                                    <input type="hidden" name="csrf_token" value="<?= contributor_escape($_SESSION['csrf_token']) ?>">
-
-                                    <input type="hidden"
-                                           name="observation_name"
-                                           value="Peace lily (Spathiphyllum wallisii) - Sarah Lim">
-
-                                    <div class="comment-field">
-                                        <label for="comment-name-peace-lily">
-                                            Your name
-                                        </label>
-                                        <input id="comment-name-peace-lily"
-                                               name="commenter_name"
-                                               type="text"
-                                               minlength="2" maxlength="80"
-                                               autocomplete="name"
-                                               required>
-                                    </div>
-
-                                    <div class="comment-field">
-                                        <label for="comment-peace-lily">
-                                            Comment
-                                        </label>
-                                        <textarea id="comment-peace-lily"
-                                                  name="comment_text"
-                                                  rows="3"
-                                                  minlength="2" maxlength="500"
-                                                  placeholder="Share a helpful thought about this observation."
-                                                  required></textarea>
-                                    </div>
-
-                                    <button class="comment-submit" type="submit">
-                                        Send comment
-                                    </button>
-
-                                </form>
-                            </details>
-
-                        </article>
+                        <?php endforeach; ?>
 
                     </div>
 
@@ -486,223 +517,116 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
             <p class="people-intro">
                 Every careful observation adds another perspective
                 to the field guide. Select a contributor to see a
-                sample plant record.
+                latest approved plant record.
             </p>
 
             <div class="contributor_cards">
 
-                <!-- Bryan Tan - Wild strawberry -->
-                <article class="contributor_card">
+                                <?php if ($observationLoadError): ?>
+                    <p role="alert">
+                        Contributor records are temporarily unavailable.
+                    </p>
+                <?php elseif (!$contributors): ?>
+                    <p>No approved contributors yet.</p>
+                <?php endif; ?>
 
-                    <input class="contributor-card-toggle"
-                           type="checkbox"
-                           id="bryan-card"
-                           aria-label="Flip Bryan Tan's contribution card">
+                <?php foreach ($contributors as $record): ?>
+                    <?php
+                    $id = (int) $record['contribute_id'];
+                    $cardId = 'contributor-card-' . $id;
+                    $name = $record['contributor_name'];
+                    $photo = contributor_photo($record['photo_path']);
+                    $initial = mb_strtoupper(
+                        mb_substr($name, 0, 1, 'UTF-8'),
+                        'UTF-8'
+                    );
+                    ?>
 
-                    <label class="contributor-card-front" for="bryan-card">
+                    <article class="contributor_card">
 
-                        <span class="contributor_avatar" aria-hidden="true">
-                            B
-                        </span>
+                        <input class="contributor-card-toggle"
+                               type="checkbox"
+                               id="<?= $cardId ?>"
+                               aria-label="View contribution by <?= contributor_escape($name) ?>">
 
-                        <span class="profile-copy">
+                        <label class="contributor-card-front"
+                               for="<?= $cardId ?>">
 
-                            <span class="contributor-name">Bryan Tan</span>
-
-                            <span class="contributor-role">
-                                Community Contributor
+                            <span class="contributor_avatar"
+                                  aria-hidden="true">
+                                <?= contributor_escape($initial) ?>
                             </span>
 
-                            <span class="badge">Plant Observer</span>
+                            <span class="profile-copy">
 
-                            <span class="flip-prompt">
-                                Tap to view plant contribution
-                                <span aria-hidden="true">&#8634;</span>
+                                <span class="contributor-name">
+                                    <?= contributor_escape($name) ?>
+                                </span>
+
+                                <span class="contributor-role">
+                                    Community Contributor
+                                </span>
+
+                                <span class="badge">
+                                    Plant Observer
+                                </span>
+
+                                <span class="flip-prompt">
+                                    Tap to view plant contribution
+                                    <span aria-hidden="true">&#8634;</span>
+                                </span>
+
                             </span>
 
-                        </span>
+                        </label>
 
-                    </label>
+                        <div class="contributor-card-back">
 
-                    <div class="contributor-card-back">
+                            <?php if ($photo !== ''): ?>
+                                <div class="photo-zoom">
+                                    <img
+                                        src="<?= contributor_escape($photo) ?>"
+                                        alt="<?= contributor_escape($record['plant_name']) ?>"
+                                        loading="lazy">
+                                </div>
+                            <?php endif; ?>
 
-                        <div class="photo-zoom">
-                            <img src="images/fragaria-vesca.jpg"
-                                 alt="Wild strawberry (Fragaria vesca)"
-                                 loading="lazy">
-                        </div>
+                            <div class="contribution-copy">
 
-                        <div class="contribution-copy">
+                                <span class="contribution-label">
+                                    Latest approved contribution
+                                </span>
 
-                            <span class="contribution-label">
-                                Sample contribution
-                            </span>
+                                <h3>
+                                    <?= contributor_escape($record['plant_name']) ?>
+                                </h3>
 
-                            <h2>Wild strawberry</h2>
+                                <?php if (!empty($record['scientific_name'])): ?>
+                                    <p>
+                                        <i><?= contributor_escape($record['scientific_name']) ?></i>
+                                    </p>
+                                <?php endif; ?>
 
-                            <p><i>Fragaria vesca</i></p>
+                                <p class="contribution-note">
+                                    <?= contributor_escape($record['comments']) ?>
+                                </p>
 
-                            <p class="contribution-note">
-                                &ldquo;Trifoliate leaves and small white flowers,
-                                followed by fruit far smaller than its
-                                cultivated relatives.&rdquo;
-                            </p>
+                                <label class="flip-return"
+                                       for="<?= $cardId ?>">
+                                    &#8634; Back to contributor
+                                </label>
 
-                            <label class="flip-return" for="bryan-card">
-                                &#8634; Back to contributor
-                            </label>
+                                <a href="#observation-<?= $id ?>">
+                                    View observation
+                                </a>
 
-                            <a href="explorer-species.php#fragaria">
-                                Explore plant records
-                            </a>
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-                <!-- Sarah Lim - Peace lily -->
-                <article class="contributor_card">
-
-                    <input class="contributor-card-toggle"
-                           type="checkbox"
-                           id="sarah-card"
-                           aria-label="Flip Sarah Lim's contribution card">
-
-                    <label class="contributor-card-front" for="sarah-card">
-
-                        <span class="contributor_avatar" aria-hidden="true">
-                            S
-                        </span>
-
-                        <span class="profile-copy">
-
-                            <span class="contributor-name">Sarah Lim</span>
-
-                            <span class="contributor-role">
-                                Community Contributor
-                            </span>
-
-                            <span class="badge">Plant Observer</span>
-
-                            <span class="flip-prompt">
-                                Tap to view plant contribution
-                                <span aria-hidden="true">&#8634;</span>
-                            </span>
-
-                        </span>
-
-                    </label>
-
-                    <div class="contributor-card-back">
-
-                        <div class="photo-zoom">
-                            <img src="images/spathiphyllum-wallisii.jpg"
-                                 alt="Peace lily (Spathiphyllum wallisii)"
-                                 loading="lazy">
-                        </div>
-
-                        <div class="contribution-copy">
-
-                            <span class="contribution-label">
-                                Sample contribution
-                            </span>
-
-                            <h2>Peace lily</h2>
-
-                            <p><i>Spathiphyllum wallisii</i></p>
-
-                            <p class="contribution-note">
-                                &ldquo;Dark lance-shaped leaves and a single white
-                                spathe curling around a pale spadix.
-                                Tolerant of low light.&rdquo;
-                            </p>
-
-                            <label class="flip-return" for="sarah-card">
-                                &#8634; Back to contributor
-                            </label>
-
-                            <a href="explorer-species.php#spathiphyllum">
-                                Explore plant records
-                            </a>
+                            </div>
 
                         </div>
 
-                    </div>
+                    </article>
 
-                </article>
-
-                <!-- Daniel Wong - Garden pea -->
-                <article class="contributor_card">
-
-                    <input class="contributor-card-toggle"
-                           type="checkbox"
-                           id="daniel-card"
-                           aria-label="Flip Daniel Wong's contribution card">
-
-                    <label class="contributor-card-front" for="daniel-card">
-
-                        <span class="contributor_avatar" aria-hidden="true">
-                            D
-                        </span>
-
-                        <span class="profile-copy">
-
-                            <span class="contributor-name">Daniel Wong</span>
-
-                            <span class="contributor-role">
-                                Community Contributor
-                            </span>
-
-                            <span class="badge">Plant Observer</span>
-
-                            <span class="flip-prompt">
-                                Tap to view plant contribution
-                                <span aria-hidden="true">&#8634;</span>
-                            </span>
-
-                        </span>
-
-                    </label>
-
-                    <div class="contributor-card-back">
-
-                        <div class="photo-zoom">
-                            <img src="images/pisum-sativum.jpg"
-                                 alt="Garden pea (Lathyrus oleraceus)"
-                                 loading="lazy">
-                        </div>
-
-                        <div class="contribution-copy">
-
-                            <span class="contribution-label">
-                                Sample contribution
-                            </span>
-
-                            <h2>Garden pea</h2>
-
-                            <p><i>Lathyrus oleraceus</i></p>
-
-                            <p class="contribution-note">
-                                &ldquo;The cultivated garden pea, traditionally
-                                known as <i>Pisum sativum</i>, is an annual
-                                legume grown for its edible seeds and pods.&rdquo;
-                            </p>
-
-                            <label class="flip-return" for="daniel-card">
-                                &#8634; Back to contributor
-                            </label>
-
-                            <a href="explorer-species.php#lathyrus-oleraceus">
-                                Explore plant records
-                            </a>
-
-                        </div>
-
-                    </div>
-
-                </article>
+                <?php endforeach; ?>
 
             </div>
 
