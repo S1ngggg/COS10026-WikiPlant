@@ -9,7 +9,7 @@ if (empty($_SESSION['admin_id'])) {
 
 /* ================= ADMIN DASHBOARD HOME ================= */
 if (!isset($_GET['table'])) {
-    require_once __DIR__ . '/includes/db_connect.inc.php';
+    require_once __DIR__ . '/includes/db_connect.inc';
 
     $adminId = filter_var(
         $_SESSION['admin_id'] ?? null,
@@ -147,10 +147,11 @@ if (!isset($_GET['table'])) {
         <meta name="author" content="WikiPlant Project Team">
         <title><?= $dashboardEscape($pageTitle) ?></title>
         <link rel="stylesheet" href="css/style.css?v=<?= urlencode($cssVersion) ?>">
-    </head>
+        <meta name="keywords" content="WikiPlant, plants, biodiversity, admin">
+</head>
     <body class="admin-page admin-dashboard-page">
     <div class="admin-shell">
-        <?php require __DIR__ . '/includes/admin_sidebar.inc.php'; ?>
+        <?php require __DIR__ . '/includes/admin_sidebar.inc'; ?>
 
         <main class="admin-workspace admin-dashboard-workspace">
             <header class="admin-table-header admin-dashboard-header">
@@ -341,7 +342,7 @@ if (
 }
 
 try {
-    require_once __DIR__ . '/includes/db_connect.inc.php';
+    require_once __DIR__ . '/includes/db_connect.inc';
 
     $adminId = filter_var(
         $_SESSION['admin_id'],
@@ -511,6 +512,7 @@ $adminInitial = strtoupper(substr($adminUsername, 0, 1));
         rel="stylesheet"
         href="css/style.css?v=<?= urlencode($cssVersion) ?>"
     >
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, admin">
 </head>
 
 <body class="admin-page admin-database-page<?= $selectedTable === 'enquiry' ? ' admin-database-enquiry-page' : '' ?>">
@@ -520,7 +522,7 @@ $adminInitial = strtoupper(substr($adminUsername, 0, 1));
     <?php
 $adminSidebarActive = $selectedTable;
 $adminSidebarMode = 'database';
-require 'includes/admin_sidebar.inc.php';
+require 'includes/admin_sidebar.inc';
 ?>
 
     <main class="admin-workspace">

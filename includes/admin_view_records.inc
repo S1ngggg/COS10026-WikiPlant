@@ -99,7 +99,7 @@ $currentPage = ($pageNumber !== false && $pageNumber > 0)
 $errorMessage = '';
 
 try {
-    require_once __DIR__ . '/db_connect.inc.php';
+    require_once __DIR__ . '/db_connect.inc';
 
     $adminId = filter_var(
         $_SESSION['admin_id'],
@@ -470,6 +470,7 @@ $cssVersion = 'admin-records-20261120';
         rel="stylesheet"
         href="css/style.css?v=<?= urlencode($cssVersion) ?>"
     >
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, admin view records">
 </head>
 
 <body class="admin-page admin-records-page">
@@ -480,7 +481,7 @@ $cssVersion = 'admin-records-20261120';
     <?php
 $adminSidebarActive = ($recordType === 'contribute') ? 'plant-contribution' : $recordType;
 $adminSidebarMode = 'records';
-require __DIR__ . '/admin_sidebar.inc.php';
+require __DIR__ . '/admin_sidebar.inc';
 ?>
 
     <!-- Main Workspace -->
@@ -736,7 +737,7 @@ require __DIR__ . '/admin_sidebar.inc.php';
                                                         value="<?= (int) $record['enquiry_id'] ?>"
                                                     >
 
-                                                    <select name="status" required>
+                                                    <select name="status" aria-label="Enquiry status" required>
 
                                                         <option
                                                             value="pending"

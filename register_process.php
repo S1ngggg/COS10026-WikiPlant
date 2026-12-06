@@ -172,7 +172,7 @@ if ($profileUploadProvided) {
 }
 
 // Connect to the database only after all registration fields pass validation.
-require_once __DIR__ . '/includes/db_connect.inc.php';
+require_once __DIR__ . '/includes/db_connect.inc';
 $transactionStarted = false;
 $uploadedProfileFile = null;
 
@@ -318,6 +318,7 @@ function output_text(string $value): void
         rel="stylesheet"
         href="css/style.css?v=<?= urlencode($cssVersion) ?>"
     >
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, register process">
 </head>
 
 <body class="<?php echo htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8'); ?>">

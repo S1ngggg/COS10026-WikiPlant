@@ -6,7 +6,7 @@
  * and handles database connection failures.
  */
 
-require_once __DIR__ . '/status_page.inc.php';
+require_once __DIR__ . '/status_page.inc';
 // XAMPP MySQL Configuration
 $db_host = "localhost";
 $db_user = "root";

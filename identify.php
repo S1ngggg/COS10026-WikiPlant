@@ -8,7 +8,7 @@ if (empty($_SESSION['user_id']) && empty($_SESSION['admin_id'])) {
     exit;
 }
 
-require_once __DIR__ . '/includes/db_connect.inc.php';
+require_once __DIR__ . '/includes/db_connect.inc';
 
 $pageTitle = "Identify - WikiPlant";
 $bodyClass = "identify-page";
@@ -111,6 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
     <meta name="author" content="WikiPlant Project Team">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="css/style.css?v=<?= urlencode($cssVersion) ?>">
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, identify">
 </head>
 
 <body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?>">
@@ -191,7 +192,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
                                                 <?= htmlspecialchars($plant[$field], ENT_QUOTES, 'UTF-8') ?></p>
                                         <?php endif; ?>
                                     <?php endforeach; ?>
-                                    
+
                                 <?php if (trim((string) ($plant['plant_category'] ?? '')) !== ''): ?>
                                     <p>
                                         <strong>Category:</strong>

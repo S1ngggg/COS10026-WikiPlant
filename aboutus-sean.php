@@ -12,6 +12,7 @@ require_once __DIR__ . '/includes/session.php'; ?>
     <meta name="author" content="Sean Liew Shou Tian">
     <title>Sean Liew Shou Tian | About Us | WikiPlant</title>
     <link rel="stylesheet" href="css/style.css">
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, aboutus sean">
 </head>
 
 <body class="about-page about-sean-page">

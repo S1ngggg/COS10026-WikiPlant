@@ -23,6 +23,7 @@ unset($_SESSION['contribution_form_values'], $_SESSION['contribution_form_error'
     <meta name="author" content="Bryan">
     <title>WikiPlant | Contribute</title>
     <link rel="stylesheet" href="css/style.css">
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, contribute">
 </head>
 
 <body class="contribution-page">

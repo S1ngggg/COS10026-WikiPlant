@@ -308,7 +308,7 @@ $allowed_types = [
 if (!is_string($mime_type) || !isset($allowed_types[$mime_type])) {
     $reject('Error: Only JPG, PNG, GIF and WEBP are allowed.');
 }
-require_once __DIR__ . '/includes/db_connect.inc.php';
+require_once __DIR__ . '/includes/db_connect.inc';
 
 // 13. Create image upload directory
 // ==========================================
@@ -449,7 +449,7 @@ $statusPrimaryLabel = 'Back to Home';
 $statusSecondaryUrl = 'contribute.php';
 $statusSecondaryLabel = 'Submit Another Contribution';
 
-require __DIR__ . '/includes/form_status_page.inc.php';
+require __DIR__ . '/includes/form_status_page.inc';
 
 
 

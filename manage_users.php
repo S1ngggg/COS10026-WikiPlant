@@ -7,7 +7,7 @@ if (empty($_SESSION['admin_id'])) {
     exit;
 }
 
-require_once __DIR__ . '/includes/db_connect.inc.php';
+require_once __DIR__ . '/includes/db_connect.inc';
 require_once __DIR__ . '/includes/admin_activity_logger.php';
 
 $adminId = filter_var($_SESSION['admin_id'], FILTER_VALIDATE_INT);
@@ -571,6 +571,7 @@ mysqli_close($conn);
     <meta name="author" content="WikiPlant Project Team">
     <title>User Management - WikiPlant</title>
     <link rel="stylesheet" href="css/style.css?v=user-management-20261120">
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, manage users">
 </head>
 
 <body class="admin-page admin-user-management">
@@ -582,7 +583,7 @@ $adminSidebarActive = (defined('WIKIPLANT_EMBEDDED_USER_MANAGEMENT') || defined(
     ? 'user'
     : 'manage-users';
 $adminSidebarMode = 'database';
-require 'includes/admin_sidebar.inc.php';
+require 'includes/admin_sidebar.inc';
 ?>
 
 
@@ -653,7 +654,7 @@ require 'includes/admin_sidebar.inc.php';
 
                     <div class="admin-user-field">
                         <label for="username">Username</label>
-                        <input type="text" id="username" name="username"
+                        <input type="text" id="username" name="username" pattern="[A-Za-z0-9_]+"
                             maxlength="25" required
                             placeholder="Enter username"
                             value="<?= user_escape($editUser['username'] ?? '') ?>">
@@ -688,7 +689,7 @@ require 'includes/admin_sidebar.inc.php';
                                 : 'Password' ?>
                         </label>
 
-                        <input type="password" id="password" name="password"
+                        <input type="password" id="password" name="password" minlength="8" maxlength="15" pattern="(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).{8,15}"
                             <?= $editUser ? '' : 'required' ?>
                             autocomplete="new-password"
                             placeholder="<?= $editUser ? 'Enter new password if changing' : 'Enter password' ?>">

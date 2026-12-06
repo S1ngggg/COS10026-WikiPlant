@@ -13,6 +13,7 @@ require_once __DIR__ . '/includes/session.php'; ?>
     <meta name="author" content="Terry Lin Zhen Bin">
     <title>Terry Lin Zhen Bin | About Us | WikiPlant</title>
     <link rel="stylesheet" href="css/style.css">
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, aboutus terry">
 </head>
 
 <body class="about-page about-terry-page">

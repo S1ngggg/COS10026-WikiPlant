@@ -8,7 +8,7 @@ if (empty($_SESSION['admin_id'])) {
     exit;
 }
 
-require_once __DIR__ . '/includes/db_connect.inc.php';
+require_once __DIR__ . '/includes/db_connect.inc';
 
 $adminId = filter_var(
     $_SESSION['admin_id'],
@@ -291,6 +291,7 @@ function activity_log_query_url(
     <meta name="author" content="WikiPlant Project Team">
     <title><?= activity_log_escape($pageTitle) ?></title>
     <link rel="stylesheet" href="css/style.css?v=<?= urlencode($cssVersion) ?>">
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, activity log">
 </head>
 
 <body class="admin-page admin-activity-log-page">
@@ -300,7 +301,7 @@ function activity_log_query_url(
     <?php
     $adminSidebarActive = 'activity-log';
     $adminSidebarMode = 'records';
-    require __DIR__ . '/includes/admin_sidebar.inc.php';
+    require __DIR__ . '/includes/admin_sidebar.inc';
     ?>
 
     <main class="admin-workspace">

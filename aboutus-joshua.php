@@ -14,6 +14,7 @@ require_once __DIR__ . '/includes/session.php'; ?>
     <title>Joshua Wong | About Us | WikiPlant</title>
 
     <link rel="stylesheet" href="css/style.css">
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, aboutus joshua">
 </head>
 
 <body class="about-page about-joshua">

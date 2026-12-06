@@ -1,7 +1,7 @@
 <?php
 /** Displays community observations and records visitor comments. */
 require_once __DIR__ . '/includes/session.php';
-require_once __DIR__ . '/includes/db_connect.inc.php';
+require_once __DIR__ . '/includes/db_connect.inc';
 
 function contributor_escape($value): string
 {
@@ -226,7 +226,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
                                         <input id="comment-name-strawberry"
                                                name="commenter_name"
                                                type="text"
-                                               maxlength="80"
+                                               minlength="2" maxlength="80"
                                                autocomplete="name"
                                                required>
                                     </div>
@@ -238,7 +238,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
                                         <textarea id="comment-strawberry"
                                                   name="comment_text"
                                                   rows="3"
-                                                  maxlength="500"
+                                                  minlength="2" maxlength="500"
                                                   placeholder="Share a helpful thought about this observation."
                                                   required></textarea>
                                     </div>
@@ -314,7 +314,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
                                         <input id="comment-name-peace-lily"
                                                name="commenter_name"
                                                type="text"
-                                               maxlength="80"
+                                               minlength="2" maxlength="80"
                                                autocomplete="name"
                                                required>
                                     </div>
@@ -326,7 +326,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
                                         <textarea id="comment-peace-lily"
                                                   name="comment_text"
                                                   rows="3"
-                                                  maxlength="500"
+                                                  minlength="2" maxlength="500"
                                                   placeholder="Share a helpful thought about this observation."
                                                   required></textarea>
                                     </div>

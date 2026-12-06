@@ -19,6 +19,7 @@ $cssVersion = 'profile-fix-1';
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
 
     <link rel="stylesheet" href="css/style.css?v=<?= urlencode($cssVersion) ?>">
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, profile">
 </head>
 
 <body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?>">

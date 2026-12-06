@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         renderSiteStatusPage(403, 'Security check expired', 'Please refresh the page and try again.', 'login.php', 'Return to Login');
     }
 
-    require_once __DIR__ . '/includes/db_connect.inc.php';
+    require_once __DIR__ . '/includes/db_connect.inc';
 
     $usernameInput = $_POST['loginId'] ?? '';
     $passwordInput = $_POST['loginPassword'] ?? '';
@@ -185,6 +185,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         rel="stylesheet"
         href="css/style.css?v=<?= urlencode($cssVersion) ?>"
     >
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, login">
 </head>
 
 <body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?>">
