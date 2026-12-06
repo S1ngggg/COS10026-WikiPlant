@@ -736,7 +736,7 @@ require __DIR__ . '/admin_sidebar.inc.php';
                                                         value="<?= (int) $record['enquiry_id'] ?>"
                                                     >
 
-                                                    <select name="status" required>
+                                                    <select name="status" aria-label="Enquiry status" required>
 
                                                         <option
                                                             value="pending"

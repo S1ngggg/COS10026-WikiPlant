@@ -113,6 +113,7 @@ unset($_SESSION['register_form_values'], $_SESSION['register_form_error']);
                         name="regEmail"
                         value="<?= htmlspecialchars($oldValues['regEmail'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                         placeholder="eg: abc@gmail.com"
+                        maxlength="100"
                         required
                     >
                 </div>
@@ -249,7 +250,7 @@ unset($_SESSION['register_form_values'], $_SESSION['register_form_error']);
                     name="logUser"
                         value="<?= htmlspecialchars($oldValues['logUser'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                     pattern="[A-Za-z\s]+"
-                    maxlength="15"
+                    maxlength="10"
                     title="Maximum 10 alphabetical characters only"
                     required
                 >

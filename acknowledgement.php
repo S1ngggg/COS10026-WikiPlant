@@ -440,6 +440,55 @@ require_once __DIR__ . '/includes/session.php'; ?>
                             </a>
                         </li>
                     </ul>
+
+                    <h3 class="ack-page-heading">Technical References</h3>
+                    <ul class="ack-list">
+                        <li>
+                            <p class="ack-source-description">Google Maps - Embedded plant distribution maps.</p>
+                            <a class="ack-source-button"
+                               href="https://developers.google.com/maps"
+                               target="_blank" rel="noopener noreferrer">
+                                View reference
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                        </li>
+                        <li>
+                            <p class="ack-source-description">MDN - Responsive Design.</p>
+                            <a class="ack-source-button"
+                               href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design"
+                               target="_blank" rel="noopener noreferrer">
+                                View reference
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                        </li>
+                        <li>
+                            <p class="ack-source-description">MDN - CSS Position.</p>
+                            <a class="ack-source-button"
+                               href="https://developer.mozilla.org/en-US/docs/Web/CSS/position"
+                               target="_blank" rel="noopener noreferrer">
+                                View reference
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                        </li>
+                        <li>
+                            <p class="ack-source-description">MDN - CSS Transform.</p>
+                            <a class="ack-source-button"
+                               href="https://developer.mozilla.org/en-US/docs/Web/CSS/transform"
+                               target="_blank" rel="noopener noreferrer">
+                                View reference
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                        </li>
+                        <li>
+                            <p class="ack-source-description">W3Schools - Responsive Web Design.</p>
+                            <a class="ack-source-button"
+                               href="https://www.w3schools.com/css/css_rwd_intro.asp"
+                               target="_blank" rel="noopener noreferrer">
+                                View reference
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                        </li>
+                    </ul>
                 </section>
 
                 <!-- 3. ICONS -->

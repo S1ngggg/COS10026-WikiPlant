@@ -99,7 +99,7 @@ $cssVersion = 'account-paper-1';
                         id="firstName"
                         name="firstName"
                         value="<?= htmlspecialchars($enquiryValues['firstName'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                        pattern="[A-Za-z\s]+"
+                        pattern="[A-Za-z ]+"
                         maxlength="25"
                         title="Maximum 25 alphabetical characters only"
                         required
@@ -116,7 +116,7 @@ $cssVersion = 'account-paper-1';
                         id="lastName"
                         name="lastName"
                         value="<?= htmlspecialchars($enquiryValues['lastName'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                        pattern="[A-Za-z\s]+"
+                        pattern="[A-Za-z ]+"
                         maxlength="25"
                         title="Maximum 25 alphabetical characters only"
                         required

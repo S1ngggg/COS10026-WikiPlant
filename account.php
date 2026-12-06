@@ -255,7 +255,7 @@ try {
                     <label>Username<input name="username" value="<?= account_text($user['username']) ?>" maxlength="25" pattern="[A-Za-z0-9_]+" autocomplete="username" required></label>
                     <label>Email address<input type="email" name="email" value="<?= account_text($user['email']) ?>" maxlength="100" autocomplete="email" required></label>
                 </div>
-                <label>Phone number<input type="tel" name="phone" value="<?= account_text($user['phone'] ?? '') ?>" maxlength="15" autocomplete="tel"></label>
+                <label>Phone number<input type="tel" name="phone" pattern="[0-9+\(\) \-]+" value="<?= account_text($user['phone'] ?? '') ?>" maxlength="15" autocomplete="tel"></label>
                 <label>Address<textarea name="address" rows="3" maxlength="2000" autocomplete="street-address"><?= account_text($user['address'] ?? '') ?></textarea></label>
                 <label>Profile picture<input type="file" name="profile_picture" accept="image/jpeg,image/png,image/webp" aria-describedby="profile-picture-help"></label>
                 <p id="profile-picture-help" class="member-help">Optional. JPG, PNG or WebP, up to 2 MB. Leave blank to keep your current picture.</p>

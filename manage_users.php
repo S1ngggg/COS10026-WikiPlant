@@ -653,7 +653,7 @@ require 'includes/admin_sidebar.inc.php';
 
                     <div class="admin-user-field">
                         <label for="username">Username</label>
-                        <input type="text" id="username" name="username"
+                        <input type="text" id="username" name="username" pattern="[A-Za-z0-9_]+"
                             maxlength="25" required
                             placeholder="Enter username"
                             value="<?= user_escape($editUser['username'] ?? '') ?>">
@@ -688,7 +688,7 @@ require 'includes/admin_sidebar.inc.php';
                                 : 'Password' ?>
                         </label>
 
-                        <input type="password" id="password" name="password"
+                        <input type="password" id="password" name="password" minlength="8" maxlength="15" pattern="(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).{8,15}"
                             <?= $editUser ? '' : 'required' ?>
                             autocomplete="new-password"
                             placeholder="<?= $editUser ? 'Enter new password if changing' : 'Enter password' ?>">
