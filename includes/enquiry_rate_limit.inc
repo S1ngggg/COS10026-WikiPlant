@@ -1,4 +1,8 @@
 <?php
+/**
+ * File: includes\enquiry_rate_limit.inc
+ * Description: Manages enquiry rate limiting and visitor access restrictions.
+ */
 
 // Generate a consistent hash for the visitor IP.
 // Only the hash is stored in the database.
@@ -145,8 +149,9 @@ function recordEnquirySubmission(mysqli $conn, string $ipHash): bool
 function renderEnquiryBlockedPage(): void
 {
     http_response_code(429);
+    header('Cache-Control: no-store');
 
-    $pageTitle = 'Too Many Enquiries - WikiPlant';
+    $pageTitle = 'Temporary Website Restriction - WikiPlant';
     $bodyClass = 'contribution-page account-page account-enquiry';
     $cssVersion = 'account-paper-1';
 
@@ -176,13 +181,11 @@ function renderEnquiryBlockedPage(): void
                     </svg>
                 </div>
 
-                <p class="rate-limit-eyebrow">Enquiry limit reached</p>
-                <h1 id="rate-limit-title">Thanks for getting in touch.</h1>
+                <p class="rate-limit-eyebrow">Temporary website restriction</p>
+                <h1 id="rate-limit-title">Website access is temporarily restricted.</h1>
 
                 <p class="rate-limit-message">
-                    To protect WikiPlant from repeated submissions, we pause
-                    enquiries from this network after five requests in a short
-                    period.
+                    To protect WikiPlant from repeated valid enquiry submissions, access from this network is temporarily restricted.
                 </p>
 
                 <div class="rate-limit-wait" role="status">
@@ -191,13 +194,11 @@ function renderEnquiryBlockedPage(): void
                 </div>
 
                 <p class="rate-limit-help">
-                    Need plant information now? You can continue exploring the
-                    database while the enquiry form becomes available again.
+                    Normal website access will resume automatically when the restriction expires.
                 </p>
 
                 <div class="rate-limit-actions">
-                    <a href="explorer.php" class="btn btn-submit">Explore Plants</a>
-                    <a href="index.php" class="btn btn-reset">Back to Home</a>
+                    <a href="index.php" class="btn btn-reset">Try Again</a>
                 </div>
             </section>
         </main>

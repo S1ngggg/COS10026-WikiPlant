@@ -122,6 +122,10 @@ if (!preg_match('/\A[A-Za-z\s]{1,10}\z/', $username)) {
     $reject('Username must contain only letters and spaces, up to 10 characters.');
 }
 
+if (strcasecmp($username, 'Admin') === 0) {
+    $reject('Admin is reserved and cannot be used as a user username.');
+}
+
 if (!is_string($password) || $password === '') {
     $reject('Please enter a password.');
 }

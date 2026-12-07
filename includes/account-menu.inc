@@ -34,6 +34,7 @@ if (empty($_SESSION['user_id']) && empty($_SESSION['admin_id'])): ?>
             <a href="account.php?section=profile"><span aria-hidden="true">&#9998;</span><span><strong>Edit Profile</strong><small>Update your information</small></span><span aria-hidden="true">&#8250;</span></a>
             <a href="account.php?section=password"><span aria-hidden="true">&#9906;</span><span><strong>Change Password</strong><small>Account security</small></span><span aria-hidden="true">&#8250;</span></a>
             <a href="account.php?section=contributions"><span aria-hidden="true">&#9752;</span><span><strong>My Contributions</strong><small>Your plant records</small></span><span aria-hidden="true">&#8250;</span></a>
+            <a href="account.php?section=messages"><span aria-hidden="true">&#9993;</span><span><strong>My Messages</strong><small>Your enquiries, comments and replies</small></span><span aria-hidden="true">&#8250;</span></a>
             <?php endif; ?>
             <form action="logout.php" method="post"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"><button type="submit"><span aria-hidden="true">&#8618;</span> Logout</button></form>
         </div>

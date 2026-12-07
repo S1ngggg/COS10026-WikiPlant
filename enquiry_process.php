@@ -71,8 +71,8 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)
 }
 
 // Validate phone number
-if (!preg_match('/\A[0-9]{1,10}\z/', $phoneNumber)) {
-    $reject('Please enter a valid phone number.');
+if (!preg_match('/\A[0-9]{9,15}\z/', $phoneNumber)) {
+    $reject('Phone Number must contain 9-15 digits.');
 }
 
 // Validate enquiry category
@@ -118,17 +118,19 @@ try {
 }
 try {
     // Prepare SQL INSERT statement
+    $ownerUserId = isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : 0;
     $sql = "INSERT INTO `enquiry`
-        (`first_name`, `last_name`, `email`,
+        (`user_id`, `first_name`, `last_name`, `email`,
          `phone_number`, `category`, `comments`)
-        VALUES (?, ?, ?, ?, ?, ?)";
+        VALUES (NULLIF(?, 0), ?, ?, ?, ?, ?, ?)";
 
     $stmt = mysqli_prepare($conn, $sql);
 
     // Bind form data
     mysqli_stmt_bind_param(
         $stmt,
-        "ssssss",
+        "issssss",
+        $ownerUserId,
         $firstName,
         $lastName,
         $email,

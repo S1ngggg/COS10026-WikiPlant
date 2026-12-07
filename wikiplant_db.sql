@@ -77,6 +77,7 @@ CREATE TABLE IF NOT EXISTS `contribute` (
 -- Enquiry Form table 
 CREATE TABLE IF NOT EXISTS `enquiry` ( 
     `enquiry_id` INT AUTO_INCREMENT PRIMARY KEY, 
+    `user_id` INT DEFAULT NULL,
     `first_name` VARCHAR(25) NOT NULL, 
     `last_name` VARCHAR(25) NOT NULL, 
     `email` VARCHAR(100) NOT NULL, 
@@ -84,13 +85,17 @@ CREATE TABLE IF NOT EXISTS `enquiry` (
     `category` VARCHAR(50) NOT NULL, 
     `comments` TEXT NOT NULL, 
     `status` ENUM('pending', 'responded', 'closed') DEFAULT 'pending', 
-    `submitted_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
+    `submitted_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT `fk_enquiry_user`
+        FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`)
+        ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB; 
 
 -- Community comment records
 CREATE TABLE IF NOT EXISTS `comment` (
     `comment_id` INT AUTO_INCREMENT PRIMARY KEY,
     `contribute_id` INT DEFAULT NULL,
+    `user_id` INT DEFAULT NULL,
     `observation_name` VARCHAR(120) NOT NULL,
     `commenter_name` VARCHAR(80) NOT NULL,
     `comment_text` VARCHAR(500) NOT NULL,
@@ -100,7 +105,41 @@ CREATE TABLE IF NOT EXISTS `comment` (
         FOREIGN KEY (`contribute_id`)
         REFERENCES `contribute` (`contribute_id`)
         ON DELETE SET NULL
-        ON UPDATE CASCADE
+        ON UPDATE CASCADE,
+    CONSTRAINT `fk_comment_user`
+        FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`)
+        ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+-- Administrator replies are intentionally separate from the original visitor records.
+CREATE TABLE IF NOT EXISTS `enquiry_reply` (
+    `enquiry_reply_id` INT AUTO_INCREMENT PRIMARY KEY,
+    `enquiry_id` INT NOT NULL,
+    `admin_id` INT NOT NULL,
+    `reply_text` VARCHAR(1000) NOT NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY `idx_enquiry_reply_enquiry` (`enquiry_id`),
+    CONSTRAINT `fk_enquiry_reply_enquiry`
+        FOREIGN KEY (`enquiry_id`) REFERENCES `enquiry` (`enquiry_id`)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT `fk_enquiry_reply_admin`
+        FOREIGN KEY (`admin_id`) REFERENCES `admin` (`admin_id`)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS `comment_reply` (
+    `comment_reply_id` INT AUTO_INCREMENT PRIMARY KEY,
+    `comment_id` INT NOT NULL,
+    `admin_id` INT NOT NULL,
+    `reply_text` VARCHAR(1000) NOT NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY `idx_comment_reply_comment` (`comment_id`),
+    CONSTRAINT `fk_comment_reply_comment`
+        FOREIGN KEY (`comment_id`) REFERENCES `comment` (`comment_id`)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT `fk_comment_reply_admin`
+        FOREIGN KEY (`admin_id`) REFERENCES `admin` (`admin_id`)
+        ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
 -- Plants table

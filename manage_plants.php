@@ -35,7 +35,7 @@ if (isset($_GET['search']) && is_string($_GET['search'])) {
 $query = http_build_query($params, '', '&', PHP_QUERY_RFC3986);
 
 header(
-    'Location: view_contribute.php' .
+    'Location: plant_contribution_management.php' .
     ($query !== '' ? '?' . $query : ''),
     true,
     302

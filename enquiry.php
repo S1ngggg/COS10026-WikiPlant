@@ -151,8 +151,9 @@ $cssVersion = 'account-paper-1';
                         id="phoneNumber"
                         name="phoneNumber"
                         value="<?= htmlspecialchars($enquiryValues['phoneNumber'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                        pattern="\d{1,10}"
-                        maxlength="10"
+                        pattern="\d{9,15}"
+                        maxlength="15"
+                        title="9-15 digits"
                         placeholder="e.g. 0123456789"
                         required
                     >

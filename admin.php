@@ -260,7 +260,7 @@ if (!isset($_GET['table'])) {
                             <h2>Recent Contributions</h2>
                             <p>Latest five submissions</p>
                         </div>
-                        <a href="view_contribute.php">View all &rarr;</a>
+                        <a href="plant_contribution_management.php">View all &rarr;</a>
                     </div>
 
                     <?php if (!$recentContributions): ?>
@@ -311,7 +311,7 @@ $tableInput = $_GET['table'] ?? 'plant';
 $selectedTable = is_string($tableInput) ? $tableInput : '';
 
 if ($selectedTable === 'user') {
-    header('Location: view_register.php');
+    header('Location: manage_users.php');
     exit;
 }
 

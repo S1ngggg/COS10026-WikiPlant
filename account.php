@@ -12,18 +12,23 @@ function account_text(string $value): string
 }
 
 $section = $_GET['section'] ?? 'profile';
-if (!in_array($section, ['profile', 'password', 'contributions'], true)) {
+if (!in_array($section, ['profile', 'password', 'contributions', 'messages'], true)) {
     $section = 'profile';
 }
 $sections = [
     'profile' => ['Edit Profile', 'Update your information'],
     'password' => ['Change Password', 'Account security'],
     'contributions' => ['My Contributions', 'Your plant records'],
+    'messages' => ['My Messages', 'Your enquiries, comments and replies'],
 ];
 $error = '';
 $success = '';
 $user = null;
 $contributions = [];
+$enquiries = [];
+$comments = [];
+$enquiryReplies = [];
+$commentReplies = [];
 $profilePicture = 'images/default-avatar.svg';
 
 try {
@@ -60,12 +65,14 @@ try {
             foreach (['username', 'email', 'phone', 'address'] as $field) {
                 $input[$field] = is_string($_POST[$field] ?? null) ? trim($_POST[$field]) : '';
             }
-            if (!preg_match('/\A[A-Za-z0-9_]{1,25}\z/', $input['username'])) {
-                $error = 'Username must be 1-25 letters, numbers or underscores.';
+            if (!preg_match('/\A[A-Za-z ]{1,10}\z/', $input['username'])) {
+                $error = 'Username must contain only letters and spaces, up to 10 characters.';
+            } elseif (strcasecmp($input['username'], 'Admin') === 0) {
+                $error = 'Admin is reserved and cannot be used as a user username.';
             } elseif (strlen($input['email']) > 100 || !filter_var($input['email'], FILTER_VALIDATE_EMAIL)) {
                 $error = 'Please enter a valid email address (up to 100 characters).';
-            } elseif (strlen($input['phone']) > 15 || ($input['phone'] !== '' && !preg_match('/\A[0-9+() -]+\z/', $input['phone']))) {
-                $error = 'Please enter a valid phone number (up to 15 characters).';
+            } elseif ($input['phone'] !== '' && !preg_match('/\A[0-9]{9,15}\z/', $input['phone'])) {
+                $error = 'Phone number must contain 9-15 digits.';
             } elseif (strlen($input['address']) > 2000) {
                 $error = 'Address must be no more than 2000 bytes.';
             } else {
@@ -206,6 +213,70 @@ try {
 
         mysqli_stmt_close($contributionStmt);
     }
+
+    if ($section === 'messages') {
+        $enquiryStmt = mysqli_prepare(
+            $conn,
+            'SELECT enquiry_id, category, comments, status, submitted_at
+             FROM `enquiry` WHERE user_id = ? ORDER BY submitted_at DESC'
+        );
+        if (!$enquiryStmt) throw new RuntimeException('Unable to prepare enquiries query.');
+        mysqli_stmt_bind_param($enquiryStmt, 'i', $userId);
+        if (!mysqli_stmt_execute($enquiryStmt)) throw new RuntimeException('Unable to load enquiries.');
+        $enquiryResult = mysqli_stmt_get_result($enquiryStmt);
+        while ($row = mysqli_fetch_assoc($enquiryResult)) {
+            $enquiries[] = $row;
+        }
+        mysqli_stmt_close($enquiryStmt);
+
+        $commentStmt = mysqli_prepare(
+            $conn,
+            'SELECT comment_id, observation_name, commenter_name, comment_text, created_at
+             FROM `comment` WHERE user_id = ? ORDER BY created_at DESC'
+        );
+        if (!$commentStmt) throw new RuntimeException('Unable to prepare comments query.');
+        mysqli_stmt_bind_param($commentStmt, 'i', $userId);
+        if (!mysqli_stmt_execute($commentStmt)) throw new RuntimeException('Unable to load comments.');
+        $commentResult = mysqli_stmt_get_result($commentStmt);
+        while ($row = mysqli_fetch_assoc($commentResult)) {
+            $comments[] = $row;
+        }
+        mysqli_stmt_close($commentStmt);
+
+        $replyStmt = mysqli_prepare(
+            $conn,
+            'SELECT r.enquiry_id, r.reply_text, r.created_at, a.username
+             FROM `enquiry_reply` r
+             INNER JOIN `enquiry` e ON e.enquiry_id = r.enquiry_id
+             INNER JOIN `admin` a ON a.admin_id = r.admin_id
+             WHERE e.user_id = ? ORDER BY r.created_at ASC, r.enquiry_reply_id ASC'
+        );
+        if (!$replyStmt) throw new RuntimeException('Unable to prepare enquiry replies query.');
+        mysqli_stmt_bind_param($replyStmt, 'i', $userId);
+        if (!mysqli_stmt_execute($replyStmt)) throw new RuntimeException('Unable to load enquiry replies.');
+        $replyResult = mysqli_stmt_get_result($replyStmt);
+        while ($row = mysqli_fetch_assoc($replyResult)) {
+            $enquiryReplies[(int) $row['enquiry_id']][] = $row;
+        }
+        mysqli_stmt_close($replyStmt);
+
+        $replyStmt = mysqli_prepare(
+            $conn,
+            'SELECT r.comment_id, r.reply_text, r.created_at, a.username
+             FROM `comment_reply` r
+             INNER JOIN `comment` c ON c.comment_id = r.comment_id
+             INNER JOIN `admin` a ON a.admin_id = r.admin_id
+             WHERE c.user_id = ? ORDER BY r.created_at ASC, r.comment_reply_id ASC'
+        );
+        if (!$replyStmt) throw new RuntimeException('Unable to prepare comment replies query.');
+        mysqli_stmt_bind_param($replyStmt, 'i', $userId);
+        if (!mysqli_stmt_execute($replyStmt)) throw new RuntimeException('Unable to load comment replies.');
+        $replyResult = mysqli_stmt_get_result($replyStmt);
+        while ($row = mysqli_fetch_assoc($replyResult)) {
+            $commentReplies[(int) $row['comment_id']][] = $row;
+        }
+        mysqli_stmt_close($replyStmt);
+    }
     mysqli_close($conn);
 } catch (Throwable $exception) {
     error_log('Account error: ' . $exception->getMessage());
@@ -253,10 +324,10 @@ try {
             <form method="post" action="account.php?section=profile" enctype="multipart/form-data" class="member-form">
                 <input type="hidden" name="csrf_token" value="<?= account_text($_SESSION['csrf_token']) ?>">
                 <div class="member-field-pair">
-                    <label>Username<input name="username" value="<?= account_text($user['username']) ?>" maxlength="25" pattern="[A-Za-z0-9_]+" autocomplete="username" required></label>
+                    <label>Username<input name="username" value="<?= account_text($user['username']) ?>" maxlength="10" pattern="[A-Za-z ]+" title="Letters and spaces only, up to 10 characters" autocomplete="username" required></label>
                     <label>Email address<input type="email" name="email" value="<?= account_text($user['email']) ?>" maxlength="100" autocomplete="email" required></label>
                 </div>
-                <label>Phone number<input type="tel" name="phone" pattern="[0-9+\(\) \-]+" value="<?= account_text($user['phone'] ?? '') ?>" maxlength="15" autocomplete="tel"></label>
+                <label>Phone number<input type="tel" name="phone" pattern="[0-9]{9,15}" title="9-15 digits" value="<?= account_text($user['phone'] ?? '') ?>" maxlength="15" autocomplete="tel"></label>
                 <label>Address<textarea name="address" rows="3" maxlength="2000" autocomplete="street-address"><?= account_text($user['address'] ?? '') ?></textarea></label>
                 <label>Profile picture<input type="file" name="profile_picture" accept="image/jpeg,image/png,image/webp" aria-describedby="profile-picture-help"></label>
                 <p id="profile-picture-help" class="member-help">Optional. JPG, PNG or WebP, up to 2 MB. Leave blank to keep your current picture.</p>
@@ -327,6 +398,49 @@ try {
         </div>
 
     <?php endif; ?>
+
+            <?php elseif ($user && $section === 'messages'): ?>
+            <p class="member-section-copy">Only enquiries and comments submitted while you were logged in appear here. Your enquiries remain private.</p>
+
+            <div class="member-message-group">
+                <h3>My Enquiries</h3>
+                <?php if (empty($enquiries)): ?>
+                    <p class="member-help">You have not submitted any enquiries while logged in yet.</p>
+                <?php else: ?>
+                    <div class="member-contributions-list">
+                    <?php foreach ($enquiries as $enquiry): ?>
+                        <article class="member-contribution-item">
+                            <h4><?= account_text(ucfirst($enquiry['category'])) ?> enquiry</h4>
+                            <p><?= nl2br(account_text($enquiry['comments'])) ?></p>
+                            <p><strong>Submitted:</strong> <?= account_text($enquiry['submitted_at']) ?> · <strong>Status:</strong> <?= account_text(ucfirst($enquiry['status'])) ?></p>
+                            <?php foreach ($enquiryReplies[(int) $enquiry['enquiry_id']] ?? [] as $reply): ?>
+                                <div class="member-admin-reply"><strong>Admin <?= account_text($reply['username']) ?></strong><span><?= account_text($reply['created_at']) ?></span><p><?= nl2br(account_text($reply['reply_text'])) ?></p></div>
+                            <?php endforeach; ?>
+                        </article>
+                    <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <div class="member-message-group">
+                <h3>My Comments</h3>
+                <?php if (empty($comments)): ?>
+                    <p class="member-help">You have not submitted any comments while logged in yet.</p>
+                <?php else: ?>
+                    <div class="member-contributions-list">
+                    <?php foreach ($comments as $comment): ?>
+                        <article class="member-contribution-item">
+                            <h4><?= account_text($comment['observation_name']) ?></h4>
+                            <p><?= nl2br(account_text($comment['comment_text'])) ?></p>
+                            <p><strong>Submitted:</strong> <?= account_text($comment['created_at']) ?></p>
+                            <?php foreach ($commentReplies[(int) $comment['comment_id']] ?? [] as $reply): ?>
+                                <div class="member-admin-reply"><strong>Admin <?= account_text($reply['username']) ?></strong><span><?= account_text($reply['created_at']) ?></span><p><?= nl2br(account_text($reply['reply_text'])) ?></p></div>
+                            <?php endforeach; ?>
+                        </article>
+                    <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
 
 <?php endif; ?>
     </div>
