@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
     } elseif (mb_strlen($searchTerm) > 100) {
         $searchError = 'Search term is too long.';
     } else {
-        $keyword = '%' . $searchTerm . '%';
+        $keyword = '%' . addcslashes($searchTerm, "\\%_") . '%
 
         $sql = "SELECT plant_id, scientific_name,
                        COALESCE(NULLIF(common_name, ''), plant_name) AS common_name,
