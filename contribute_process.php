@@ -2,6 +2,7 @@
 /** Validates and processes plant contribution submissions. */
 
 require_once __DIR__ . '/includes/session.php';
+requireActiveMemberSession();
 
 // Require authentication before processing contributions.
 if (empty($_SESSION['user_id'])) {

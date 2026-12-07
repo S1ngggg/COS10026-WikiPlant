@@ -69,11 +69,11 @@ foreach ($values as $label => $value) {
     }
 }
 
-if (!preg_match('/\A[A-Za-z\s]{1,25}\z/', $firstName)) {
+if (!preg_match('/\A[A-Za-z ]{1,25}\z/', $firstName)) {
     $reject('First Name must contain only letters and spaces, up to 25 characters.');
 }
 
-if (!preg_match('/\A[A-Za-z\s]{1,25}\z/', $lastName)) {
+if (!preg_match('/\A[A-Za-z ]{1,25}\z/', $lastName)) {
     $reject('Last Name must contain only letters and spaces, up to 25 characters.');
 }
 
@@ -118,7 +118,7 @@ if (!preg_match('/\A[0-9]{5}\z/', $postcode)) {
     $reject('Postcode must contain exactly 5 digits.');
 }
 
-if (!preg_match('/\A[A-Za-z\s]{1,10}\z/', $username)) {
+if (!preg_match('/\A[A-Za-z ]{1,10}\z/', $username)) {
     $reject('Username must contain only letters and spaces, up to 10 characters.');
 }
 

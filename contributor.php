@@ -1,6 +1,7 @@
 <?php
 /** Displays community observations and records visitor comments. */
 require_once __DIR__ . '/includes/session.php';
+requireActiveMemberSession();
 require_once __DIR__ . '/includes/db_connect.inc';
 
 function contributor_escape($value): string

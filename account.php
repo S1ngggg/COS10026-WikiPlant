@@ -11,6 +11,29 @@ function account_text(string $value): string
     return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
 
+function account_delete_profile_picture_if_unused(mysqli $conn, string $picturePath): void
+{
+    if (!isCustomProfilePicturePath($picturePath)) return;
+    $stmt = null;
+    try {
+        $stmt = mysqli_prepare($conn, 'SELECT (SELECT COUNT(*) FROM `user` WHERE profile_picture = ?) + (SELECT COUNT(*) FROM `register` WHERE profile_picture = ?)');
+        if (!$stmt || !mysqli_stmt_bind_param($stmt, 'ss', $picturePath, $picturePath) || !mysqli_stmt_execute($stmt)) {
+            throw new RuntimeException('Unable to check profile-picture references.');
+        }
+        if (!mysqli_stmt_bind_result($stmt, $references) || !mysqli_stmt_fetch($stmt)) {
+            throw new RuntimeException('Unable to read profile-picture references.');
+        }
+        if ((int) $references === 0) {
+            $file = __DIR__ . '/' . $picturePath;
+            if (is_file($file) && !unlink($file)) error_log('Unable to remove unused profile picture: ' . $picturePath);
+        }
+    } catch (Throwable $exception) {
+        error_log('Profile picture cleanup skipped: ' . $exception->getMessage());
+    } finally {
+        if ($stmt instanceof mysqli_stmt) mysqli_stmt_close($stmt);
+    }
+}
+
 $section = $_GET['section'] ?? 'profile';
 if (!in_array($section, ['profile', 'password', 'contributions', 'messages'], true)) {
     $section = 'profile';
@@ -30,6 +53,7 @@ $comments = [];
 $enquiryReplies = [];
 $commentReplies = [];
 $profilePicture = 'images/default-avatar.svg';
+$uploadedProfilePath = '';
 
 try {
     require __DIR__ . '/includes/db_connect.inc';
@@ -73,8 +97,8 @@ try {
                 $error = 'Please enter a valid email address (up to 100 characters).';
             } elseif ($input['phone'] !== '' && !preg_match('/\A[0-9]{9,15}\z/', $input['phone'])) {
                 $error = 'Phone number must contain 9-15 digits.';
-            } elseif (strlen($input['address']) > 2000) {
-                $error = 'Address must be no more than 2000 bytes.';
+            } elseif (mb_strlen($input['address'], 'UTF-8') > 2000) {
+                $error = 'Address must be no more than 2000 characters.';
             } else {
                 $stmt = mysqli_prepare($conn, 'SELECT user_id FROM `user` WHERE (username = ? OR email = ?) AND user_id <> ? LIMIT 1');
                 if (!$stmt) throw new RuntimeException('Unable to prepare duplicate check.');
@@ -127,11 +151,10 @@ try {
                     mysqli_stmt_bind_param($stmt, 'sssssi', $input['username'], $input['email'], $input['phone'], $input['address'], $newProfilePicture, $userId);
                     if (!mysqli_stmt_execute($stmt)) throw new RuntimeException('Unable to update profile.');
                     mysqli_stmt_close($stmt);
-                    if ($uploadedProfilePath !== '' && $oldProfilePath !== 'images/default-avatar.svg') {
-                        $oldFile = __DIR__ . '/' . $oldProfilePath;
-                        if (is_file($oldFile)) {
-                            unlink($oldFile);
-                        }
+                    // The database now owns the new upload; do not remove it in the error handler.
+                    $uploadedProfilePath = '';
+                    if ($newProfilePicture !== $oldProfilePath) {
+                        account_delete_profile_picture_if_unused($conn, $oldProfilePath);
                     }
                     $_SESSION['username'] = $input['username'];
                     $_SESSION['profile_picture'] = $newProfilePicture;
@@ -279,6 +302,9 @@ try {
     }
     mysqli_close($conn);
 } catch (Throwable $exception) {
+    if ($uploadedProfilePath !== '' && is_file($uploadedProfilePath)) {
+        unlink($uploadedProfilePath);
+    }
     error_log('Account error: ' . $exception->getMessage());
     http_response_code(500);
     $error = 'Your account could not be loaded or saved. Please try again later.';

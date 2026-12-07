@@ -179,6 +179,26 @@ function plant_delete_old_photo(string $photoPath): void
     }
 }
 
+function plant_delete_photo_if_unused(mysqli $conn, string $photoPath): void
+{
+    if (preg_match('#\Aimages/plants/[a-f0-9]{32}\.(?:jpg|png|webp)\z#i', $photoPath) !== 1) return;
+    $stmt = null;
+    try {
+        $stmt = mysqli_prepare($conn, 'SELECT (SELECT COUNT(*) FROM `plant` WHERE photo_path = ?) + (SELECT COUNT(*) FROM `contribute` WHERE photo_path = ?)');
+        if (!$stmt || !mysqli_stmt_bind_param($stmt, 'ss', $photoPath, $photoPath) || !mysqli_stmt_execute($stmt)) {
+            throw new RuntimeException('Unable to check plant photo references.');
+        }
+        if (!mysqli_stmt_bind_result($stmt, $references) || !mysqli_stmt_fetch($stmt)) {
+            throw new RuntimeException('Unable to read plant photo references.');
+        }
+        if ((int) $references === 0) plant_delete_old_photo($photoPath);
+    } catch (Throwable $exception) {
+        error_log('Plant photo cleanup skipped: ' . $exception->getMessage());
+    } finally {
+        if ($stmt instanceof mysqli_stmt) mysqli_stmt_close($stmt);
+    }
+}
+
 // Redirect after successful operations.
 function plant_management_url(): string
 {
@@ -213,6 +233,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $action = $_POST['action'] ?? '';
     $transactionActive = false;
+    $newPlantPhotoPath = '';
 
     try {
 
@@ -224,7 +245,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 FILTER_VALIDATE_INT
             );
 
-            $status = trim((string)($_POST['status'] ?? ''));
+            $status = plant_post_string('status');
 
             if (!$contributionId || $contributionId < 1) {
                 throw new RuntimeException('Invalid contribution ID.');
@@ -478,6 +499,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($photoPath === '') {
                 throw new RuntimeException('Please upload a plant photo.');
             }
+            $newPlantPhotoPath = $photoPath;
 
             if (strlen($photoPath) > 255) {
                 throw new RuntimeException('Invalid plant photo path.');
@@ -680,6 +702,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Keep the existing photo when no new photo is uploaded.
             $photoPath = plant_handle_plant_photo($currentPhoto);
+            if ($photoPath !== $currentPhoto) {
+                $newPlantPhotoPath = $photoPath;
+            }
 
             if (strlen($photoPath) > 255) {
                 throw new RuntimeException('Invalid plant photo path.');
@@ -756,6 +781,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $transactionActive = false;
+
+            if ($photoPath !== $currentPhoto) {
+                plant_delete_photo_if_unused($conn, $currentPhoto);
+            }
 
             $_SESSION['plant_management_message'] =
                 'Plant updated successfully.';
@@ -849,6 +878,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $transactionActive = false;
 
+            plant_delete_photo_if_unused($conn, (string) $deletedPhotoPath);
+
             $_SESSION['plant_management_message'] =
                 'Plant deleted successfully.';
 
@@ -864,6 +895,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!empty($transactionActive)) {
             mysqli_rollback($conn);
             $transactionActive = false;
+        }
+        if ($newPlantPhotoPath !== '') {
+            plant_delete_photo_if_unused($conn, $newPlantPhotoPath);
         }
 
         error_log(
@@ -947,7 +981,8 @@ if (isset($_GET['edit'])) {
 }
 
 // Search plants.
-$search = trim((string)($_GET['search'] ?? ''));
+$searchInput = $_GET['search'] ?? '';
+$search = is_string($searchInput) ? trim($searchInput) : '';
 
 $plants = [];
 

@@ -53,6 +53,15 @@ function user_management_url(): string {
     return defined('WIKIPLANT_EMBEDDED_USER_MANAGEMENT') ? 'admin.php?table=user' : 'manage_users.php';
 }
 
+function user_post_string(string $key): string
+{
+    $value = $_POST[$key] ?? '';
+    if (!is_string($value)) {
+        throw new RuntimeException('Invalid form input.');
+    }
+    return trim($value);
+}
+
 function redirect_users(): void
 {
     header('Location: ' . user_management_url());
@@ -87,10 +96,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // CREATE USER
         if ($action === 'create') {
 
-            $username = trim((string)($_POST['username'] ?? ''));
-            $email = trim((string)($_POST['email'] ?? ''));
-            $phone = trim((string)($_POST['phone'] ?? ''));
-            $address = trim((string)($_POST['address'] ?? ''));
+            $username = user_post_string('username');
+            $email = user_post_string('email');
+            $phone = user_post_string('phone');
+            $address = user_post_string('address');
             $password = $_POST['password'] ?? '';
 
             if (
@@ -116,6 +125,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($phone !== '' && !preg_match('/\A[0-9]{9,15}\z/', $phone)) {
                 throw new RuntimeException('Phone number must contain 9-15 digits.');
+            }
+            if (mb_strlen($address, 'UTF-8') > 2000) {
+                throw new RuntimeException('Address must be no more than 2000 characters.');
             }
 
             $profileUpload = $_FILES['profile_picture'] ?? null;
@@ -227,10 +239,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         elseif ($action === 'update') {
 
             $userId = filter_var($_POST['user_id'] ?? null, FILTER_VALIDATE_INT);
-            $username = trim((string)($_POST['username'] ?? ''));
-            $email = trim((string)($_POST['email'] ?? ''));
-            $phone = trim((string)($_POST['phone'] ?? ''));
-            $address = trim((string)($_POST['address'] ?? ''));
+            $username = user_post_string('username');
+            $email = user_post_string('email');
+            $phone = user_post_string('phone');
+            $address = user_post_string('address');
             $password = $_POST['password'] ?? '';
 
             if (!$userId || $userId < 1) {
@@ -255,6 +267,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($phone !== '' && !preg_match('/\A[0-9]{9,15}\z/', $phone)) {
                 throw new RuntimeException('Phone number must contain 9-15 digits.');
+            }
+            if (mb_strlen($address, 'UTF-8') > 2000) {
+                throw new RuntimeException('Address must be no more than 2000 characters.');
             }
 
             if ($password !== '') {
@@ -585,9 +600,7 @@ mysqli_close($conn);
 
     
     <?php
-$adminSidebarActive = (defined('WIKIPLANT_EMBEDDED_USER_MANAGEMENT') || defined('WIKIPLANT_VIEW_REGISTER'))
-    ? 'user'
-    : 'manage-users';
+$adminSidebarActive = 'user';
 $adminSidebarMode = 'database';
 require 'includes/admin_sidebar.inc';
 ?>
@@ -684,7 +697,7 @@ require 'includes/admin_sidebar.inc';
 
                     <div class="admin-user-field admin-user-address">
                         <label for="address">Address</label>
-                        <textarea id="address" name="address" rows="3"
+                        <textarea id="address" name="address" rows="3" maxlength="2000"
                             placeholder="Enter residential address"><?= user_escape($editUser['address'] ?? '') ?></textarea>
                     </div>
 

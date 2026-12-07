@@ -19,6 +19,8 @@ function admin_log_activity(
     string $description
 ): bool {
 
+    $length = static fn (string $value): int => mb_strlen($value, 'UTF-8');
+
     $adminUsername = trim($adminUsername);
     $module = trim($module);
     $action = trim($action);
@@ -27,13 +29,13 @@ function admin_log_activity(
     if (
         $adminId < 1 ||
         $adminUsername === '' ||
-        strlen($adminUsername) > 50 ||
+        $length($adminUsername) > 50 ||
         $module === '' ||
-        strlen($module) > 40 ||
+        $length($module) > 40 ||
         $action === '' ||
-        strlen($action) > 40 ||
+        $length($action) > 40 ||
         $description === '' ||
-        strlen($description) > 255
+        $length($description) > 255
     ) {
         throw new RuntimeException('Invalid activity log data.');
     }
@@ -42,7 +44,7 @@ function admin_log_activity(
         $targetType !== null &&
         (
             trim($targetType) === '' ||
-            strlen(trim($targetType)) > 40
+            $length(trim($targetType)) > 40
         )
     ) {
         throw new RuntimeException('Invalid activity target type.');

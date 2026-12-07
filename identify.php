@@ -1,6 +1,7 @@
 <?php
 /** Provides authenticated plant identification and search. */
 require_once __DIR__ . '/includes/session.php';
+requireActiveMemberSession();
 // Plant identification is available to every authenticated WikiPlant account.
 // Management permissions remain restricted to administrators on their own pages.
 if (empty($_SESSION['user_id']) && empty($_SESSION['admin_id'])) {
