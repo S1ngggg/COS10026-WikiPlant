@@ -10,6 +10,7 @@ if (empty($_SESSION['user_id']) && empty($_SESSION['admin_id'])) {
 }
 
 require_once __DIR__ . '/includes/db_connect.inc';
+require_once __DIR__ . '/includes/explorer_catalog.inc';
 
 $pageTitle = "Identify - WikiPlant";
 $bodyClass = "identify-page";
@@ -32,71 +33,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['plant_search'])) {
     } elseif (mb_strlen($searchTerm) > 100) {
         $searchError = 'Search term is too long.';
     } else {
-        $keyword = '%' . addcslashes($searchTerm, "\\%_") . '%
-
-        $sql = "SELECT plant_id, scientific_name,
-                       COALESCE(NULLIF(common_name, ''), plant_name) AS common_name,
-                       family, genus,
-                       COALESCE(NULLIF(description, ''), comments) AS description,
-                       photo_path, plant_category, other_category,
-                       COALESCE(NULLIF(comments, ''), description) AS comments
-                FROM plant
-                WHERE scientific_name LIKE ?
-                   OR common_name LIKE ?
-                   OR plant_name LIKE ?
-                   OR family LIKE ?
-                   OR genus LIKE ?
-                ORDER BY common_name ASC
-                LIMIT 30";
-
-        $stmt = mysqli_prepare($conn, $sql);
-
-        if ($stmt) {
-            mysqli_stmt_bind_param(
-                $stmt,
-                'sssss',
-                $keyword,
-                $keyword,
-                $keyword,
-                $keyword,
-                $keyword
-            );
-
-            if (mysqli_stmt_execute($stmt)) {
-                mysqli_stmt_bind_result(
-                    $stmt,
-                    $plantId,
-                    $scientificName,
-                    $commonName,
-                    $family,
-                    $genus,
-                    $description,
-                    $photoPath,
-                    $plantCategory,
-                    $otherCategory,
-                    $comments
-                );
-
-                while (mysqli_stmt_fetch($stmt)) {
-                    $plants[] = [
-                        'plant_id' => $plantId,
-                        'scientific_name' => $scientificName,
-                        'common_name' => $commonName,
-                        'family' => $family,
-                        'genus' => $genus,
-                        'description' => $description,
-                        'photo_path' => $photoPath,
-                        'plant_category' => $plantCategory,
-                        'other_category' => $otherCategory,
-                        'comments' => $comments
-                    ];
-                }
-            } else {
-                $searchError = 'Unable to search plants. Please try again.';
-            }
-
-            mysqli_stmt_close($stmt);
-        } else {
+        try {
+            $plants = explorer_catalog_search($conn, $searchTerm);
+        } catch (Throwable $exception) {
+            error_log('Identify plant search error: ' . $exception->getMessage());
             $searchError = 'Unable to prepare plant search.';
         }
     }

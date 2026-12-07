@@ -1,10 +1,23 @@
 <?php
 /** Displays the WikiPlant botanical browsing index. */
 require_once __DIR__ . '/includes/session.php';
+require_once __DIR__ . '/includes/db_connect.inc';
+require_once __DIR__ . '/includes/explorer_catalog.inc';
 
 $pageTitle = 'Explore - WikiPlant';
 $bodyClass = 'explorer-page';
-$cssVersion = 'explorer-search-1';
+$cssVersion = 'catalog-db-1';
+$catalogCounts = ['families' => 0, 'genera' => 0, 'plants' => 0];
+
+try {
+    $catalogCounts = explorer_catalog_count(explorer_catalog_load($conn));
+} catch (Throwable $exception) {
+    error_log('Explore index catalogue error: ' . $exception->getMessage());
+} finally {
+    if (isset($conn) && $conn instanceof mysqli) {
+        mysqli_close($conn);
+    }
+}
 
 function explorer_escape($value): string
 {
@@ -53,8 +66,8 @@ function explorer_escape($value): string
             <h1>Explorer</h1>
 
             <p>
-                Explore the WikiPlant collection by family, genus or species.
-                Use Identify to search the plant database.
+                Explore <?= $catalogCounts['plants'] ?> plant record<?= $catalogCounts['plants'] === 1 ? '' : 's' ?> in the live WikiPlant collection by family, genus or species.
+                Use Identify to search the same plant database.
             </p>
 
             <p class="fam-common">
@@ -78,9 +91,7 @@ function explorer_escape($value): string
                 <h2>By family</h2>
 
                 <p>
-                    Browse plants according to their botanical family.
-                    Explore family descriptions and the genera classified
-                    under each family.
+                    Browse <?= $catalogCounts['families'] ?> botanical famil<?= $catalogCounts['families'] === 1 ? 'y' : 'ies' ?> currently stored in the database.
                 </p>
 
                 <a class="btn btn-outline" href="explorer-family.php">
@@ -96,8 +107,7 @@ function explorer_escape($value): string
                 <h2>By genus</h2>
 
                 <p>
-                    Explore genera grouped under their respective families
-                    and discover the species recorded within each genus.
+                    Explore <?= $catalogCounts['genera'] ?> genera grouped under their respective families.
                 </p>
 
                 <a class="btn btn-outline" href="explorer-genus.php">
@@ -113,8 +123,7 @@ function explorer_escape($value): string
                 <h2>By species</h2>
 
                 <p>
-                    View individual plant records, including their
-                    classification, descriptions and botanical information.
+                    View <?= $catalogCounts['plants'] ?> individual records, including their classification, photographs and descriptions.
                 </p>
 
                 <a class="btn btn-outline" href="explorer-species.php">
