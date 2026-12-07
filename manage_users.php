@@ -403,6 +403,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('User not found.');
             }
 
+            // Keep the public Contributor page in sync with account deletion.
+            // The contribution rows are retained as admin audit history, but are
+            // no longer public once their owner account has been deleted.
+            $detachPlants = mysqli_prepare(
+                $conn,
+                "UPDATE plant p
+                 JOIN contribute c
+                 ON p.source_contribute_id = c.contribute_id
+                 SET p.source_contribute_id = NULL
+                 WHERE c.user_id = ? AND c.status = 'approved'"
+            );
+
+            if (!$detachPlants) {
+                throw new RuntimeException('Unable to prepare plant update.');
+            }
+
+            mysqli_stmt_bind_param($detachPlants, 'i', $userId);
+
+            if (!mysqli_stmt_execute($detachPlants)) {
+                throw new RuntimeException('Unable to detach plants.');
+            }
+
+            mysqli_stmt_close($detachPlants);
+
+            $removeContributions = mysqli_prepare(
+                $conn,
+                "UPDATE `contribute`
+                 SET status = 'removed'
+                 WHERE user_id = ? AND status = 'approved'"
+            );
+
+            if (!$removeContributions) {
+                throw new RuntimeException('Unable to prepare contribution removal.');
+            }
+
+            mysqli_stmt_bind_param($removeContributions, 'i', $userId);
+            if (!mysqli_stmt_execute($removeContributions)) {
+                mysqli_stmt_close($removeContributions);
+                throw new RuntimeException('Unable to remove user contributions.');
+            }
+            mysqli_stmt_close($removeContributions);
+
             $stmt = mysqli_prepare(
                 $conn,
                 'DELETE FROM `user` WHERE user_id = ?'

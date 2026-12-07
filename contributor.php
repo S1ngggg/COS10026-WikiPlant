@@ -10,36 +10,117 @@ function contributor_escape($value): string
 }
 
 $commentError = '';
-$commentSuccess = isset($_GET['comment']) && $_GET['comment'] === 'sent';
+$commentSuccess = isset($_GET['comment'])
+    && $_GET['comment'] === 'sent';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_comment') {
+$commentUserId = (int) ($_SESSION['user_id'] ?? 0);
+$canComment = $commentUserId > 0
+    && empty($_SESSION['admin_id']);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && ($_POST['action'] ?? '') === 'save_comment') {
+
     $token = $_POST['csrf_token'] ?? '';
-    $name = is_string($_POST['commenter_name'] ?? null) ? trim($_POST['commenter_name']) : '';
-    $comment = is_string($_POST['comment_text'] ?? null) ? trim($_POST['comment_text']) : '';
-    $observation = is_string($_POST['observation_name'] ?? null) ? trim($_POST['observation_name']) : '';
-    $rawContributionId = $_POST['contribute_id'] ?? '';
-    $contributionId = is_string($rawContributionId) ? filter_var($rawContributionId, FILTER_VALIDATE_INT) : false;
 
-    if (!is_string($token) || !hash_equals($_SESSION['csrf_token'], $token)) {
+    $comment = is_string($_POST['comment_text'] ?? null)
+        ? trim($_POST['comment_text']) : '';
+
+    $contributionId = filter_var(
+        $_POST['contribute_id'] ?? '',
+        FILTER_VALIDATE_INT
+    );
+
+    if (!$canComment) {
+        $commentError = 'Please log in as a member to post a comment.';
+    } elseif (!is_string($token)
+        || !hash_equals($_SESSION['csrf_token'], $token)) {
         $commentError = 'Your form session has expired. Please try again.';
-    } elseif (!preg_match("/\\A[\\p{L}][\\p{L} .'-]{1,79}\\z/u", $name)) {
-        $commentError = 'Please enter a valid name.';
-    } elseif (!mb_check_encoding($comment, 'UTF-8') || mb_strlen($comment, 'UTF-8') < 2 || mb_strlen($comment, 'UTF-8') > 500) {
+    } elseif (!mb_check_encoding($comment, 'UTF-8')
+        || mb_strlen($comment, 'UTF-8') < 2
+        || mb_strlen($comment, 'UTF-8') > 500) {
         $commentError = 'A comment must contain between 2 and 500 characters.';
     } elseif ($contributionId === false || $contributionId < 1) {
         $commentError = 'The selected observation is invalid.';
     } else {
-        $contributionId = ($contributionId !== false && $contributionId > 0) ? $contributionId : 0;
-        $ownerUserId = isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : 0;
+        $commentTransaction = false;
+
         try {
+            // Serialize comment submissions for this account.
+            if (!mysqli_begin_transaction($conn)) {
+                throw new RuntimeException('Unable to start transaction.');
+            }
+
+            $commentTransaction = true;
+
+            $lockStmt = mysqli_prepare(
+                $conn,
+                "SELECT user_id FROM `user`
+                 WHERE user_id = ? FOR UPDATE"
+            );
+
+            try {
+                mysqli_stmt_bind_param($lockStmt, 'i', $commentUserId);
+
+                if (!mysqli_stmt_execute($lockStmt)) {
+                    throw new RuntimeException('Account check failed.');
+                }
+
+                $lockResult = mysqli_stmt_get_result($lockStmt);
+
+                if (!$lockResult || mysqli_num_rows($lockResult) !== 1) {
+                    throw new DomainException('Please log in again.');
+                }
+
+            } finally {
+                mysqli_stmt_close($lockStmt);
+            }
+
+            // Allow at most three comments per rolling minute.
+            $rateStmt = mysqli_prepare(
+                $conn,
+                "SELECT COUNT(*) AS total
+                 FROM `comment`
+                 WHERE user_id = ?
+                 AND created_at > NOW() - INTERVAL 60 SECOND"
+            );
+
+            try {
+                mysqli_stmt_bind_param($rateStmt, 'i', $commentUserId);
+
+                if (!mysqli_stmt_execute($rateStmt)) {
+                    throw new RuntimeException('Rate check failed.');
+                }
+
+                $rateResult = mysqli_stmt_get_result($rateStmt);
+
+                if (!$rateResult) {
+                    throw new RuntimeException('Rate check failed.');
+                }
+
+                $rateRow = mysqli_fetch_assoc($rateResult);
+
+                if ((int) $rateRow['total'] >= 3) {
+                    throw new DomainException(
+                        'You are posting comments too quickly. Please try again shortly.'
+                    );
+                }
+
+            } finally {
+                mysqli_stmt_close($rateStmt);
+            }
+
+            // Use the authenticated account instead of a submitted name.
             $stmt = mysqli_prepare(
                 $conn,
                 "INSERT INTO `comment`
-    (`contribute_id`, `user_id`, `observation_name`,
-     `commenter_name`, `comment_text`)
- SELECT contribute_id, NULLIF(?, 0), plant_name, ?, ?
- FROM `contribute`
- WHERE contribute_id = ? AND status = 'approved'"
+                (`contribute_id`, `user_id`, `observation_name`,
+                 `commenter_name`, `comment_text`, `moderation_status`)
+                 SELECT c.contribute_id, u.user_id, c.plant_name,
+                        u.username, ?, 'pending'
+                 FROM `contribute` c
+                 INNER JOIN `user` u ON u.user_id = ?
+                 WHERE c.contribute_id = ?
+                   AND c.status = 'approved'"
             );
 
             if (!$stmt) {
@@ -47,8 +128,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
             }
 
             try {
-                if (!mysqli_stmt_bind_param($stmt, 'issi', $ownerUserId, $name, $comment, $contributionId)
-                    || !mysqli_stmt_execute($stmt)
+                mysqli_stmt_bind_param(
+                    $stmt,
+                    'sii',
+                    $comment,
+                    $commentUserId,
+                    $contributionId
+                );
+
+                if (!mysqli_stmt_execute($stmt)
                     || mysqli_stmt_affected_rows($stmt) !== 1) {
                     throw new RuntimeException('Unable to save comment.');
                 }
@@ -56,15 +144,97 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
                 mysqli_stmt_close($stmt);
             }
 
+            if (!mysqli_commit($conn)) {
+                throw new RuntimeException('Unable to save transaction.');
+            }
+
+            $commentTransaction = false;
+
             header('Location: contributor.php?comment=sent#recent-observations');
             exit;
-
         } catch (Throwable $exception) {
-            error_log('Comment submission failed: ' . $exception->getMessage());
-            $commentError = 'We could not save your comment. Please refresh the page and try again.';
+            if ($commentTransaction) {
+                mysqli_rollback($conn);
+            }
+
+            if ($exception instanceof DomainException) {
+                $commentError = $exception->getMessage();
+            } else {
+                error_log('Comment submission failed: ' . $exception->getMessage());
+                $commentError = 'We could not save your comment. Please try again.';
+            }
         }
     }
 }
+
+/** Allow members to withdraw only their own community comments. */
+$commentRemoved = !empty($_SESSION['community_comment_removed']);
+unset($_SESSION['community_comment_removed']);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && ($_POST['action'] ?? '') === 'withdraw_comment') {
+
+    $token = $_POST['csrf_token'] ?? null;
+    $sessionToken = $_SESSION['csrf_token'] ?? null;
+
+    $commentId = filter_var(
+        $_POST['comment_id'] ?? '',
+        FILTER_VALIDATE_INT
+    );
+
+    if (!$canComment) {
+        $commentError = 'Please log in to manage your comments.';
+    } elseif (!is_string($token)
+        || !is_string($sessionToken)
+        || !hash_equals($sessionToken, $token)) {
+        $commentError = 'Your form session has expired.';
+    } elseif ($commentId === false || $commentId < 1) {
+        $commentError = 'Invalid comment.';
+    } else {
+        try {
+            $stmt = mysqli_prepare(
+                $conn,
+                "UPDATE `comment` m
+                 INNER JOIN contribute c
+                 ON c.contribute_id = m.contribute_id
+                 SET m.moderation_status = 'removed'
+                 WHERE m.comment_id = ?
+                   AND m.user_id = ?
+                   AND m.moderation_status IN ('pending','approved')
+                   AND c.status = 'approved'"
+            );
+
+            if (!$stmt) {
+                throw new RuntimeException('Unable to prepare withdrawal.');
+            }
+
+            try {
+                if (!mysqli_stmt_bind_param(
+                    $stmt, 'ii', $commentId, $commentUserId
+                ) || !mysqli_stmt_execute($stmt)) {
+                    throw new RuntimeException('Withdrawal failed.');
+                }
+
+                $changed = mysqli_stmt_affected_rows($stmt) === 1;
+            } finally {
+                mysqli_stmt_close($stmt);
+            }
+
+            if ($changed) {
+                $_SESSION['community_comment_removed'] = true;
+                header('Location: contributor.php#recent-observations');
+                exit;
+            }
+
+            $commentError = 'This comment is not available for withdrawal.';
+
+        } catch (Throwable $exception) {
+            error_log('Comment withdrawal failed: ' . $exception->getMessage());
+            $commentError = 'Unable to withdraw the comment.';
+        }
+    }
+}
+
 /** Load approved community records for both public sections. */
 $observations = [];
 $contributors = [];
@@ -104,13 +274,114 @@ try {
     $observationLoadError = true;
 }
 
+/** Load moderated public discussions and public administrator replies. */
+$publicDiscussion = [];
+$discussionLoadError = false;
+
+try {
+    $discussionResult = mysqli_query(
+        $conn,
+        "SELECT m.comment_id, m.contribute_id,
+                m.commenter_name, m.comment_text,
+                m.created_at,
+                r.comment_reply_id, r.reply_text,
+                r.created_at AS reply_date
+         FROM `comment` m
+         INNER JOIN contribute c
+             ON c.contribute_id = m.contribute_id
+         LEFT JOIN comment_reply r
+             ON r.comment_id = m.comment_id
+             AND r.is_public = 1
+         WHERE m.moderation_status = 'approved'
+             AND c.status = 'approved'
+         ORDER BY m.created_at DESC,
+                  m.comment_id DESC,
+                  r.created_at ASC,
+                  r.comment_reply_id ASC"
+    );
+
+    if (!$discussionResult) {
+        throw new RuntimeException('Unable to load discussions.');
+    }
+
+    while ($row = mysqli_fetch_assoc($discussionResult)) {
+        $contributionKey = (int) $row['contribute_id'];
+        $commentKey = (int) $row['comment_id'];
+
+        if (!isset($publicDiscussion[$contributionKey][$commentKey])) {
+            $publicDiscussion[$contributionKey][$commentKey] = [
+                'name' => $row['commenter_name'],
+                'text' => $row['comment_text'],
+                'date' => $row['created_at'],
+                'replies' => []
+            ];
+        }
+
+        if ($row['comment_reply_id'] !== null) {
+            $publicDiscussion[$contributionKey][$commentKey]['replies'][] = [
+                'text' => $row['reply_text'],
+                'date' => $row['reply_date']
+            ];
+        }
+    }
+
+    mysqli_free_result($discussionResult);
+
+} catch (Throwable $exception) {
+    error_log('Discussion load failed: ' . $exception->getMessage());
+    $publicDiscussion = [];
+    $discussionLoadError = true;
+}
+
+/** Load the signed-in member's own active comments. */
+$ownDiscussion = [];
+
+if ($canComment) {
+    try {
+        $stmt = mysqli_prepare(
+            $conn,
+            "SELECT m.comment_id, m.contribute_id,
+                    m.comment_text, m.moderation_status
+             FROM `comment` m
+             INNER JOIN contribute c
+             ON c.contribute_id = m.contribute_id
+             WHERE m.user_id = ?
+               AND m.moderation_status IN ('pending','approved')
+               AND c.status = 'approved'
+             ORDER BY m.comment_id DESC"
+        );
+
+        if (!$stmt) {
+            throw new RuntimeException('Unable to prepare comment list.');
+        }
+
+        try {
+            if (!mysqli_stmt_bind_param($stmt, 'i', $commentUserId)
+                || !mysqli_stmt_execute($stmt)) {
+                throw new RuntimeException('Unable to load comment list.');
+            }
+
+            $result = mysqli_stmt_get_result($stmt);
+
+            while ($row = mysqli_fetch_assoc($result)) {
+                $ownDiscussion[(int) $row['contribute_id']][] = $row;
+            }
+        } finally {
+            mysqli_stmt_close($stmt);
+        }
+
+    } catch (Throwable $exception) {
+        error_log('Own comments load failed: ' . $exception->getMessage());
+    }
+}
+
 /** Return a verified local contribution image path. */
 function contributor_photo($path): string
 {
     $path = (string) $path;
 
     if (!preg_match(
-        '~\Aimages/contributions/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp|gif)\z~i',
+        '~\Aimages/(?:contributions|plants)/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp|gif)\z~i',
         $path
     )) {
         return '';
@@ -225,8 +496,12 @@ function contributor_photo($path): string
 
                     <div class="contribution_feed">
 
-                        <?php if ($commentSuccess): ?>
-                            <p class="member-message" role="status">Your comment has been saved. Thank you for contributing to the discussion.</p>
+                        <?php if ($commentRemoved): ?>
+    <p class="member-message" role="status">
+        Your comment has been withdrawn.
+    </p>
+<?php elseif ($commentSuccess): ?>
+                            <p class="member-message" role="status">Your comment has been submitted and is awaiting administrator approval.</p>
                         <?php elseif ($commentError !== ''): ?>
                             <p class="member-message member-error" role="alert"><?= contributor_escape($commentError) ?></p>
                         <?php endif; ?>
@@ -303,70 +578,168 @@ function contributor_photo($path): string
                                 </div>
 
                                 <details class="observation-comments">
-                                    <summary>Write a comment</summary>
+    <summary>
+    Write a comment
+    (<?= count($publicDiscussion[$id] ?? []) ?>)
+</summary>
 
-                                    <p class="comment-form-note">
-                                        Your comment will be saved in
-                                        WikiPlant's community comment records.
-                                    </p>
+<div class="community-discussion">
 
-                                    <form class="observation-comment-form"
-                                          action="contributor.php#recent-observations"
-                                          method="post">
+    <h4>Community discussion</h4>
 
-                                        <input type="hidden"
-                                               name="action"
-                                               value="save_comment">
+    <?php if ($discussionLoadError): ?>
 
-                                        <input type="hidden"
-                                               name="csrf_token"
-                                               value="<?= contributor_escape($_SESSION['csrf_token']) ?>">
+        <p role="alert">
+            Comments are temporarily unavailable.
+        </p>
 
-                                        <input type="hidden"
-                                               name="contribute_id"
-                                               value="<?= $id ?>">
+    <?php elseif (empty($publicDiscussion[$id])): ?>
 
-                                        <input type="hidden"
-                                               name="observation_name"
-                                               value="<?= contributor_escape($record['plant_name']) ?>">
+        <p class="comment-form-note">
+            No public comments yet. Start the discussion.
+        </p>
 
-                                        <div class="comment-field">
-                                            <label for="comment-name-<?= $id ?>">
-                                                Your name
-                                            </label>
+    <?php else: ?>
 
-                                            <input
-                                                id="comment-name-<?= $id ?>"
-                                                name="commenter_name"
-                                                type="text"
-                                                minlength="2"
-                                                maxlength="80"
-                                                autocomplete="name"
-                                                required>
-                                        </div>
+        <?php foreach ($publicDiscussion[$id] as $discussion): ?>
 
-                                        <div class="comment-field">
-                                            <label for="comment-<?= $id ?>">
-                                                Comment
-                                            </label>
+            <article class="community-comment">
 
-                                            <textarea
-                                                id="comment-<?= $id ?>"
-                                                name="comment_text"
-                                                rows="3"
-                                                minlength="2"
-                                                maxlength="500"
-                                                placeholder="Share a helpful thought about this observation."
-                                                required></textarea>
-                                        </div>
+                <p>
+                    <strong><?= contributor_escape($discussion['name']) ?></strong>
+                </p>
 
-                                        <button class="comment-submit"
-                                                type="submit">
-                                            Send comment
-                                        </button>
+                <p class="comment-form-note">
+                    <?= contributor_escape(date(
+                        'j M Y, g:i A',
+                        strtotime($discussion['date'])
+                    )) ?>
+                </p>
 
-                                    </form>
-                                </details>
+                <p><?= nl2br(contributor_escape($discussion['text'])) ?></p>
+
+                <?php foreach ($discussion['replies'] as $reply): ?>
+
+                    <div class="community-admin-reply">
+
+                        <strong>Admin - Official reply</strong>
+
+                        <p class="comment-form-note">
+                            <?= contributor_escape(date(
+                                'j M Y, g:i A',
+                                strtotime($reply['date'])
+                            )) ?>
+                        </p>
+
+                        <p><?= nl2br(contributor_escape($reply['text'])) ?></p>
+
+                    </div>
+
+                <?php endforeach; ?>
+
+            </article>
+
+        <?php endforeach; ?>
+
+    <?php endif; ?>
+
+</div>
+
+
+    <?php if ($canComment): ?>
+
+    <?php if (!empty($ownDiscussion[$id])): ?>
+
+        <details class="community-comment">
+            <summary>Your comments (<?= count($ownDiscussion[$id]) ?>)</summary>
+
+            <?php foreach ($ownDiscussion[$id] as $ownComment): ?>
+
+                <div class="community-comment">
+
+                    <p>
+                        <strong><?= contributor_escape(ucfirst($ownComment['moderation_status'])) ?></strong>
+                    </p>
+
+                    <p><?= nl2br(contributor_escape($ownComment['comment_text'])) ?></p>
+
+                    <form method="post"
+                          action="contributor.php#recent-observations">
+
+                        <input type="hidden" name="action"
+                               value="withdraw_comment">
+
+                        <input type="hidden" name="csrf_token"
+                               value="<?= contributor_escape($_SESSION['csrf_token']) ?>">
+
+                        <input type="hidden" name="comment_id"
+                               value="<?= (int) $ownComment['comment_id'] ?>">
+
+                        <button type="submit" class="comment-submit">
+                            Withdraw comment
+                        </button>
+
+                    </form>
+                </div>
+
+            <?php endforeach; ?>
+
+        </details>
+
+    <?php endif; ?>
+
+
+        <p class="comment-form-note">
+            Commenting as
+            <strong><?= contributor_escape($_SESSION['username'] ?? 'Member') ?></strong>.
+            Your comment will be publicly visible after admin approval.
+            Do not include private information.
+        </p>
+
+        <form class="observation-comment-form"
+              action="contributor.php#recent-observations"
+              method="post">
+
+            <input type="hidden"
+                   name="action"
+                   value="save_comment">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="<?= contributor_escape($_SESSION['csrf_token']) ?>">
+
+            <input type="hidden"
+                   name="contribute_id"
+                   value="<?= $id ?>">
+
+            <div class="comment-field">
+                <label for="comment-<?= $id ?>">Comment</label>
+
+                <textarea
+                    id="comment-<?= $id ?>"
+                    name="comment_text"
+                    rows="3"
+                    minlength="2"
+                    maxlength="500"
+                    placeholder="Share a helpful thought or ask a question."
+                    required></textarea>
+            </div>
+
+            <button class="comment-submit" type="submit">
+                Send comment
+            </button>
+        </form>
+
+    <?php else: ?>
+
+        <p class="comment-form-note">
+            Please <a href="login.php">log in</a>
+            as a member to join the discussion.
+        </p>
+
+    <?php endif; ?>
+
+</details>
 
                             </article>
 

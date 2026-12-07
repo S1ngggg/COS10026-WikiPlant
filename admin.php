@@ -74,6 +74,64 @@ if (!isset($_GET['table'])) {
         'closed_enquiries' => "SELECT COUNT(*) FROM `enquiry` WHERE status = 'closed'"
     ];
 
+    // Additional synchronized management statistics.
+    $countQueries += [
+        'removed_contributions' =>
+            "SELECT COUNT(*) FROM contribute WHERE status = 'removed'",
+
+        'total_comments' =>
+            "SELECT COUNT(*) FROM `comment`",
+
+        'pending_comments' =>
+            "SELECT COUNT(*) FROM `comment`
+             WHERE moderation_status = 'pending'",
+
+        'approved_comments' =>
+            "SELECT COUNT(*) FROM `comment`
+             WHERE moderation_status = 'approved'",
+
+        'rejected_comments' =>
+            "SELECT COUNT(*) FROM `comment`
+             WHERE moderation_status = 'rejected'",
+
+        'removed_comments' =>
+            "SELECT COUNT(*) FROM `comment`
+             WHERE moderation_status = 'removed'",
+
+        'private_comments' =>
+            "SELECT COUNT(*) FROM `comment`
+             WHERE moderation_status = 'private'",
+
+        'public_comments' =>
+            "SELECT COUNT(*) FROM `comment` m
+             INNER JOIN contribute c
+             ON c.contribute_id = m.contribute_id
+             WHERE m.moderation_status = 'approved'
+             AND c.status = 'approved'",
+
+        'comment_replies' =>
+            "SELECT COUNT(*) FROM comment_reply",
+
+        'public_comment_replies' =>
+            "SELECT COUNT(*) FROM comment_reply r
+             INNER JOIN `comment` m
+             ON m.comment_id = r.comment_id
+             INNER JOIN contribute c
+             ON c.contribute_id = m.contribute_id
+             WHERE r.is_public = 1
+             AND m.moderation_status = 'approved'
+             AND c.status = 'approved'",
+
+        'enquiry_replies' =>
+            "SELECT COUNT(*) FROM enquiry_reply",
+
+        'admins' =>
+            "SELECT COUNT(*) FROM `admin`",
+
+        'activity_logs' =>
+            "SELECT COUNT(*) FROM admin_activity_log"
+    ];
+
     foreach ($countQueries as $key => $sql) {
         $result = mysqli_query($conn, $sql);
 
@@ -97,7 +155,7 @@ if (!isset($_GET['table'])) {
         $conn,
         'SELECT contribute_id, contributor_name, plant_name, status, submitted_at
          FROM `contribute`
-         ORDER BY submitted_at DESC, contribute_id DESC'
+         ORDER BY submitted_at DESC, contribute_id DESC LIMIT 5'
     );
 
     if ($contributionResult) {
@@ -114,7 +172,7 @@ if (!isset($_GET['table'])) {
         $conn,
         'SELECT enquiry_id, first_name, last_name, email, phone_number, category, comments, status, submitted_at
          FROM `enquiry`
-         ORDER BY submitted_at DESC, enquiry_id DESC'
+         ORDER BY submitted_at DESC, enquiry_id DESC LIMIT 5'
     );
 
     if ($enquiryResult) {
@@ -124,6 +182,59 @@ if (!isset($_GET['table'])) {
         mysqli_free_result($enquiryResult);
     } else {
         error_log('Dashboard recent enquiries query failed: ' . mysqli_error($conn));
+    }
+
+    $dashboardLists = [
+        'comments' => [],
+        'activities' => []
+    ];
+
+    $dashboardListQueries = [
+        'comments' =>
+            "SELECT m.comment_id,
+                    COALESCE(c.plant_name, m.observation_name) AS observation,
+                    m.commenter_name,
+                    m.moderation_status,
+                    m.created_at
+             FROM `comment` m
+             LEFT JOIN contribute c
+                 ON c.contribute_id = m.contribute_id
+             ORDER BY m.created_at DESC, m.comment_id DESC
+             LIMIT 5",
+
+        'activities' =>
+            "SELECT log_id, admin_username, module,
+                    action, created_at
+             FROM admin_activity_log
+             ORDER BY log_id DESC
+             LIMIT 5"
+    ];
+
+    try {
+        foreach ($dashboardListQueries as $key => $sql) {
+            $result = mysqli_query($conn, $sql);
+
+            if (!$result) {
+                throw new RuntimeException('Dashboard query failed: ' . $key);
+            }
+
+            while ($row = mysqli_fetch_assoc($result)) {
+                $dashboardLists[$key][] = $row;
+            }
+
+            mysqli_free_result($result);
+        }
+    } catch (Throwable $exception) {
+        error_log('Dashboard synchronization: ' . $exception->getMessage());
+
+        renderSiteStatusPage(
+            500,
+            'Dashboard temporarily unavailable',
+            'Please try again later.',
+            'index.php',
+            'Back to Home'
+        );
+        exit;
     }
 
     mysqli_close($conn);
@@ -136,7 +247,7 @@ if (!isset($_GET['table'])) {
     $adminSidebarActive = 'dashboard';
     $adminSidebarMode = 'dashboard';
     $pageTitle = 'Admin Dashboard - WikiPlant';
-    $cssVersion = 'admin-dashboard-20261120';
+    $cssVersion = 'admin-dashboard-compact-20261208';
     ?>
     <!DOCTYPE html>
     <html lang="en">
@@ -188,19 +299,154 @@ if (!isset($_GET['table'])) {
                 </article>
 
                 <article class="dashboard-stat-card dashboard-stat-pending">
-                    <p>Pending Review</p>
+                    <p>Pending Contributions</p>
                     <strong><?= number_format($dashboardCounts['pending_contributions']) ?></strong>
                     <span>Awaiting review</span>
                 </article>
             </section>
 
-            <section class="dashboard-panel">
-                <div class="dashboard-section-heading">
+            <section class="dashboard-quick-grid" aria-label="Additional statistics">
+                <div class="dashboard-mini-card">
+                    <span>Registration Records</span>
+                    <strong><?= number_format($dashboardCounts['registrations']) ?></strong>
+                </div>
+                <div class="dashboard-mini-card">
+                    <span>Total Enquiries</span>
+                    <strong><?= number_format($dashboardCounts['total_enquiries']) ?></strong>
+                </div>
+                <div class="dashboard-mini-card">
+                    <span>Pending Enquiries</span>
+                    <strong><?= number_format($dashboardCounts['pending_enquiries']) ?></strong>
+                </div>
+                <div class="dashboard-mini-card">
+                    <span>Responded Enquiries</span>
+                    <strong><?= number_format($dashboardCounts['responded_enquiries']) ?></strong>
+                </div>
+                <div class="dashboard-mini-card">
+                    <span>Closed Enquiries</span>
+                    <strong><?= number_format($dashboardCounts['closed_enquiries']) ?></strong>
+                </div>
+            </section>
+
+            <?php
+                $dashboardSyncGroups = [
+                    [
+                        'title' => 'Contribution Overview',
+                        'url' => 'plant_contribution_management.php',
+                        'items' => [
+                            'Approved' => 'approved_contributions',
+                            'Pending' => 'pending_contributions',
+                            'Rejected' => 'rejected_contributions',
+                            'Removed' => 'removed_contributions'
+                        ]
+                    ],
+                    [
+                        'title' => 'Comment Overview',
+                        'url' => 'manage_comments.php',
+                        'items' => [
+                            'Total Comments' => 'total_comments',
+                            'Pending' => 'pending_comments',
+                            'Approved' => 'approved_comments',
+                            'Rejected' => 'rejected_comments',
+                            'Removed' => 'removed_comments',
+                            'Private' => 'private_comments',
+                            'Public Comments' => 'public_comments',
+                            'Total Replies' => 'comment_replies',
+                            'Public Replies' => 'public_comment_replies'
+                        ]
+                    ],
+                    [
+                        'title' => 'Administration Overview',
+                        'url' => 'activity_log.php',
+                        'items' => [
+                            'Administrators' => 'admins',
+                            'Activity Records' => 'activity_logs',
+                            'Enquiry Replies' => 'enquiry_replies'
+                        ]
+                    ]
+                ];
+            ?>
+
+            <?php foreach ($dashboardSyncGroups as $group): ?>
+                <section class="dashboard-panel dashboard-compact-panel">
+
+    <div class="dashboard-section-heading">
+                        <div>
+                            <h2><?= $dashboardEscape($group['title']) ?></h2>
+                            <p>Current database statistics</p>
+                        </div>
+                        <a href="<?= $dashboardEscape($group['url']) ?>">
+                            View records &rarr;
+                        </a>
+                    </div>
+
+    <details class="dashboard-fold">
+
+        <summary>
+            <span class="dashboard-fold-summary">
+                <?php if ($group['title'] === 'Contribution Overview'): ?>
+    <?= number_format($dashboardCounts['approved_contributions']) ?> approved
+    &middot;
+    <?= number_format($dashboardCounts['pending_contributions']) ?> pending
+    &middot;
+    <?= number_format($dashboardCounts['removed_contributions']) ?> removed
+<?php elseif ($group['title'] === 'Comment Overview'): ?>
+    <?= number_format($dashboardCounts['total_comments']) ?> comments
+    &middot;
+    <?= number_format($dashboardCounts['pending_comments']) ?> pending
+<?php else: ?>
+    <?= number_format($dashboardCounts['admins']) ?> administrators
+    &middot;
+    <?= number_format($dashboardCounts['activity_logs']) ?> activity records
+<?php endif; ?>
+            </span>
+            <span class="dashboard-fold-toggle"></span>
+        </summary>
+
+        <div class="dashboard-fold-content">
+
+
+                    <div class="dashboard-quick-grid">
+                        <?php foreach ($group['items'] as $label => $key): ?>
+                            <div class="dashboard-mini-card">
+                                <span><?= $dashboardEscape($label) ?></span>
+                                <strong><?= number_format($dashboardCounts[$key]) ?></strong>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+
+        </div>
+
+    </details>
+
+</section>
+            <?php endforeach; ?>
+
+            <section class="dashboard-panel dashboard-compact-panel">
+
+    <div class="dashboard-section-heading">
                     <div>
                         <h2>Enquiry Records</h2>
-                        <p>All enquiries submitted by website visitors</p>
+                        <p>Latest five enquiries</p>
                     </div>
-                </div>
+                <a href="manage_enquiries.php">View all &rarr;</a>
+</div>
+
+    <details class="dashboard-fold">
+
+        <summary>
+            <span class="dashboard-fold-summary">
+                <?= number_format($dashboardCounts['total_enquiries']) ?> total
+&middot;
+<?= number_format($dashboardCounts['pending_enquiries']) ?> pending
+&middot;
+<?= number_format($dashboardCounts['responded_enquiries']) ?> responded
+            </span>
+            <span class="dashboard-fold-toggle"></span>
+        </summary>
+
+        <div class="dashboard-fold-content">
+
 
                 <?php if (!$recentEnquiries): ?>
                     <p class="dashboard-empty">No enquiries found.</p>
@@ -228,40 +474,37 @@ if (!isset($_GET['table'])) {
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
-            </section>
 
-            <section class="dashboard-quick-grid" aria-label="Additional statistics">
-                <div class="dashboard-mini-card">
-                    <span>Registration Records</span>
-                    <strong><?= number_format($dashboardCounts['registrations']) ?></strong>
-                </div>
-                <div class="dashboard-mini-card">
-                    <span>Total Enquiries</span>
-                    <strong><?= number_format($dashboardCounts['total_enquiries']) ?></strong>
-                </div>
-                <div class="dashboard-mini-card">
-                    <span>Pending Enquiries</span>
-                    <strong><?= number_format($dashboardCounts['pending_enquiries']) ?></strong>
-                </div>
-                <div class="dashboard-mini-card">
-                    <span>Responded Enquiries</span>
-                    <strong><?= number_format($dashboardCounts['responded_enquiries']) ?></strong>
-                </div>
-                <div class="dashboard-mini-card">
-                    <span>Closed Enquiries</span>
-                    <strong><?= number_format($dashboardCounts['closed_enquiries']) ?></strong>
-                </div>
-            </section>
+        </div>
+
+    </details>
+
+</section>
+
+
 
             <div class="dashboard-recent-grid">
-                <section class="dashboard-panel">
-                    <div class="dashboard-section-heading">
+                <section class="dashboard-panel dashboard-compact-panel">
+
+    <div class="dashboard-section-heading">
                         <div>
                             <h2>Recent Contributions</h2>
                             <p>Latest five submissions</p>
                         </div>
                         <a href="plant_contribution_management.php">View all &rarr;</a>
                     </div>
+
+    <details class="dashboard-fold">
+
+        <summary>
+            <span class="dashboard-fold-summary">
+                <?= number_format($dashboardCounts['contributions']) ?> contribution records
+            </span>
+            <span class="dashboard-fold-toggle"></span>
+        </summary>
+
+        <div class="dashboard-fold-content">
+
 
                     <?php if (!$recentContributions): ?>
                         <p class="dashboard-empty">No contributions found.</p>
@@ -284,8 +527,112 @@ if (!isset($_GET['table'])) {
                             <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
-                </section>
+
+        </div>
+
+    </details>
+
+</section>
             </div>
+            <section class="dashboard-panel dashboard-compact-panel">
+
+    <div class="dashboard-section-heading">
+                    <div>
+                        <h2>Recent Comments</h2>
+                        <p>Latest five comment records</p>
+                    </div>
+                    <a href="manage_comments.php">View all &rarr;</a>
+                </div>
+
+    <details class="dashboard-fold">
+
+        <summary>
+            <span class="dashboard-fold-summary">
+                <?= number_format($dashboardCounts['total_comments']) ?> comment records
+            </span>
+            <span class="dashboard-fold-toggle"></span>
+        </summary>
+
+        <div class="dashboard-fold-content">
+
+
+                <?php if (!$dashboardLists['comments']): ?>
+                    <p class="dashboard-empty">No comments found.</p>
+                <?php else: ?>
+                    <div class="dashboard-recent-list">
+                        <?php foreach ($dashboardLists['comments'] as $item): ?>
+                            <div class="dashboard-recent-item">
+                                <div>
+                                    <strong>
+                                        #<?= (int) $item['comment_id'] ?>
+                                        - <?= $dashboardEscape($item['observation']) ?>
+                                    </strong>
+                                    <p><?= $dashboardEscape($item['commenter_name']) ?></p>
+                                    <span><?= $dashboardEscape($item['created_at']) ?></span>
+                                </div>
+
+                                <span class="dashboard-status-label status-<?= $dashboardEscape($item['moderation_status']) ?>">
+                                    <?= $dashboardEscape(ucfirst($item['moderation_status'])) ?>
+                                </span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+
+        </div>
+
+    </details>
+
+</section>
+
+            <section class="dashboard-panel dashboard-compact-panel">
+
+    <div class="dashboard-section-heading">
+                    <div>
+                        <h2>Recent Administrator Activity</h2>
+                        <p>Latest five administration activities</p>
+                    </div>
+                    <a href="activity_log.php">View all &rarr;</a>
+                </div>
+
+    <details class="dashboard-fold">
+
+        <summary>
+            <span class="dashboard-fold-summary">
+                <?= number_format($dashboardCounts['activity_logs']) ?> activity records
+            </span>
+            <span class="dashboard-fold-toggle"></span>
+        </summary>
+
+        <div class="dashboard-fold-content">
+
+
+                <?php if (!$dashboardLists['activities']): ?>
+                    <p class="dashboard-empty">No activities found.</p>
+                <?php else: ?>
+                    <div class="dashboard-recent-list">
+                        <?php foreach ($dashboardLists['activities'] as $item): ?>
+                            <div class="dashboard-recent-item">
+                                <div>
+                                    <strong><?= $dashboardEscape($item['module']) ?></strong>
+                                    <p><?= $dashboardEscape($item['admin_username']) ?></p>
+                                    <span><?= $dashboardEscape($item['created_at']) ?></span>
+                                </div>
+
+                                <span class="dashboard-status-label">
+                                    <?= $dashboardEscape($item['action']) ?>
+                                </span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+
+        </div>
+
+    </details>
+
+</section>
+
         </main>
     </div>
     </body>

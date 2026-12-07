@@ -136,7 +136,7 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `contribute` (
     `photo_path` VARCHAR(255) NOT NULL,
     `comments` VARCHAR(500) NOT NULL,
     `accuracy` VARCHAR(20) NOT NULL,
-    `status` ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
+    `status` ENUM('pending', 'approved', 'rejected', 'removed') DEFAULT 'pending',
     `submitted_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT `fk_contribute_user`
         FOREIGN KEY (`user_id`)
@@ -167,6 +167,24 @@ db_add_missing_columns($conn, 'contribute', [
     'genus' => 'VARCHAR(50) DEFAULT NULL AFTER `family`',
     'observation_location' => 'VARCHAR(150) DEFAULT NULL AFTER `genus`',
 ]);
+
+// A removed contribution remains available to administrators as an audit record,
+// but it is no longer shown on the public Contributor page.
+$contributeStatusColumn = mysqli_query($conn, "SHOW COLUMNS FROM `contribute` LIKE 'status'");
+if ($contributeStatusColumn) {
+    $contributeStatusDefinition = mysqli_fetch_assoc($contributeStatusColumn);
+    if (
+        $contributeStatusDefinition &&
+        strpos(strtolower((string) $contributeStatusDefinition['Type']), "'removed'") === false
+    ) {
+        mysqli_query(
+            $conn,
+            "ALTER TABLE `contribute`
+             MODIFY `status` ENUM('pending', 'approved', 'rejected', 'removed') DEFAULT 'pending'"
+        );
+    }
+    mysqli_free_result($contributeStatusColumn);
+}
 
 // Migration: Standardise contribute columns only when definitions differ
 $check = mysqli_query(
@@ -295,6 +313,7 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `comment` (
     `commenter_name` VARCHAR(80) NOT NULL,
     `comment_text` VARCHAR(500) NOT NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `moderation_status` ENUM('private','pending','approved','rejected','removed') NOT NULL DEFAULT 'private',
     KEY `idx_comment_contribute` (`contribute_id`),
     CONSTRAINT `fk_comment_contribute`
         FOREIGN KEY (`contribute_id`)
@@ -343,6 +362,7 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `comment_reply` (
     `admin_id` INT NOT NULL,
     `reply_text` VARCHAR(1000) NOT NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `is_public` TINYINT(1) NOT NULL DEFAULT 0,
     KEY `idx_comment_reply_comment` (`comment_id`),
     CONSTRAINT `fk_comment_reply_comment`
         FOREIGN KEY (`comment_id`) REFERENCES `comment` (`comment_id`)
@@ -375,7 +395,14 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `plant` (
     `comments` TEXT DEFAULT NULL,
     `observation_location` VARCHAR(150) DEFAULT NULL,
     `native_range` VARCHAR(150) DEFAULT NULL,
-    `photo_path` VARCHAR(255) DEFAULT NULL
+    `photo_path` VARCHAR(255) DEFAULT NULL,
+    `source_contribute_id` INT DEFAULT NULL,
+    UNIQUE KEY `uq_plant_source_contribute` (`source_contribute_id`),
+    CONSTRAINT `fk_plant_source_contribute`
+        FOREIGN KEY (`source_contribute_id`)
+        REFERENCES `contribute` (`contribute_id`)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
 ) ENGINE=InnoDB;");
 
 
@@ -387,7 +414,45 @@ db_add_missing_columns($conn, 'plant', [
     'comments' => 'TEXT DEFAULT NULL AFTER `other_category`',
     'observation_location' => 'VARCHAR(150) DEFAULT NULL AFTER `comments`',
     'native_range' => 'VARCHAR(150) DEFAULT NULL AFTER `observation_location`',
+    'source_contribute_id' => 'INT DEFAULT NULL AFTER `photo_path`',
 ]);
+
+// Link plants created by contribution approval to their exact source record.
+// Existing records intentionally remain NULL: guessing matches from names/photos
+// could connect unrelated records.
+$sourceIndexCheck = mysqli_query(
+    $conn,
+    "SELECT COUNT(*) AS index_count
+     FROM information_schema.STATISTICS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = 'plant'
+       AND INDEX_NAME = 'uq_plant_source_contribute'"
+);
+if ($sourceIndexCheck && (int) (mysqli_fetch_assoc($sourceIndexCheck)['index_count'] ?? 0) === 0) {
+    mysqli_query($conn, 'ALTER TABLE `plant` ADD UNIQUE KEY `uq_plant_source_contribute` (`source_contribute_id`)');
+}
+
+$sourceFkCheck = mysqli_query(
+    $conn,
+    "SELECT COUNT(*) AS fk_count
+     FROM information_schema.KEY_COLUMN_USAGE
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = 'plant'
+       AND COLUMN_NAME = 'source_contribute_id'
+       AND REFERENCED_TABLE_NAME = 'contribute'
+       AND REFERENCED_COLUMN_NAME = 'contribute_id'"
+);
+if ($sourceFkCheck && (int) (mysqli_fetch_assoc($sourceFkCheck)['fk_count'] ?? 0) === 0) {
+    mysqli_query(
+        $conn,
+        "ALTER TABLE `plant`
+         ADD CONSTRAINT `fk_plant_source_contribute`
+         FOREIGN KEY (`source_contribute_id`)
+         REFERENCES `contribute` (`contribute_id`)
+         ON DELETE SET NULL
+         ON UPDATE CASCADE"
+    );
+}
 
 // Migration: Ensure plant_name supports 100 characters.
 $plantNameColumnResult = mysqli_query(

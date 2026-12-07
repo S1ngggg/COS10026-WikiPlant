@@ -328,9 +328,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         other_category,
                         comments,
                         observation_location,
-                        photo_path
+                        photo_path,
+                        source_contribute_id
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 );
 
                 if (!$insertPlant) {
@@ -339,7 +340,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 mysqli_stmt_bind_param(
                     $insertPlant,
-                    'sssssssssss',
+                    'sssssssssssi',
                     $commonName,
                     $contributionScientificName,
                     $contributionFamily,
@@ -350,7 +351,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $contributionOtherCategory,
                     $contributionComments,
                     $contributionObservationLocation,
-                    $contributionPhotoPath
+                    $contributionPhotoPath,
+                    $contributionId
                 );
 
                 if (!mysqli_stmt_execute($insertPlant)) {
@@ -692,7 +694,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Retrieve the existing photo before handling a new upload.
             $checkPhoto = mysqli_prepare(
                 $conn,
-                'SELECT photo_path
+                'SELECT photo_path, source_contribute_id
                  FROM `plant`
                  WHERE plant_id = ?'
             );
@@ -718,7 +720,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             mysqli_stmt_bind_result(
                 $checkPhoto,
-                $currentPhoto
+                $currentPhoto,
+                $sourceContributionId
             );
 
             $plantExists = mysqli_stmt_fetch($checkPhoto);
@@ -776,7 +779,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             mysqli_stmt_bind_param(
                 $stmt,
-                'sssssssssssssi',
+                'ssssssssssssi',
                 $commonName,
                 $scientificName,
                 $family,
@@ -798,6 +801,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             mysqli_stmt_close($stmt);
+
+            // Keep the public contribution card aligned with its verified Plant
+            // Record. Standalone plants and legacy rows have no source ID.
+            if ($sourceContributionId !== null) {
+                $updateContribution = mysqli_prepare(
+                    $conn,
+                    'UPDATE `contribute`
+                     SET plant_name = ?,
+                         plant_category = ?,
+                         other_category = ?,
+                         scientific_name = COALESCE(NULLIF(?, SPACE(0)), scientific_name),
+                         family = COALESCE(NULLIF(?, SPACE(0)), family),
+                         genus = COALESCE(NULLIF(?, SPACE(0)), genus),
+                         observation_location = NULLIF(?, SPACE(0)),
+                         photo_path = ?,
+                         comments = ?
+                     WHERE contribute_id = ? AND status = \'approved\''
+                );
+
+                if (!$updateContribution) {
+                    throw new RuntimeException('Unable to prepare contribution synchronisation.');
+                }
+
+                mysqli_stmt_bind_param(
+                    $updateContribution,
+                    'sssssssssi',
+                    $plantName,
+                    $plantCategory,
+                    $otherCategory,
+                    $scientificName,
+                    $family,
+                    $genus,
+                    $observationLocation,
+                    $photoPath,
+                    $comments,
+                    $sourceContributionId
+                );
+
+                if (!mysqli_stmt_execute($updateContribution)) {
+                    mysqli_stmt_close($updateContribution);
+                    throw new RuntimeException('Unable to synchronise the linked contribution.');
+                }
+                mysqli_stmt_close($updateContribution);
+            }
 
             admin_log_activity(
                 $conn,
@@ -844,10 +891,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $transactionActive = true;
 
-            // Retrieve the plant name before deletion.
+            // Retrieve the plant and its approved contribution source before deletion.
             $checkStmt = mysqli_prepare(
                 $conn,
-                'SELECT plant_name, photo_path FROM `plant` WHERE plant_id = ?'
+                'SELECT plant_name, photo_path, source_contribute_id
+                 FROM `plant` WHERE plant_id = ? FOR UPDATE'
             );
 
             if (!$checkStmt) {
@@ -861,7 +909,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Unable to retrieve plant record.');
             }
 
-            mysqli_stmt_bind_result($checkStmt, $deletedPlantName, $deletedPhotoPath);
+            mysqli_stmt_bind_result($checkStmt, $deletedPlantName, $deletedPhotoPath, $sourceContributionId);
 
             if (!mysqli_stmt_fetch($checkStmt)) {
                 mysqli_stmt_close($checkStmt);
@@ -893,6 +941,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             mysqli_stmt_close($stmt);
+
+            // A plant approved from a contribution must not leave a stale public
+            // observation card after that Plant Record is deleted.
+            if ($sourceContributionId !== null) {
+                $removeContribution = mysqli_prepare(
+                    $conn,
+                    "UPDATE `contribute`
+                     SET status = 'removed'
+                     WHERE contribute_id = ? AND status = 'approved'"
+                );
+
+                if (!$removeContribution) {
+                    throw new RuntimeException('Unable to prepare contribution removal.');
+                }
+
+                mysqli_stmt_bind_param($removeContribution, 'i', $sourceContributionId);
+                if (!mysqli_stmt_execute($removeContribution)) {
+                    mysqli_stmt_close($removeContribution);
+                    throw new RuntimeException('Unable to remove the linked contribution.');
+                }
+                mysqli_stmt_close($removeContribution);
+            }
 
             // Record the deleted plant.
             admin_log_activity(
@@ -1147,7 +1217,7 @@ $contributionStatus = is_string($_GET['contribution_status'] ?? null)
     ? $_GET['contribution_status']
     : 'all';
 
-if (!in_array($contributionStatus, ['all', 'pending', 'approved', 'rejected'], true)) {
+if (!in_array($contributionStatus, ['all', 'pending', 'approved', 'rejected', 'removed'], true)) {
     $contributionStatus = 'all';
 }
 
@@ -1437,10 +1507,10 @@ require 'includes/admin_sidebar.inc';
                     </div>
 
 
-                    <div class="admin-user-field">
+                    <div class="admin-user-field" id="other-category-field">
 
                         <label for="other_category">
-                            If Other, please specify <span class="req">*</span>
+                            If Other, please specify <span class="req" aria-hidden="true">*</span>
                         </label>
 
                         <input
@@ -1448,13 +1518,14 @@ require 'includes/admin_sidebar.inc';
                             id="other_category"
                             name="other_category"
                             maxlength="25"
+                            aria-describedby="other-category-help"
                             placeholder="Specify other category if applicable"
                             value="<?= plant_escape(
                                 $editPlant['other_category'] ?? ''
                             ) ?>"
                         >
 
-                        <small>
+                        <small id="other-category-help">
                             Required only when Others is selected.
                         </small>
 
@@ -1855,6 +1926,7 @@ require 'includes/admin_sidebar.inc';
                         <option value="pending" <?= $contributionStatus === 'pending' ? 'selected' : '' ?>>Pending</option>
                         <option value="approved" <?= $contributionStatus === 'approved' ? 'selected' : '' ?>>Approved</option>
                         <option value="rejected" <?= $contributionStatus === 'rejected' ? 'selected' : '' ?>>Rejected</option>
+                        <option value="removed" <?= $contributionStatus === 'removed' ? 'selected' : '' ?>>Removed</option>
                     </select>
                     <button type="submit">Filter</button>
                 </form>
@@ -1938,9 +2010,10 @@ require 'includes/admin_sidebar.inc';
                                         $safeContributionPhoto = (
                                             !empty($contribution['photo_path']) &&
                                             preg_match(
-                                                '~\Aimages/contributions/[A-Za-z0-9._-]+\z~',
+                                                '~\Aimages/(?:contributions|plants)/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp|gif)\z~i',
                                                 $contribution['photo_path']
-                                            )
+                                            ) &&
+                                            is_file(__DIR__ . '/' . $contribution['photo_path'])
                                         );
                                         ?>
 
@@ -1957,7 +2030,9 @@ require 'includes/admin_sidebar.inc';
 
                                         <?php else: ?>
 
-                                            No image
+                                            <?= $contribution['status'] === 'removed'
+                                                ? 'Image removed with Plant Record.'
+                                                : 'No image' ?>
 
                                         <?php endif; ?>
                                     </td>
@@ -2108,6 +2183,29 @@ require 'includes/admin_sidebar.inc';
     </main>
 
 </div>
+
+<script>
+    (function () {
+        const category = document.getElementById('plant_category');
+        const otherField = document.getElementById('other-category-field');
+        const otherInput = document.getElementById('other_category');
+
+        if (!category || !otherField || !otherInput) {
+            return;
+        }
+
+        function syncOtherCategoryField() {
+            const isOther = category.value === 'Others';
+            otherField.hidden = !isOther;
+            otherInput.required = isOther;
+            otherInput.disabled = !isOther;
+            otherInput.setAttribute('aria-required', isOther ? 'true' : 'false');
+        }
+
+        category.addEventListener('change', syncOtherCategoryField);
+        syncOtherCategoryField();
+    }());
+</script>
 
 </body>
 </html>

@@ -11241,6 +11241,12 @@ body.admin-plant-contribution .plant-status-rejected {
     border: 1px solid #e8c5c0;
 }
 
+body.admin-plant-contribution .plant-status-removed {
+    color: #5c5c5c;
+    background: #ececec;
+    border: 1px solid #d4d4d4;
+}
+
 /* Keep contribution review controls compact */
 body.admin-plant-contribution #contribution-management .admin-data-table td:last-child form.admin-user-form-actions {
     display: flex;
@@ -13036,3 +13042,668 @@ body.admin-dashboard-page .dashboard-recent-item>div>span {
 .admin-reply-form button {
     justify-self: start;
 }
+
+
+/* Contributor layout compatibility fix */
+.contributor-page .content_grid {
+    align-items: start;
+}
+
+.contributor-page .main_content_area,
+.contributor-page .sidebar {
+    height: auto;
+    min-width: 0;
+}
+
+.contributor-page .sidebar .guidance-section {
+    flex: 0 0 auto;
+}
+
+/* Community discussion */
+
+.contributor-page .community-discussion {
+    padding: 12px 0;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--line-soft);
+}
+
+.contributor-page .community-discussion h4 {
+    margin: 0 0 12px;
+    color: var(--sage-deep);
+}
+
+.contributor-page .community-comment {
+    padding: 14px;
+    margin: 10px 0;
+    border: 1px solid var(--line-soft);
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.contributor-page .community-comment p {
+    margin: 4px 0;
+}
+
+.contributor-page .community-admin-reply {
+    margin: 12px 0 0 12px;
+    padding: 12px;
+    background: rgba(100, 120, 80, 0.08);
+    border-left: 3px solid var(--sage-deep);
+    border-radius: 4px;
+}
+
+/* Comment administration polish */
+
+body.admin-comments-page table.admin-data-table {
+    table-layout: auto;
+    min-width: 1100px;
+}
+
+body.admin-comments-page table.admin-data-table td {
+    vertical-align: top;
+    padding: 12px;
+    overflow-wrap: anywhere;
+}
+
+body.admin-comments-page .admin-reply-cell {
+    min-width: 250px;
+}
+
+body.admin-comments-page .admin-reply-form {
+    min-width: 220px;
+}
+
+body.admin-comments-page .admin-reply-form textarea {
+    min-height: 80px;
+    font-size: 13px;
+}
+
+body.admin-comments-page .comment-status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+body.admin-comments-page .comment-status-approved {
+    background: #dcebdd;
+    color: #315c39;
+}
+
+body.admin-comments-page .comment-status-pending {
+    background: #f5e8c9;
+    color: #795b20;
+}
+
+body.admin-comments-page .comment-status-rejected {
+    background: #f3dddd;
+    color: #943d3d;
+}
+
+body.admin-comments-page .comment-status-removed,
+body.admin-comments-page .comment-status-private {
+    background: #e7e7e3;
+    color: #55594f;
+}
+
+/* Comment history compatibility */
+
+.member-account-page .member-message-group .member-contribution-item {
+    padding: 16px;
+    margin: 12px 0;
+    border: 1px solid #d8d4c1;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+
+.member-comment-status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.member-comment-status-approved {
+    background: #dcebdd;
+    color: #315c39;
+}
+
+.member-comment-status-pending {
+    background: #f5e8c9;
+    color: #795b20;
+}
+
+.member-comment-status-rejected {
+    background: #f3dddd;
+    color: #943d3d;
+}
+
+.member-comment-status-removed,
+.member-comment-status-private {
+    background: #e7e7e3;
+    color: #55594f;
+}
+
+body.admin-comments-page form.admin-record-actions {
+    margin: 16px 0;
+    gap: 10px;
+}
+
+body.admin-comments-page form.admin-record-actions select,
+body.admin-comments-page form.admin-record-actions button,
+body.admin-comments-page form.admin-record-actions a {
+    padding: 9px 14px;
+    border: 1px solid #c8cbb8;
+    border-radius: 4px;
+    font: inherit;
+}
+
+body.admin-comments-page form.admin-record-actions select,
+body.admin-comments-page form.admin-record-actions a {
+    background: #f6f3e9;
+    color: #40543b;
+    text-decoration: none;
+}
+
+body.admin-comments-page form.admin-record-actions button {
+    background: #4c6042;
+    color: #fff;
+    cursor: pointer;
+}
+
+/* BEGIN FINAL COMMENT UI */
+
+/* Administrator comment filter */
+
+body.admin-comments-page form.admin-record-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin: 18px 0;
+    padding: 12px;
+    background: #f8f6ec;
+    border: 1px solid #d8d4c1;
+    border-radius: 8px;
+}
+
+body.admin-comments-page form.admin-record-actions label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #40543b;
+}
+
+body.admin-comments-page form.admin-record-actions select,
+body.admin-comments-page form.admin-record-actions button,
+body.admin-comments-page form.admin-record-actions a {
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 9px 15px;
+    border: 1px solid #c8cbb8;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+body.admin-comments-page form.admin-record-actions select {
+    min-width: 160px;
+    background: #fffdf7;
+    color: #34452d;
+}
+
+body.admin-comments-page form.admin-record-actions button {
+    background: #4e6144;
+    color: #fff;
+    cursor: pointer;
+}
+
+body.admin-comments-page form.admin-record-actions a {
+    background: #f8f6ec;
+    color: #4e6144;
+}
+
+body.admin-comments-page form.admin-record-actions button:hover {
+    background: #35492f;
+}
+
+body.admin-comments-page form.admin-record-actions a:hover {
+    background: #e8eadc;
+}
+
+/* Comment table */
+
+body.admin-records-page.admin-comments-page .admin-table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: 7px;
+}
+
+body.admin-records-page.admin-comments-page table.admin-data-table {
+    width: 100%;
+    min-width: 1280px;
+    table-layout: fixed;
+}
+
+body.admin-records-page.admin-comments-page table.admin-data-table th {
+    padding: 13px 10px;
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: normal;
+    text-align: left;
+}
+
+body.admin-records-page.admin-comments-page table.admin-data-table td {
+    width: auto !important;
+    height: auto;
+    padding: 14px 10px;
+    font-size: 12px;
+    line-height: 1.6;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+/* Comment-specific column widths. */
+
+body.admin-comments-page .admin-data-table th:nth-child(1) {
+    width: 5% !important;
+}
+
+body.admin-comments-page .admin-data-table th:nth-child(2) {
+    width: 6% !important;
+}
+
+body.admin-comments-page .admin-data-table th:nth-child(3) {
+    width: 10% !important;
+}
+
+body.admin-comments-page .admin-data-table th:nth-child(4) {
+    width: 11% !important;
+}
+
+body.admin-comments-page .admin-data-table th:nth-child(5) {
+    width: 21% !important;
+}
+
+body.admin-comments-page .admin-data-table th:nth-child(6) {
+    width: 9% !important;
+}
+
+body.admin-comments-page .admin-data-table th:nth-child(7) {
+    width: 12% !important;
+}
+
+body.admin-comments-page .admin-data-table th:nth-child(8) {
+    width: 9% !important;
+}
+
+body.admin-comments-page .admin-data-table th:nth-child(9) {
+    width: 17% !important;
+}
+
+/* Empty records */
+
+body.admin-comments-page table.admin-data-table td[colspan] {
+    padding: 42px 20px;
+    text-align: center;
+    font-size: 14px;
+    color: #6b7561;
+    background: #f5f4e9;
+}
+
+/* Administrator replies */
+
+body.admin-comments-page .admin-reply-cell,
+body.admin-comments-page .admin-reply-form {
+    min-width: 0;
+    max-width: 100%;
+}
+
+body.admin-comments-page .admin-reply-form textarea {
+    width: 100%;
+    min-height: 66px;
+    box-sizing: border-box;
+    padding: 10px;
+    background: #fffdf7;
+    border: 1px solid #c8cbb8;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 12px;
+    resize: vertical;
+}
+
+body.admin-comments-page .admin-reply-history {
+    padding: 10px 12px;
+    border-left: 3px solid #4e6144;
+    background: #e8e7d7;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+}
+
+body.admin-comments-page .admin-data-table button {
+    border: 1px solid #aebba3;
+    border-radius: 5px;
+    background: #f8f6ec;
+    color: #40543b;
+    cursor: pointer;
+}
+
+body.admin-comments-page button[value="approve_comment"],
+body.admin-comments-page .admin-reply-form button {
+    background: #4e6144;
+    border-color: #4e6144;
+    color: #fff;
+}
+
+body.admin-comments-page button[value="reject_comment"],
+body.admin-comments-page button[value="remove_comment"] {
+    background: #f5e5e2;
+    color: #914343;
+    border-color: #d9b6b0;
+}
+
+body.admin-comments-page .admin-data-table button:hover {
+    filter: brightness(0.94);
+}
+
+/* Public community discussion */
+
+.contributor-page .observation-comments {
+    padding: 12px 16px;
+}
+
+.contributor-page .observation-comments summary {
+    color: #40543b;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.contributor-page .community-discussion {
+    margin: 16px 0;
+    padding: 0 0 16px;
+    border-bottom: 1px solid #d8d4c1;
+}
+
+.contributor-page .community-discussion h4 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    color: #40543b;
+}
+
+.contributor-page .community-comment {
+    margin: 12px 0;
+    padding: 15px;
+    border: 1px solid #d8d4c1;
+    border-radius: 7px;
+    background: #faf8ef;
+    overflow-wrap: anywhere;
+}
+
+.contributor-page .community-comment p {
+    margin: 6px 0;
+    line-height: 1.6;
+}
+
+.contributor-page .community-admin-reply {
+    margin: 14px 0 0 10px;
+    padding: 12px;
+    border-left: 3px solid #4e6144;
+    border-radius: 4px;
+    background: #e9ecdf;
+}
+
+.contributor-page .comment-form-note {
+    color: #65705b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.contributor-page .observation-comment-form textarea {
+    width: 100%;
+    min-height: 100px;
+    box-sizing: border-box;
+    padding: 12px;
+    background: #fffdf7;
+    border: 1px solid #c8cbb8;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+}
+
+.contributor-page .observation-comments .comment-submit {
+    padding: 10px 18px;
+    border: 1px solid #4e6144;
+    border-radius: 5px;
+    background: #4e6144;
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.contributor-page .observation-comments .comment-submit:hover {
+    background: #35492f;
+}
+
+/* Member comment history only */
+
+.member-account-page .member-message-group +
+.member-message-group .member-contribution-item {
+    margin: 12px 0;
+    padding: 16px;
+    background: #faf8ef;
+    border: 1px solid #d8d4c1;
+    border-radius: 7px;
+    overflow-wrap: anywhere;
+}
+
+.member-account-page .member-message-group +
+.member-message-group > .member-help {
+    padding: 16px;
+    background: #eeeee1;
+    border: 1px solid #d8d4c1;
+    border-radius: 6px;
+    line-height: 1.6;
+}
+
+.member-account-page .member-message-group +
+.member-message-group .member-admin-reply {
+    margin-top: 12px;
+    padding: 12px;
+    background: #e9ecdf;
+    border-left: 3px solid #4e6144;
+    border-radius: 4px;
+}
+
+/* Accessible keyboard focus */
+
+body.admin-comments-page button:focus-visible,
+body.admin-comments-page select:focus-visible,
+body.admin-comments-page textarea:focus-visible,
+body.admin-comments-page a:focus-visible,
+.contributor-page .observation-comments button:focus-visible,
+.contributor-page .observation-comments summary:focus-visible,
+.contributor-page .observation-comments textarea:focus-visible {
+    outline: 2px solid #4e6144;
+    outline-offset: 3px;
+}
+
+/* Responsive comment interfaces */
+
+@media (max-width: 640px) {
+    body.admin-comments-page form.admin-record-actions {
+        justify-content: flex-start;
+    }
+
+    body.admin-comments-page form.admin-record-actions select {
+        flex: 1 1 160px;
+    }
+
+    .contributor-page .observation-comments {
+        padding: 10px;
+    }
+
+    .contributor-page .community-comment {
+        padding: 12px;
+    }
+
+    .contributor-page .community-admin-reply {
+        margin-left: 4px;
+    }
+
+    .contributor-page .observation-comments .comment-submit {
+        width: 100%;
+    }
+}
+
+/* END FINAL COMMENT UI */
+
+
+/* Comment table header refinement */
+
+body.admin-comments-page .admin-data-table th {
+    box-sizing: border-box;
+    word-break: normal;
+    overflow-wrap: normal;
+    white-space: normal;
+}
+
+body.admin-comments-page .admin-data-table th:nth-child(1) {
+    width: 6% !important;
+}
+
+body.admin-comments-page .admin-data-table th:nth-child(2) {
+    width: 9% !important;
+}
+
+body.admin-comments-page .admin-data-table th:nth-child(5) {
+    width: 19% !important;
+}
+
+body.admin-comments-page .admin-data-table th:nth-child(6) {
+    width: 8% !important;
+}
+
+body.admin-comments-page .admin-data-table th:nth-child(9) {
+    width: 16% !important;
+}
+
+/* BEGIN COMPACT ADMIN DASHBOARD */
+
+body.admin-dashboard-page .dashboard-compact-panel {
+    padding: 18px 22px;
+    margin-bottom: 14px;
+}
+
+body.admin-dashboard-page .dashboard-compact-panel
+.dashboard-section-heading {
+    margin: 0 0 10px;
+    padding: 0;
+    border: 0;
+    flex-wrap: wrap;
+}
+
+body.admin-dashboard-page .dashboard-compact-panel
+.dashboard-section-heading h2 {
+    margin-bottom: 4px;
+}
+
+body.admin-dashboard-page .dashboard-fold {
+    min-width: 0;
+    border-top: 1px solid #e7e7dc;
+}
+
+body.admin-dashboard-page .dashboard-fold > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0 0;
+    list-style: none;
+    cursor: pointer;
+    color: #4c6042;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+body.admin-dashboard-page
+.dashboard-fold > summary::-webkit-details-marker {
+    display: none;
+}
+
+body.admin-dashboard-page .dashboard-fold-summary {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+body.admin-dashboard-page .dashboard-fold-toggle {
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+body.admin-dashboard-page .dashboard-fold-toggle::before {
+    content: "Show details +";
+}
+
+body.admin-dashboard-page
+.dashboard-fold[open] .dashboard-fold-toggle::before {
+    content: "Hide details -";
+}
+
+body.admin-dashboard-page .dashboard-fold-content {
+    padding-top: 14px;
+}
+
+body.admin-dashboard-page .dashboard-fold-content
+.dashboard-quick-grid {
+    margin: 0;
+}
+
+body.admin-dashboard-page .dashboard-fold-content
+.dashboard-mini-card {
+    min-height: 76px;
+    padding: 12px 16px;
+}
+
+body.admin-dashboard-page
+.dashboard-fold-content .dashboard-recent-item {
+    padding: 12px 14px;
+    overflow-wrap: anywhere;
+}
+
+body.admin-dashboard-page .dashboard-fold > summary:hover {
+    color: #293e26;
+}
+
+body.admin-dashboard-page .dashboard-fold > summary:focus-visible {
+    outline: 2px solid #4c6042;
+    outline-offset: 4px;
+}
+
+body.admin-dashboard-page .dashboard-recent-grid {
+    margin-bottom: 14px;
+}
+
+@media (max-width: 640px) {
+    body.admin-dashboard-page .dashboard-compact-panel {
+        padding: 14px;
+    }
+
+    body.admin-dashboard-page .dashboard-fold > summary {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    body.admin-dashboard-page .dashboard-fold-toggle {
+        margin-left: auto;
+    }
+}
+
+/* END COMPACT ADMIN DASHBOARD */

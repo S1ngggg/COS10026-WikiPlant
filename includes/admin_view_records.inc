@@ -47,15 +47,15 @@ $recordPages = [
 
     'comments' => [
         'title' => 'Comment Records',
-        'description' => 'View comments submitted by visitors on community observations.',
+        'description' => 'Review community discussions, moderate comments and manage administrator replies.',
         'table' => 'comment',
         'id' => 'comment_id',
         'date' => 'created_at',
         'columns' => [
-            'comment_id', 'contribute_id', 'observation_name', 'commenter_name', 'comment_text', 'created_at'
+            'comment_id', 'contribute_id', 'observation_name', 'commenter_name', 'comment_text', 'moderation_status', 'created_at'
         ],
         'headers' => [
-            'Comment ID', 'Contribution ID', 'Observation', 'Commenter', 'Comment', 'Date Submitted'
+            'Comment ID', 'Contribution ID', 'Observation', 'Commenter', 'Comment', 'Status', 'Date Submitted'
         ]
     ],
 
@@ -82,6 +82,26 @@ if (!isset($recordType) || !isset($recordPages[$recordType])) {
 }
 
 $config = $recordPages[$recordType];
+
+$commentStatuses = [
+    'all', 'pending', 'approved',
+    'rejected', 'removed', 'private'
+];
+
+$commentFilter = 'all';
+
+if ($recordType === 'comments') {
+    $requestedStatus = $_GET['comment_status'] ?? 'all';
+
+    if (is_string($requestedStatus)
+        && in_array($requestedStatus, $commentStatuses, true)) {
+        $commentFilter = $requestedStatus;
+    }
+
+    if ($commentFilter !== 'all') {
+        $config['where'] = "`moderation_status` = '" . $commentFilter . "'";
+    }
+}
 
 $recordPage = basename($_SERVER['SCRIPT_NAME'] ?? '');
 $allowedRecordPages = [
@@ -160,6 +180,164 @@ try {
     }
 
     $_SESSION['username'] = $adminUsername;
+
+    // Handle community comment moderation and replies.
+    $commentAction = $_POST['action'] ?? '';
+
+    if ($recordType === 'comments'
+        && $_SERVER['REQUEST_METHOD'] === 'POST'
+        && in_array($commentAction, [
+            'approve_comment',
+            'reject_comment',
+            'remove_comment',
+            'comment_public_reply',
+            'reply'
+        ], true)) {
+
+        $token = $_POST['csrf_token'] ?? null;
+        $sessionToken = $_SESSION['csrf_token'] ?? null;
+
+        if (!is_string($token)
+            || !is_string($sessionToken)
+            || !hash_equals($sessionToken, $token)) {
+            renderSiteStatusPage(
+                403, 'Security check expired',
+                'Please refresh the page and try again.',
+                $recordPage, 'Return to Records'
+            );
+        }
+
+        $commentId = filter_var(
+            $_POST['record_id'] ?? '',
+            FILTER_VALIDATE_INT
+        );
+
+        if ($commentId === false || $commentId < 1) {
+            renderSiteStatusPage(
+                400, 'Invalid comment',
+                'The selected comment is invalid.',
+                $recordPage, 'Return to Records'
+            );
+        }
+
+        require_once __DIR__ . '/admin_activity_logger.php';
+
+        if (!mysqli_begin_transaction($conn)) {
+            throw new RuntimeException('Unable to start transaction.');
+        }
+
+        try {
+            if ($commentAction === 'approve_comment') {
+                $sql = "UPDATE `comment` m
+                        INNER JOIN contribute c
+                        ON c.contribute_id = m.contribute_id
+                        SET m.moderation_status = 'approved'
+                        WHERE m.comment_id = ?
+                        AND m.moderation_status = 'pending'
+                        AND c.status = 'approved'";
+                $logAction = 'APPROVE';
+
+            } elseif ($commentAction === 'reject_comment') {
+                $sql = "UPDATE `comment`
+                        SET moderation_status = 'rejected'
+                        WHERE comment_id = ?
+                        AND moderation_status = 'pending'";
+                $logAction = 'REJECT';
+
+            } elseif ($commentAction === 'remove_comment') {
+                $sql = "UPDATE `comment`
+                        SET moderation_status = 'removed'
+                        WHERE comment_id = ?
+                        AND moderation_status = 'approved'";
+                $logAction = 'REMOVE';
+
+            } else {
+                $replyText = is_string($_POST['reply_text'] ?? null)
+                    ? trim($_POST['reply_text']) : '';
+
+                if (!admin_reply_text_valid($replyText)) {
+                    throw new RuntimeException('Invalid reply text.');
+                }
+
+                if ($commentAction === 'comment_public_reply') {
+                    $sql = "INSERT INTO comment_reply
+                            (comment_id, admin_id, reply_text, is_public)
+                            SELECT m.comment_id, ?, ?, 1
+                            FROM `comment` m
+                            INNER JOIN contribute c
+                            ON c.contribute_id = m.contribute_id
+                            WHERE m.comment_id = ?
+                            AND m.moderation_status = 'approved'
+                            AND c.status = 'approved'";
+                } else {
+                    $sql = "INSERT INTO comment_reply
+                            (comment_id, admin_id, reply_text, is_public)
+                            SELECT comment_id, ?, ?, 0
+                            FROM `comment`
+                            WHERE comment_id = ?
+                            AND moderation_status = 'private'";
+                }
+
+                $logAction = 'REPLY';
+            }
+
+            $stmt = mysqli_prepare($conn, $sql);
+
+            if (!$stmt) {
+                throw new RuntimeException('Unable to prepare comment action.');
+            }
+
+            try {
+                if ($logAction === 'REPLY') {
+                    mysqli_stmt_bind_param(
+                        $stmt, 'isi',
+                        $adminId, $replyText, $commentId
+                    );
+                } else {
+                    mysqli_stmt_bind_param($stmt, 'i', $commentId);
+                }
+
+                if (!mysqli_stmt_execute($stmt)) {
+                    throw new RuntimeException('Comment action failed.');
+                }
+
+                $changed = mysqli_stmt_affected_rows($stmt) === 1;
+
+            } finally {
+                mysqli_stmt_close($stmt);
+            }
+
+            if ($changed) {
+                admin_log_activity(
+                    $conn,
+                    (int) $adminId,
+                    $adminUsername,
+                    'Comment Management',
+                    $logAction,
+                    'Comment',
+                    $commentId,
+                    $logAction . ' comment #' . $commentId
+                );
+            }
+
+            if (!mysqli_commit($conn)) {
+                throw new RuntimeException('Unable to commit comment action.');
+            }
+
+            $_SESSION['comment_review_flash'] = $changed
+                ? 'Comment action completed successfully.'
+                : 'No changes made. The comment may no longer be available.';
+
+        } catch (Throwable $exception) {
+            mysqli_rollback($conn);
+            throw $exception;
+        }
+
+        mysqli_close($conn);
+
+        header('Location: ' . $recordPage . '?page=' . $currentPage);
+        exit;
+    }
 
     // Minimal administrator reply system for enquiries and public comments.
     if (
@@ -571,7 +749,7 @@ $cssVersion = 'admin-records-20261120';
     <meta name="keywords" content="WikiPlant, plants, biodiversity, admin view records">
 </head>
 
-<body class="admin-page admin-records-page">
+<body class="admin-page admin-records-page<?= $recordType === 'comments' ? ' admin-comments-page' : '' ?>">
     
 <div class="admin-shell">
 
@@ -645,13 +823,38 @@ require __DIR__ . '/admin_sidebar.inc';
 
         <?php endif; ?>
 
+        <?php if ($recordType === 'comments' && isset($_SESSION['comment_review_flash'])): ?>
+            <p class="admin-message" role="status">
+                <?= record_escape($_SESSION['comment_review_flash']) ?>
+            </p>
+            <?php unset($_SESSION['comment_review_flash']); ?>
+        <?php endif; ?>
+
+        <?php if ($recordType === 'comments'): ?>
+            <form method="get" class="admin-record-actions">
+                <label for="comment-status">Comment status</label>
+
+                <select id="comment-status" name="comment_status">
+                    <?php foreach ($commentStatuses as $status): ?>
+                        <option value="<?= record_escape($status) ?>"
+                            <?= $commentFilter === $status ? 'selected' : '' ?>>
+                            <?= record_escape($status === 'all' ? 'All statuses' : ucfirst($status)) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+
+                <button type="submit">Filter</button>
+                <a href="<?= record_escape($recordPage) ?>">Reset</a>
+            </form>
+        <?php endif; ?>
+
         <!-- Records Table -->
         <section class="admin-table-card">
 
             <div class="admin-records-heading">
 
                 <h2>
-                    <?= record_escape($config['title']) ?> Records
+                    <?= record_escape($recordType === 'comments' ? 'Comment Records' : $config['title'] . ' Records') ?>
                 </h2>
 
                 <p>
@@ -696,6 +899,7 @@ require __DIR__ . '/admin_sidebar.inc';
 
                                 <?php elseif ($recordType === 'comments'): ?>
 
+                                    <th>Review</th>
                                     <th>Reply History</th>
 
                                 <?php endif; ?>
@@ -765,7 +969,13 @@ require __DIR__ . '/admin_sidebar.inc';
 
                                                 <?php else: ?>
 
-                                                    <?= record_escape($cellValue) ?>
+                                                    <?php if ($recordType === 'comments' && $column === 'moderation_status'): ?>
+    <span class="comment-status comment-status-<?= record_escape($cellValue) ?>">
+        <?= record_escape(ucfirst($cellValue)) ?>
+    </span>
+<?php else: ?>
+    <?= record_escape($cellValue) ?>
+<?php endif; ?>
 
                                                 <?php endif; ?>
 
@@ -882,6 +1092,26 @@ require __DIR__ . '/admin_sidebar.inc';
 
                                         <?php endif; ?>
 
+                                        <?php if ($recordType === 'comments'): ?>
+                                            <td>
+                                                <?php if (in_array($record['moderation_status'], ['pending', 'approved'], true)): ?>
+                                                    <form method="post" action="<?= record_escape($recordPage) ?>?page=<?= (int) $currentPage ?>">
+                                                        <input type="hidden" name="csrf_token" value="<?= record_escape($_SESSION['csrf_token']) ?>">
+                                                        <input type="hidden" name="record_id" value="<?= (int) $record['comment_id'] ?>">
+
+                                                        <?php if ($record['moderation_status'] === 'pending'): ?>
+                                                            <button type="submit" name="action" value="approve_comment">Approve</button>
+                                                            <button type="submit" name="action" value="reject_comment">Reject</button>
+                                                        <?php else: ?>
+                                                            <button type="submit" name="action" value="remove_comment">Remove</button>
+                                                        <?php endif; ?>
+                                                    </form>
+                                                <?php else: ?>
+                                                    No action required
+                                                <?php endif; ?>
+                                            </td>
+                                        <?php endif; ?>
+
                                         <?php if (in_array($recordType, ['enquiry', 'comments'], true)): ?>
 
                                             <?php $replyRecordId = (int) $record[$recordType === 'enquiry' ? 'enquiry_id' : 'comment_id']; ?>
@@ -896,16 +1126,18 @@ require __DIR__ . '/admin_sidebar.inc';
                                                     </div>
                                                 <?php endforeach; ?>
 
+                                                <?php if ($recordType === 'enquiry' || in_array($record['moderation_status'], ['private', 'approved'], true)): ?>
                                                 <form method="post" action="<?= record_escape($recordPage) ?>?page=<?= (int) $currentPage ?>" class="admin-reply-form">
                                                     <input type="hidden" name="csrf_token" value="<?= record_escape($_SESSION['csrf_token']) ?>">
-                                                    <input type="hidden" name="action" value="reply">
+                                                    <input type="hidden" name="action" value="<?= $recordType === 'comments' && $record['moderation_status'] === 'approved' ? 'comment_public_reply' : 'reply' ?>">
                                                     <input type="hidden" name="record_id" value="<?= $replyRecordId ?>">
                                                     <label>
                                                         <span class="sr-only">Reply to this <?= $recordType === 'enquiry' ? 'enquiry' : 'comment' ?></span>
                                                         <textarea name="reply_text" rows="3" maxlength="1000" required placeholder="Write an administrator reply..."></textarea>
                                                     </label>
-                                                    <button type="submit">Send Reply</button>
+                                                    <button type="submit"><?= $recordType === 'comments' && $record['moderation_status'] === 'approved' ? 'Send Public Reply' : 'Send Reply' ?></button>
                                                 </form>
+                                                <?php endif; ?>
 
                                             </td>
 
@@ -932,7 +1164,7 @@ require __DIR__ . '/admin_sidebar.inc';
 
                     <?php if ($currentPage > 1): ?>
 
-                        <a href="?page=<?= $currentPage - 1 ?>">
+                        <a href="?page=<?= $currentPage - 1 ?><?= $recordType === 'comments' ? '&amp;comment_status=' . record_escape($commentFilter) : '' ?>">
                             Previous
                         </a>
 
@@ -940,7 +1172,7 @@ require __DIR__ . '/admin_sidebar.inc';
 
                     <?php if ($currentPage < $totalPages): ?>
 
-                        <a href="?page=<?= $currentPage + 1 ?>">
+                        <a href="?page=<?= $currentPage + 1 ?><?= $recordType === 'comments' ? '&amp;comment_status=' . record_escape($commentFilter) : '' ?>">
                             Next
                         </a>
 

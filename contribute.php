@@ -119,9 +119,9 @@ unset($_SESSION['contribution_form_values'], $_SESSION['contribution_form_error'
 
                 </div>
 
-                <div class="field-group">
+                <div class="field-group" id="other-category-group">
                     <label for="other-category">
-                        If Other, please specify
+                        If Other, please specify <span class="req" aria-hidden="true">*</span>
                     </label>
 
                     <input type="text"
@@ -129,7 +129,9 @@ unset($_SESSION['contribution_form_values'], $_SESSION['contribution_form_error'
                            name="other_category"
                            value="<?= htmlspecialchars($contributionValues['other_category'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                            maxlength="25"
+                           aria-describedby="other-category-help"
                            title="Maximum 25 characters.">
+                    <small id="other-category-help">Required only when Others is selected.</small>
                 </div>
 
                 <div class="field-group">
@@ -254,6 +256,35 @@ unset($_SESSION['contribution_form_values'], $_SESSION['contribution_form_error'
     </main>
 
     <?php include __DIR__ . '/includes/footer.inc'; ?>
+
+    <script>
+        (function () {
+            const category = document.getElementById('plant-category');
+            const otherGroup = document.getElementById('other-category-group');
+            const otherInput = document.getElementById('other-category');
+            const form = category ? category.form : null;
+
+            if (!category || !otherGroup || !otherInput) {
+                return;
+            }
+
+            function syncOtherCategoryField() {
+                const isOther = category.value === 'Others';
+                otherGroup.hidden = !isOther;
+                otherInput.required = isOther;
+                otherInput.disabled = !isOther;
+                otherInput.setAttribute('aria-required', isOther ? 'true' : 'false');
+            }
+
+            category.addEventListener('change', syncOtherCategoryField);
+            if (form) {
+                form.addEventListener('reset', function () {
+                    window.setTimeout(syncOtherCategoryField, 0);
+                });
+            }
+            syncOtherCategoryField();
+        }());
+    </script>
 
 </body>
 </html>

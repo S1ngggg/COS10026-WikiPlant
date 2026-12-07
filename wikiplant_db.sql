@@ -66,7 +66,7 @@ CREATE TABLE IF NOT EXISTS `contribute` (
     `photo_path` VARCHAR(255) NOT NULL,
     `comments` VARCHAR(500) NOT NULL,
     `accuracy` VARCHAR(20) NOT NULL,
-    `status` ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
+    `status` ENUM('pending', 'approved', 'rejected', 'removed') DEFAULT 'pending',
     `submitted_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT `fk_contribute_user`
         FOREIGN KEY (`user_id`)
@@ -101,6 +101,7 @@ CREATE TABLE IF NOT EXISTS `comment` (
     `commenter_name` VARCHAR(80) NOT NULL,
     `comment_text` VARCHAR(500) NOT NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `moderation_status` ENUM('private','pending','approved','rejected','removed') NOT NULL DEFAULT 'private',
     KEY `idx_comment_contribute` (`contribute_id`),
     CONSTRAINT `fk_comment_contribute`
         FOREIGN KEY (`contribute_id`)
@@ -134,6 +135,7 @@ CREATE TABLE IF NOT EXISTS `comment_reply` (
     `admin_id` INT NOT NULL,
     `reply_text` VARCHAR(1000) NOT NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `is_public` TINYINT(1) NOT NULL DEFAULT 0,
     KEY `idx_comment_reply_comment` (`comment_id`),
     CONSTRAINT `fk_comment_reply_comment`
         FOREIGN KEY (`comment_id`) REFERENCES `comment` (`comment_id`)
@@ -157,7 +159,14 @@ CREATE TABLE IF NOT EXISTS `plant` (
     `comments` TEXT DEFAULT NULL,
     `observation_location` VARCHAR(150) DEFAULT NULL,
     `native_range` VARCHAR(150) DEFAULT NULL,
-    `photo_path` VARCHAR(255) DEFAULT NULL
+    `photo_path` VARCHAR(255) DEFAULT NULL,
+    `source_contribute_id` INT DEFAULT NULL,
+    UNIQUE KEY `uq_plant_source_contribute` (`source_contribute_id`),
+    CONSTRAINT `fk_plant_source_contribute`
+        FOREIGN KEY (`source_contribute_id`)
+        REFERENCES `contribute` (`contribute_id`)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
 -- Initialize the 16 built-in website species once for Plant Identification

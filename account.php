@@ -254,8 +254,15 @@ try {
 
         $commentStmt = mysqli_prepare(
             $conn,
-            'SELECT comment_id, observation_name, commenter_name, comment_text, created_at
-             FROM `comment` WHERE user_id = ? ORDER BY created_at DESC'
+            'SELECT m.comment_id,
+                    COALESCE(c.plant_name, m.observation_name) AS observation_name,
+                    m.commenter_name, m.comment_text, m.created_at,
+                    m.moderation_status, c.status AS contribution_status
+             FROM `comment` m
+             LEFT JOIN `contribute` c
+                 ON c.contribute_id = m.contribute_id
+             WHERE m.user_id = ?
+             ORDER BY m.created_at DESC, m.comment_id DESC'
         );
         if (!$commentStmt) throw new RuntimeException('Unable to prepare comments query.');
         mysqli_stmt_bind_param($commentStmt, 'i', $userId);
@@ -285,7 +292,7 @@ try {
 
         $replyStmt = mysqli_prepare(
             $conn,
-            'SELECT r.comment_id, r.reply_text, r.created_at, a.username
+            'SELECT r.comment_id, r.reply_text, r.created_at, a.username, r.is_public
              FROM `comment_reply` r
              INNER JOIN `comment` c ON c.comment_id = r.comment_id
              INNER JOIN `admin` a ON a.admin_id = r.admin_id
@@ -426,7 +433,7 @@ try {
     <?php endif; ?>
 
             <?php elseif ($user && $section === 'messages'): ?>
-            <p class="member-section-copy">Only enquiries and comments submitted while you were logged in appear here. Your enquiries remain private.</p>
+            <p class="member-section-copy">Your enquiries remain private. Community comments become public only after administrator approval. Removed and rejected comments are retained here as personal history.</p>
 
             <div class="member-message-group">
                 <h3>My Enquiries</h3>
@@ -459,8 +466,39 @@ try {
                             <h4><?= account_text($comment['observation_name']) ?></h4>
                             <p><?= nl2br(account_text($comment['comment_text'])) ?></p>
                             <p><strong>Submitted:</strong> <?= account_text($comment['created_at']) ?></p>
+
+<?php
+    $commentStatus = $comment['moderation_status'];
+    $isVisible = $commentStatus === 'approved'
+        && $comment['contribution_status'] === 'approved';
+
+    $statusNotes = [
+        'private' => 'Private message.',
+        'pending' => 'Awaiting administrator approval.',
+        'approved' => $isVisible
+            ? 'Visible in the community discussion.'
+            : 'The associated contribution is no longer public.',
+        'rejected' => 'This comment was not approved.',
+        'removed' => 'This comment is no longer public.'
+    ];
+?>
+
+<p>
+    <strong>Status:</strong>
+    <span class="member-comment-status member-comment-status-<?= account_text($commentStatus) ?>">
+        <?= account_text(ucfirst($commentStatus)) ?>
+    </span>
+</p>
+
+<p class="member-help">
+    <?= account_text($statusNotes[$commentStatus] ?? 'Unavailable.') ?>
+</p>
                             <?php foreach ($commentReplies[(int) $comment['comment_id']] ?? [] as $reply): ?>
-                                <div class="member-admin-reply"><strong>Admin <?= account_text($reply['username']) ?></strong><span><?= account_text($reply['created_at']) ?></span><p><?= nl2br(account_text($reply['reply_text'])) ?></p></div>
+                                <div class="member-admin-reply">
+                                    <strong>Admin - <?= (int) $reply['is_public'] === 1 ? 'Public reply' : 'Private reply' ?></strong>
+                                    <span><?= account_text($reply['created_at']) ?></span>
+                                    <p><?= nl2br(account_text($reply['reply_text'])) ?></p>
+                                </div>
                             <?php endforeach; ?>
                         </article>
                     <?php endforeach; ?>
