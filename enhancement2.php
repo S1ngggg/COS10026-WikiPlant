@@ -121,7 +121,7 @@ function enhancement_escape($value): string
             <ol>
                 <li>Create the plant table and define its fields.</li>
                 <li>Restrict management access to authenticated administrators.</li>
-                <li>Provide management forms through <code>view_contribute.php</code>.</li>
+                <li>Provide management forms through the protected Plants &amp; Contribution Management module.</li>
                 <li>Implement CRUD operations in <code>plant_contribution_management.php</code>.</li>
                 <li>Use prepared statements to modify database records securely.</li>
             </ol>
