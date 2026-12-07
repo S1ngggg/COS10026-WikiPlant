@@ -48,7 +48,9 @@ if (!function_exists('explorer_catalog_load')) {
                        COALESCE(NULLIF(description, ''), NULLIF(comments, ''), '') AS description,
                        photo_path,
                        plant_category,
-                       other_category
+                       other_category,
+                       observation_location,
+                       native_range
                 FROM plant
                 ORDER BY family ASC, genus ASC, common_name ASC, plant_id ASC";
 
@@ -124,6 +126,36 @@ if (!function_exists('explorer_catalog_count')) {
         }
 
         return ['families' => count($families), 'genera' => $genera, 'plants' => $plants];
+    }
+}
+
+if (!function_exists('explorer_catalog_map')) {
+    /** Chooses the most accurate available location for a public map. */
+    function explorer_catalog_map(array $plant): array
+    {
+        $nativeRange = trim((string) ($plant['native_range'] ?? ''));
+        if ($nativeRange !== '') {
+            return [
+                'label' => 'Native range',
+                'location' => $nativeRange,
+                'query' => $nativeRange,
+            ];
+        }
+
+        $observationLocation = trim((string) ($plant['observation_location'] ?? ''));
+        if ($observationLocation !== '') {
+            return [
+                'label' => 'Observation location',
+                'location' => $observationLocation,
+                'query' => $observationLocation,
+            ];
+        }
+
+        return [
+            'label' => 'Location pending verification',
+            'location' => 'Worldwide view',
+            'query' => 'World',
+        ];
     }
 }
 

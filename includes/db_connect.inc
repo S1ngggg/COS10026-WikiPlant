@@ -132,6 +132,7 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `contribute` (
     `scientific_name` VARCHAR(100) DEFAULT NULL,
     `family` VARCHAR(50) DEFAULT NULL,
     `genus` VARCHAR(50) DEFAULT NULL,
+    `observation_location` VARCHAR(150) DEFAULT NULL,
     `photo_path` VARCHAR(255) NOT NULL,
     `comments` VARCHAR(500) NOT NULL,
     `accuracy` VARCHAR(20) NOT NULL,
@@ -164,6 +165,7 @@ db_add_missing_columns($conn, 'contribute', [
     'scientific_name' => 'VARCHAR(100) DEFAULT NULL AFTER `other_category`',
     'family' => 'VARCHAR(50) DEFAULT NULL AFTER `scientific_name`',
     'genus' => 'VARCHAR(50) DEFAULT NULL AFTER `family`',
+    'observation_location' => 'VARCHAR(150) DEFAULT NULL AFTER `genus`',
 ]);
 
 // Migration: Standardise contribute columns only when definitions differ
@@ -371,6 +373,8 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `plant` (
     `plant_category` VARCHAR(30) DEFAULT NULL,
     `other_category` VARCHAR(25) DEFAULT NULL,
     `comments` TEXT DEFAULT NULL,
+    `observation_location` VARCHAR(150) DEFAULT NULL,
+    `native_range` VARCHAR(150) DEFAULT NULL,
     `photo_path` VARCHAR(255) DEFAULT NULL
 ) ENGINE=InnoDB;");
 
@@ -381,6 +385,8 @@ db_add_missing_columns($conn, 'plant', [
     'plant_category' => 'VARCHAR(30) DEFAULT NULL AFTER `plant_name`',
     'other_category' => 'VARCHAR(25) DEFAULT NULL AFTER `plant_category`',
     'comments' => 'TEXT DEFAULT NULL AFTER `other_category`',
+    'observation_location' => 'VARCHAR(150) DEFAULT NULL AFTER `comments`',
+    'native_range' => 'VARCHAR(150) DEFAULT NULL AFTER `observation_location`',
 ]);
 
 // Migration: Ensure plant_name supports 100 characters.

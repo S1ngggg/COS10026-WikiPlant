@@ -265,7 +265,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $lookup = mysqli_prepare(
                 $conn,
                 'SELECT plant_name, plant_category, other_category,
-                        scientific_name, family, genus,
+                        scientific_name, family, genus, observation_location,
                         photo_path, comments, status
                  FROM `contribute`
                  WHERE contribute_id = ?
@@ -292,6 +292,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $contributionScientificName,
                 $contributionFamily,
                 $contributionGenus,
+                $contributionObservationLocation,
                 $contributionPhotoPath,
                 $contributionComments,
                 $currentStatus
@@ -326,9 +327,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         plant_category,
                         other_category,
                         comments,
+                        observation_location,
                         photo_path
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 );
 
                 if (!$insertPlant) {
@@ -337,7 +339,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 mysqli_stmt_bind_param(
                     $insertPlant,
-                    'ssssssssss',
+                    'sssssssssss',
                     $commonName,
                     $contributionScientificName,
                     $contributionFamily,
@@ -347,6 +349,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $contributionCategory,
                     $contributionOtherCategory,
                     $contributionComments,
+                    $contributionObservationLocation,
                     $contributionPhotoPath
                 );
 
@@ -443,6 +446,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $family = plant_post_string('family');
             $genus = plant_post_string('genus');
             $description = plant_post_string('description');
+            $observationLocation = plant_post_string('observation_location');
+            $nativeRange = plant_post_string('native_range');
 
             $allowedCategories = [
                 'Species',
@@ -487,11 +492,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $nameLength($scientificName) > 100 ||
                 $nameLength($family) > 50 ||
                 $nameLength($genus) > 50 ||
+                $nameLength($observationLocation) > 150 ||
+                $nameLength($nativeRange) > 150 ||
                 $nameLength($comments) > 500
             ) {
                 throw new RuntimeException(
                     'One or more fields exceed the maximum allowed length.'
                 );
+            }
+
+            if ($nativeRange !== '' && !preg_match("/^[\\p{L}\\p{N}][\\p{L}\\p{N}\\s,.'()\\/-]{1,149}$/u", $nativeRange)) {
+                throw new RuntimeException('Please enter a valid native range.');
+            }
+
+            if ($observationLocation !== '' && !preg_match("/^[\\p{L}\\p{N}][\\p{L}\\p{N}\\s,.'()\\/-]{1,149}$/u", $observationLocation)) {
+                throw new RuntimeException('Please enter a valid observation location.');
             }
 
             $photoPath = plant_handle_plant_photo();
@@ -527,9 +542,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     plant_category,
                     other_category,
                     comments,
+                    observation_location,
+                    native_range,
                     photo_path
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
 
             if (!$stmt) {
@@ -538,7 +555,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             mysqli_stmt_bind_param(
                 $stmt,
-                'ssssssssss',
+                'ssssssssssss',
                 $commonName,
                 $scientificName,
                 $family,
@@ -548,6 +565,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $plantCategory,
                 $otherCategory,
                 $comments,
+                $observationLocation,
+                $nativeRange,
                 $photoPath
             );
 
@@ -607,6 +626,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $family = plant_post_string('family');
             $genus = plant_post_string('genus');
             $description = plant_post_string('description');
+            $observationLocation = plant_post_string('observation_location');
+            $nativeRange = plant_post_string('native_range');
 
             $allowedCategories = [
                 'Species',
@@ -651,11 +672,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $nameLength($scientificName) > 100 ||
                 $nameLength($family) > 50 ||
                 $nameLength($genus) > 50 ||
+                $nameLength($observationLocation) > 150 ||
+                $nameLength($nativeRange) > 150 ||
                 $nameLength($comments) > 500
             ) {
                 throw new RuntimeException(
                     'One or more fields exceed the maximum allowed length.'
                 );
+            }
+
+            if ($nativeRange !== '' && !preg_match("/^[\\p{L}\\p{N}][\\p{L}\\p{N}\\s,.'()\\/-]{1,149}$/u", $nativeRange)) {
+                throw new RuntimeException('Please enter a valid native range.');
+            }
+
+            if ($observationLocation !== '' && !preg_match("/^[\\p{L}\\p{N}][\\p{L}\\p{N}\\s,.'()\\/-]{1,149}$/u", $observationLocation)) {
+                throw new RuntimeException('Please enter a valid observation location.');
             }
 
             // Retrieve the existing photo before handling a new upload.
@@ -731,6 +762,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                      plant_category = ?,
                      other_category = ?,
                      comments = ?,
+                     observation_location = NULLIF(?, SPACE(0)),
+                     native_range = NULLIF(?, SPACE(0)),
                      photo_path = ?
                  WHERE plant_id = ?'
             );
@@ -743,7 +776,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             mysqli_stmt_bind_param(
                 $stmt,
-                'ssssssssssi',
+                'sssssssssssssi',
                 $commonName,
                 $scientificName,
                 $family,
@@ -753,6 +786,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $plantCategory,
                 $otherCategory,
                 $comments,
+                $observationLocation,
+                $nativeRange,
                 $photoPath,
                 $plantId
             );
@@ -929,7 +964,7 @@ if (isset($_GET['edit'])) {
             $conn,
             'SELECT plant_id, plant_name, plant_category,
                     other_category, comments, common_name,
-                    scientific_name, family, genus, description, photo_path
+                    scientific_name, family, genus, description, observation_location, native_range, photo_path
              FROM `plant`
              WHERE plant_id = ?'
         );
@@ -953,6 +988,8 @@ if (isset($_GET['edit'])) {
             $editFamily,
             $editGenus,
             $editDescription,
+            $editObservationLocation,
+            $editNativeRange,
             $editPhotoPath
         );
 
@@ -968,6 +1005,8 @@ if (isset($_GET['edit'])) {
                 'family' => $editFamily,
                 'genus' => $editGenus,
                 'description' => $editDescription,
+                'observation_location' => $editObservationLocation,
+                'native_range' => $editNativeRange,
                 'photo_path' => $editPhotoPath
             ];
         }
@@ -994,7 +1033,7 @@ if ($search !== '') {
         $conn,
         'SELECT plant_id, plant_name, plant_category,
                 other_category, comments, common_name,
-                scientific_name, family, genus, description, photo_path
+                scientific_name, family, genus, description, native_range, photo_path
          FROM `plant`
          WHERE COALESCE(NULLIF(plant_name, \'\'), common_name) LIKE ?
             OR plant_category LIKE ?
@@ -1030,7 +1069,7 @@ if ($search !== '') {
         $conn,
         'SELECT plant_id, plant_name, plant_category,
                 other_category, comments, common_name,
-                scientific_name, family, genus, description, photo_path
+                scientific_name, family, genus, description, native_range, photo_path
          FROM `plant`
          ORDER BY plant_id DESC'
     );
@@ -1054,6 +1093,7 @@ if (mysqli_stmt_execute($stmt)) {
         $family,
         $genus,
         $description,
+        $nativeRange,
         $photoPath
     );
 
@@ -1070,6 +1110,7 @@ if (mysqli_stmt_execute($stmt)) {
             'family' => $family,
             'genus' => $genus,
             'description' => $description,
+            'native_range' => $nativeRange,
             'photo_path' => $photoPath
         ];
     }
@@ -1148,7 +1189,7 @@ $contributionOffset = ($contributionPage - 1) * $contributionPerPage;
 // Load contribution records.
 if ($contributionError === '') {
     $contributionSql = 'SELECT contribute_id, contributor_name, plant_name,
-                plant_category, other_category, scientific_name, family, genus,
+                plant_category, other_category, scientific_name, family, genus, observation_location,
                 photo_path, comments, accuracy, status, submitted_at
          FROM `contribute`';
     if ($contributionStatus !== 'all') {
@@ -1178,6 +1219,7 @@ if ($contributionError === '') {
                 $contributionScientificName,
                 $contributionFamily,
                 $contributionGenus,
+                $contributionObservationLocation,
                 $contributionPhotoPath,
                 $contributionComments,
                 $contributionAccuracy,
@@ -1196,6 +1238,7 @@ if ($contributionError === '') {
                     'scientific_name' => $contributionScientificName ?? '',
                     'family' => $contributionFamily ?? '',
                     'genus' => $contributionGenus ?? '',
+                    'observation_location' => $contributionObservationLocation ?? '',
                     'photo_path' => $contributionPhotoPath,
                     'comments' => $contributionComments,
                     'accuracy' => $contributionAccuracy,
@@ -1415,6 +1458,49 @@ require 'includes/admin_sidebar.inc';
                             Required only when Others is selected.
                         </small>
 
+                    </div>
+
+                    <div class="admin-user-field">
+                        <label for="family">Family <span class="field-optional">(optional)</span></label>
+                        <input type="text" id="family" name="family" maxlength="50"
+                            placeholder="Example: Rosaceae"
+                            value="<?= plant_escape($editPlant['family'] ?? '') ?>">
+                    </div>
+
+                    <div class="admin-user-field">
+                        <label for="genus">Genus <span class="field-optional">(optional)</span></label>
+                        <input type="text" id="genus" name="genus" maxlength="50"
+                            placeholder="Example: Rosa"
+                            value="<?= plant_escape($editPlant['genus'] ?? '') ?>">
+                    </div>
+
+                    <div class="admin-user-field">
+                        <label for="scientific_name">Scientific Name <span class="field-optional">(optional)</span></label>
+                        <input type="text" id="scientific_name" name="scientific_name" maxlength="100"
+                            placeholder="Example: Rosa canina"
+                            value="<?= plant_escape($editPlant['scientific_name'] ?? '') ?>">
+                    </div>
+
+                    <div class="admin-user-field admin-user-address">
+                        <label for="observation_location">Observation Location <span class="field-optional">(optional)</span></label>
+                        <input type="text" id="observation_location" name="observation_location" maxlength="150"
+                            placeholder="Example: Kuching, Sarawak"
+                            value="<?= plant_escape($editPlant['observation_location'] ?? '') ?>">
+                        <small>Use an approximate public place only. This is used when no verified native range is available.</small>
+                    </div>
+
+
+                    <div class="admin-user-field admin-user-address">
+                        <label for="native_range">Verified Native Range (optional)</label>
+                        <input
+                            type="text"
+                            id="native_range"
+                            name="native_range"
+                            maxlength="150"
+                            placeholder="Example: Southern Mexico to Panama"
+                            value="<?= plant_escape($editPlant['native_range'] ?? '') ?>"
+                        >
+                        <small>Admin-verified botanical distribution. Explore uses this map before an observation location.</small>
                     </div>
 
 
@@ -1835,6 +1921,12 @@ require 'includes/admin_sidebar.inc';
                                             <br>
                                             Other:
                                             <?= plant_escape($contribution['other_category']) ?>
+                                        <?php endif; ?>
+
+                                        <?php if (!empty($contribution['observation_location'])): ?>
+                                            <br>
+                                            Observed near:
+                                            <?= plant_escape($contribution['observation_location']) ?>
                                         <?php endif; ?>
 
 

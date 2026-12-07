@@ -132,6 +132,37 @@ unset($_SESSION['contribution_form_values'], $_SESSION['contribution_form_error'
                            title="Maximum 25 characters.">
                 </div>
 
+                <div class="field-group">
+                    <label for="family">Family <span class="field-optional">(optional)</span></label>
+                    <input type="text"
+                           id="family"
+                           name="family"
+                           value="<?= htmlspecialchars($contributionValues['family'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                           maxlength="50"
+                           placeholder="Example: Rosaceae">
+                </div>
+
+                <div class="field-group">
+                    <label for="genus">Genus <span class="field-optional">(optional)</span></label>
+                    <input type="text"
+                           id="genus"
+                           name="genus"
+                           value="<?= htmlspecialchars($contributionValues['genus'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                           maxlength="50"
+                           placeholder="Example: Rosa">
+                </div>
+
+                <div class="field-group">
+                    <label for="scientific-name">Scientific name <span class="field-optional">(optional)</span></label>
+                    <input type="text"
+                           id="scientific-name"
+                           name="scientific_name"
+                           value="<?= htmlspecialchars($contributionValues['scientific_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                           maxlength="100"
+                           placeholder="Example: Rosa canina">
+                    <p class="hint">If you are not sure, leave these classification fields blank. An administrator can complete them during review.</p>
+                </div>
+
             </fieldset>
 
             <fieldset>
@@ -168,6 +199,20 @@ unset($_SESSION['contribution_form_values'], $_SESSION['contribution_form_error'
                     <p class="hint">
                         Maximum 500 characters.
                     </p>
+                </div>
+
+                <div class="field-group">
+                    <label for="observation-location">
+                        Where was this plant observed? <span class="req">*</span>
+                    </label>
+                    <input type="text"
+                           id="observation-location"
+                           name="observation_location"
+                           value="<?= htmlspecialchars($contributionValues['observation_location'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                           maxlength="150"
+                           placeholder="Example: Kuching, Sarawak / university campus garden"
+                           required>
+                    <p class="hint">Enter an approximate place only. Do not enter a home address or GPS coordinates.</p>
                 </div>
 
             </fieldset>
