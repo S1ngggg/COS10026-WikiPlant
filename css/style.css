@@ -3695,6 +3695,11 @@ body.explorer-species-page .specimen-card .photo-lightbox>img {
     color: var(--ink);
 }
 
+.field-optional {
+    color: var(--ink-soft);
+    font-weight: 400;
+}
+
 .contribution-page label .req {
     color: var(--clay-deep);
 }

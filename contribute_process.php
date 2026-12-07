@@ -33,6 +33,7 @@ $reject = static function ($message, $status = 400) {
         'scientific_name',
         'family',
         'genus',
+        'observation_location',
         'comments',
         'accuracy'
     ];
@@ -65,6 +66,7 @@ $inputFields = [
     'scientific_name',
     'family',
     'genus',
+    'observation_location',
     'comments',
     'accuracy'
 ];
@@ -88,6 +90,7 @@ $other_category = $values['other_category'];
 $scientific_name = $values['scientific_name'];
 $family = $values['family'];
 $genus = $values['genus'];
+$observationLocation = $values['observation_location'];
 $comments = $values['comments'];
 $accuracy = $values['accuracy'];
 // 4. Validate required fields
@@ -97,6 +100,7 @@ if (
     $fullname === '' ||
     $plantname === '' ||
     $plant_category === '' ||
+    $observationLocation === '' ||
     $comments === '' ||
     $accuracy !== 'confirmed'
 ) {
@@ -166,6 +170,13 @@ if ($plant_category === 'Others' && $other_category === '') {
 // Clear other category for standard selections
 if ($plant_category !== 'Others') {
     $other_category = '';
+}
+
+if (
+    mb_strlen($observationLocation, 'UTF-8') > 150 ||
+    !preg_match("/^[\\p{L}\\p{N}][\\p{L}\\p{N}\\s,.'()\\/-]{1,149}$/u", $observationLocation)
+) {
+    $reject('Error: Please enter a valid approximate observation location.');
 }
 
 
@@ -372,11 +383,12 @@ $sql = "INSERT INTO contribute
             scientific_name,
             family,
             genus,
+            observation_location,
             photo_path,
             comments,
             accuracy
         )
-        VALUES (?, ?, ?, ?, ?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), ?, ?, ?)";
+        VALUES (?, ?, ?, ?, ?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), ?, ?, ?, ?)";
 try {
 
     $stmt = mysqli_prepare($conn, $sql);
@@ -391,7 +403,7 @@ try {
 
     mysqli_stmt_bind_param(
         $stmt,
-        "sisssssssss",
+        "sissssssssss",
         $fullname,
         $userId,
         $plantname,
@@ -400,6 +412,7 @@ try {
         $scientific_name,
         $family,
         $genus,
+        $observationLocation,
         $photo_path,
         $comments,
         $accuracy

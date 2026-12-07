@@ -57,6 +57,7 @@ try {
                     <?php
                     $firstPlant = $family['genera'][0]['plants'][0] ?? null;
                     $photoPath = $firstPlant ? explorer_catalog_photo_path($firstPlant['photo_path'] ?? '') : '';
+                    $map = explorer_catalog_map($firstPlant ?? []);
                     $species = [];
                     foreach ($family['genera'] as $genus) {
                         foreach ($genus['plants'] as $plant) {
@@ -75,7 +76,9 @@ try {
                         <div class="family-card-content">
                             <h2 class="sci"><?= explorer_catalog_escape($family['name']) ?></h2>
                             <span class="fam-common">Database family record</span>
-                            <p><?= count($species) ?> plant record<?= count($species) === 1 ? '' : 's' ?> across <?= count($family['genera']) ?> <?= count($family['genera']) === 1 ? 'genus' : 'genera' ?>.</p>
+                            <p><?= count($species) ?> plant record<?= count($species) === 1 ? '' : 's' ?> across <?= count($family['genera']) ?> genus<?= count($family['genera']) === 1 ? '' : 'a' ?>.</p>
+                            <div class="distribution"><strong><?= explorer_catalog_escape($map['label']) ?>:</strong> <?= explorer_catalog_escape($map['location']) ?></div>
+                            <div class="map-frame"><iframe title="<?= explorer_catalog_escape($map['label']) ?> map for <?= explorer_catalog_escape($family['name']) ?>" src="https://www.google.com/maps?q=<?= explorer_catalog_escape(rawurlencode($map['query'])) ?>&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
                             <table class="spec-table" aria-label="<?= explorer_catalog_escape($family['name']) ?> classification"><tbody>
                                 <tr><th scope="row">Genera logged</th><td><div class="genus-tags"><?php foreach ($family['genera'] as $genus): ?><a class="tag" href="explorer-genus.php#<?= explorer_catalog_escape($genus['id']) ?>"><?= explorer_catalog_escape($genus['name']) ?></a><?php endforeach; ?></div></td></tr>
                                 <tr><th scope="row">Species logged</th><td><div class="species-tags"><?php foreach ($species as $plant): ?><a class="tag" href="explorer-species.php#<?= explorer_catalog_escape($plant['id']) ?>"><?= explorer_catalog_escape($plant['scientific_name'] ?: $plant['common_name']) ?></a><?php endforeach; ?></div></td></tr>
