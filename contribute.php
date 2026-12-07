@@ -132,6 +132,26 @@ unset($_SESSION['contribution_form_values'], $_SESSION['contribution_form_error'
                            title="Maximum 25 characters.">
                 </div>
 
+                            <div class="field-group">
+                    <label for="family">Family (optional)</label>
+                    <input type="text" id="family" name="family"
+                        value="<?= htmlspecialchars($contributionValues['family'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                        maxlength="50" title="Letters, spaces, apostrophes and hyphens only. Maximum 50 characters.">
+                </div>
+                <div class="field-group">
+                    <label for="genus">Genus (optional)</label>
+                    <input type="text" id="genus" name="genus"
+                        value="<?= htmlspecialchars($contributionValues['genus'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                        maxlength="50" title="Letters, spaces, apostrophes and hyphens only. Maximum 50 characters.">
+                </div>
+            </div>
+            <div class="field-group">
+                <label for="scientific-name">Scientific name (optional)</label>
+                <input type="text" id="scientific-name" name="scientific_name"
+                    value="<?= htmlspecialchars($contributionValues['scientific_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                    maxlength="100">
+                <p class="hint">If you are not sure, leave these blank. An administrator can complete them during review.</p>
+            </div>
             </fieldset>
 
             <fieldset>
