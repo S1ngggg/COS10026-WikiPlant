@@ -1,6 +1,7 @@
 <?php
 /** Validates and processes enquiry submissions. */
 require_once __DIR__ . '/includes/session.php';
+requireActiveMemberSession();
 
 // Only accept form submissions using POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

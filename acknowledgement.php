@@ -189,6 +189,257 @@ require_once __DIR__ . '/includes/session.php'; ?>
                         </li>
                     </ul>
 
+                    <!-- WikiPlant plant photo credits: start -->
+                    <h3 class="ack-page-heading">
+                        Additional Plant Photographs (Explorer and Identify)
+                    </h3>
+                    <ul class="ack-list">
+                        <li class="ack-button-group">
+                            <p class="ack-source-description">
+                                <em>Chlorophytum comosum</em>
+                                (chlorophytum-comosum.jpg).
+                            </p>
+                            <p class="ack-source-description">
+                                Photographer: Juan Carlos Fonseca Mata.
+                                License: CC BY-SA 4.0.
+                                Local copy resized; filename changed.
+                            </p>
+                            <a class="ack-source-button"
+                               href="https://commons.wikimedia.org/wiki/File:Malamadre_(Chlorophytum_comosum).jpg"
+                               target="_blank" rel="noopener noreferrer">
+                                Wikimedia Commons - Original Photo
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                            <a class="ack-source-button"
+                               href="https://creativecommons.org/licenses/by-sa/4.0/"
+                               target="_blank" rel="noopener noreferrer">
+                                CC BY-SA 4.0
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                        </li>
+                        <li class="ack-button-group">
+                            <p class="ack-source-description">
+                                <em>Fragaria moschata</em>
+                                (fragaria-moschata.jpg).
+                            </p>
+                            <p class="ack-source-description">
+                                Photographer: Dendrofil.
+                                License: Public Domain.
+                                Local copy resized; filename changed.
+                            </p>
+                            <a class="ack-source-button"
+                               href="https://commons.wikimedia.org/wiki/File:Fragaria_moschata_detail.JPG"
+                               target="_blank" rel="noopener noreferrer">
+                                Wikimedia Commons - Original Photo
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+
+                        </li>
+                        <li class="ack-button-group">
+                            <p class="ack-source-description">
+                                <em>Monstera acuminata</em>
+                                (monstera-acuminata.jpg).
+                            </p>
+                            <p class="ack-source-description">
+                                Photographer: Annika Lindqvist.
+                                License: CC BY 4.0.
+                                Local filename changed.
+                            </p>
+                            <a class="ack-source-button"
+                               href="https://commons.wikimedia.org/wiki/File:Monstera_acuminata_in_Belize.jpg"
+                               target="_blank" rel="noopener noreferrer">
+                                Wikimedia Commons - Original Photo
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                            <a class="ack-source-button"
+                               href="https://creativecommons.org/licenses/by/4.0/"
+                               target="_blank" rel="noopener noreferrer">
+                                CC BY 4.0
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                        </li>
+                        <li class="ack-button-group">
+                            <p class="ack-source-description">
+                                <em>Pisum fulvum</em>
+                                (pisum-fulvum.jpg).
+                            </p>
+                            <p class="ack-source-description">
+                                Photographer: Eitan f.
+                                License: CC BY-SA 3.0.
+                                Local filename changed.
+                            </p>
+                            <a class="ack-source-button"
+                               href="https://commons.wikimedia.org/wiki/File:Pisum_fulvum.JPG"
+                               target="_blank" rel="noopener noreferrer">
+                                Wikimedia Commons - Original Photo
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                            <a class="ack-source-button"
+                               href="https://creativecommons.org/licenses/by-sa/3.0/"
+                               target="_blank" rel="noopener noreferrer">
+                                CC BY-SA 3.0
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                        </li>
+                        <li class="ack-button-group">
+                            <p class="ack-source-description">
+                                <em>Spathiphyllum cannifolium</em>
+                                (spathiphyllum-cannifolium.jpg).
+                            </p>
+                            <p class="ack-source-description">
+                                Photographer: Krzysztof Ziarnek, Kenraiz.
+                                License: CC BY-SA 4.0.
+                                Local filename changed.
+                            </p>
+                            <a class="ack-source-button"
+                               href="https://commons.wikimedia.org/wiki/File:Spathiphyllum_cannifolium_kz02.jpg"
+                               target="_blank" rel="noopener noreferrer">
+                                Wikimedia Commons - Original Photo
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                            <a class="ack-source-button"
+                               href="https://creativecommons.org/licenses/by-sa/4.0/"
+                               target="_blank" rel="noopener noreferrer">
+                                CC BY-SA 4.0
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                        </li>
+                        <li class="ack-button-group">
+                            <p class="ack-source-description">
+                                <em>Spathiphyllum wallisii</em>
+                                (spathiphyllum-wallisii.jpg).
+                            </p>
+                            <p class="ack-source-description">
+                                Photographer: Dharshini Vinayagam.
+                                License: CC BY-SA 4.0.
+                                Local copy resized; filename changed.
+                            </p>
+                            <a class="ack-source-button"
+                               href="https://commons.wikimedia.org/wiki/File:Spathiphyllum_wallisii_flower.jpg"
+                               target="_blank" rel="noopener noreferrer">
+                                Wikimedia Commons - Original Photo
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                            <a class="ack-source-button"
+                               href="https://creativecommons.org/licenses/by-sa/4.0/"
+                               target="_blank" rel="noopener noreferrer">
+                                CC BY-SA 4.0
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                        </li>
+                                            <li class="ack-button-group">
+                            <p class="ack-source-description">
+                                <em>Chlorophytum tuberosum</em> (chlorophytum-tuberosum.jpg).
+                            </p>
+                            <p class="ack-source-description">
+                                Photographer: Dinesh Valke.
+                                License: CC BY-SA 2.0.
+                                Downloaded source image retained without further editing; local filename changed.
+                            </p>
+                            <a class="ack-source-button"
+                               href="https://www.flickr.com/photos/dinesh_valke/581813872/"
+                               target="_blank" rel="noopener noreferrer">
+                                Flickr - Source Photograph
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                            <a class="ack-source-button"
+                               href="https://creativecommons.org/licenses/by-sa/2.0/"
+                               target="_blank" rel="noopener noreferrer">
+                                CC BY-SA 2.0
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                        </li>
+                        <li class="ack-button-group">
+                            <p class="ack-source-description">
+                                <em>Dracaena trifasciata</em> (dracaena-trifasciata.jpg).
+                            </p>
+                            <p class="ack-source-description">
+                                Photographer: Greg III Espera.
+                                License: CC BY 4.0.
+                                Downloaded source image retained without further editing; local filename changed.
+                            </p>
+                            <a class="ack-source-button"
+                               href="https://commons.wikimedia.org/wiki/File:Dracaena_trifasciata_28228715.jpg"
+                               target="_blank" rel="noopener noreferrer">
+                                Wikimedia Commons - Original Photo
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                            <a class="ack-source-button"
+                               href="https://creativecommons.org/licenses/by/4.0/"
+                               target="_blank" rel="noopener noreferrer">
+                                CC BY 4.0
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                        </li>
+                                            <li class="ack-button-group">
+                            <p class="ack-source-description">
+                                <em>Rosa canina</em> (rosa-canina.jpg).
+                            </p>
+                            <p class="ack-source-description">
+                                Photographer: Reinhold M&ouml;ller (Ermell).
+                                License: CC BY-SA 4.0.
+                                Local copy resized and renamed.
+                            </p>
+                            <a class="ack-source-button"
+                               href="https://commons.wikimedia.org/wiki/File:Rosa_canina_focus_stacked-20220522-RM-123334.jpg"
+                               target="_blank" rel="noopener noreferrer">
+                                Wikimedia Commons - Source Photograph
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                            <a class="ack-source-button"
+                               href="https://creativecommons.org/licenses/by-sa/4.0/"
+                               target="_blank" rel="noopener noreferrer">
+                                CC BY-SA 4.0
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                        </li>
+                        <li class="ack-button-group">
+                            <p class="ack-source-description">
+                                <em>Fragaria vesca</em> (fragaria-vesca.jpg).
+                            </p>
+                            <p class="ack-source-description">
+                                Photographer: Ivar Leidus.
+                                License: CC BY-SA 4.0.
+                                Local copy resized and renamed.
+                            </p>
+                            <a class="ack-source-button"
+                               href="https://commons.wikimedia.org/wiki/File:Fragaria_vesca_fruit_-_Keila.jpg"
+                               target="_blank" rel="noopener noreferrer">
+                                Wikimedia Commons - Source Photograph
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                            <a class="ack-source-button"
+                               href="https://creativecommons.org/licenses/by-sa/4.0/"
+                               target="_blank" rel="noopener noreferrer">
+                                CC BY-SA 4.0
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                        </li>
+                        <li class="ack-button-group">
+                            <p class="ack-source-description">
+                                <em>Trifolium repens</em> (trifolium-repens.jpg).
+                            </p>
+                            <p class="ack-source-description">
+                                Photographer: Ivar Leidus.
+                                License: CC BY-SA 4.0.
+                                Local copy resized and renamed.
+                            </p>
+                            <a class="ack-source-button"
+                               href="https://commons.wikimedia.org/wiki/File:Trifolium_repens_inflorescence_-_Niitv%C3%A4lja.jpg"
+                               target="_blank" rel="noopener noreferrer">
+                                Wikimedia Commons - Source Photograph
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                            <a class="ack-source-button"
+                               href="https://creativecommons.org/licenses/by-sa/4.0/"
+                               target="_blank" rel="noopener noreferrer">
+                                CC BY-SA 4.0
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
+                        </li>
+                    </ul>
+                    <!-- WikiPlant plant photo credits: end -->
+
                     <h3 class="ack-page-heading">identify.php</h3>
                     <ul class="ack-list">
                         <li>
@@ -444,6 +695,22 @@ require_once __DIR__ . '/includes/session.php'; ?>
 
                     <h3 class="ack-page-heading">Technical References</h3>
                     <ul class="ack-list">
+                        <li>
+                            <p class="ack-source-description">PHP mysqli prepared statements and database connectivity.</p>
+                            <a class="ack-source-button" href="https://www.php.net/manual/en/mysqli.quickstart.php" target="_blank" rel="noopener noreferrer">PHP Manual – MySQLi <span aria-hidden="true">&#8599;</span></a>
+                        </li>
+                        <li>
+                            <p class="ack-source-description">PHP password hashing and password verification.</p>
+                            <a class="ack-source-button" href="https://www.php.net/passwords" target="_blank" rel="noopener noreferrer">PHP Manual – Password Hashing <span aria-hidden="true">&#8599;</span></a>
+                        </li>
+                        <li>
+                            <p class="ack-source-description">Selenium IDE record-and-playback testing tool.</p>
+                            <a class="ack-source-button" href="https://www.selenium.dev/documentation/ide/" target="_blank" rel="noopener noreferrer">Selenium – IDE Documentation <span aria-hidden="true">&#8599;</span></a>
+                        </li>
+                        <li>
+                            <p class="ack-source-description">Apache per-directory access rules used for protected internal files.</p>
+                            <a class="ack-source-button" href="https://httpd.apache.org/docs/current/en/howto/htaccess.html" target="_blank" rel="noopener noreferrer">Apache HTTP Server – .htaccess <span aria-hidden="true">&#8599;</span></a>
+                        </li>
                         <li>
                             <p class="ack-source-description">Google Maps - Embedded plant distribution maps.</p>
                             <a class="ack-source-button"

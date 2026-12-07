@@ -75,7 +75,7 @@ unset($_SESSION['register_form_values'], $_SESSION['register_form_error']);
                         id="firstName"
                         name="firstName"
                         value="<?= htmlspecialchars($oldValues['firstName'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                        pattern="[A-Za-z\s]+"
+                        pattern="[A-Za-z ]+"
                         maxlength="25"
                         title="Alphabetical characters only"
                         required
@@ -92,7 +92,7 @@ unset($_SESSION['register_form_values'], $_SESSION['register_form_error']);
                         id="lastName"
                         name="lastName"
                         value="<?= htmlspecialchars($oldValues['lastName'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                        pattern="[A-Za-z\s]+"
+                        pattern="[A-Za-z ]+"
                         maxlength="25"
                         title="Alphabetical characters only"
                         required
@@ -250,7 +250,7 @@ unset($_SESSION['register_form_values'], $_SESSION['register_form_error']);
                     id="logUser"
                     name="logUser"
                         value="<?= htmlspecialchars($oldValues['logUser'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                    pattern="[A-Za-z\s]+"
+                    pattern="[A-Za-z ]+"
                     maxlength="10"
                     title="Letters and spaces only, up to 10 characters"
                     required

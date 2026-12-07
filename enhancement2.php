@@ -208,10 +208,35 @@ function enhancement_escape($value): string
             </div>
 
             <p>
-                All 20 regression test cases passed on 6 December 2026 at 16:55 MYT
-                in an isolated QA environment, using Git commit
-                <code>e547e20</code> with the final public admin link removal.
-                Subsequent MySQL verification returned OK for all 11 tables.
+                On 7 December 2026, all 20 Selenium IDE regression
+                test cases passed in an isolated QA environment
+                after synchronising the latest website source code.
+                The TC15 username generator was corrected to comply
+                with the server-side username validation rules.
+            </p>
+
+            <h3>Supplementary Functional Verification</h3>
+
+            <ul>
+                <li>Admin authentication and access control: 19/19 passed.</li>
+                <li>User CRUD and server-side validation: 21/21 passed.</li>
+                <li>Plants Management CRUD: 18/18 passed.</li>
+                <li>Anti-Spam Protection: 28/28 passed.</li>
+            </ul>
+
+            <p>
+                Together with the 20 Selenium IDE test cases,
+                106 functional verification checks passed.
+                Supplementary checks were performed using PowerShell,
+                HTTP requests and MySQL database queries.
+            </p>
+
+            <p>
+                The QA database contained 13 tables.
+                All 99 column definitions matched the main database.
+                Anti-spam restriction expiry was verified by
+                simulating an expired restriction in the QA database.
+                These results apply to the tested scenarios.
             </p>
 
             <p>
@@ -229,7 +254,7 @@ function enhancement_escape($value): string
                          alt="Selenium IDE showing all 20 test cases passing"
                          loading="lazy">
 </button>
-                <figcaption>Figure 2: Final Selenium IDE regression test showing all 20 test cases passing.</figcaption>
+                <figcaption>Figure 2: Earlier Selenium IDE regression results from 6 December 2026 (historical test evidence).</figcaption>
             </figure>
 </article>
 
