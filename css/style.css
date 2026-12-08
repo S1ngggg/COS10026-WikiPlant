@@ -12764,6 +12764,11 @@ body.admin-dashboard-page .dashboard-recent-item>div>span {
     align-items: stretch;
 }
 
+/* Keep the Enhancement 2 conclusion visually connected to the shared footer. */
+body.enhancement-page .universal-footer {
+    margin-top: 24px;
+}
+
 .enhancement2-layout .enhancement-introduction,
 .enhancement2-layout .enhancement-conclusion,
 .enhancement2-layout .enhancement-content>article:nth-of-type(3) {
