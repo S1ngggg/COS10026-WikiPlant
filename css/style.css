@@ -12712,11 +12712,6 @@ body.admin-dashboard-page .dashboard-recent-item>div>span {
     .admin-activity-filters>a {
         flex: 1 1 auto;
     }
-
-    <<<<<<< HEAD
-}
-
-=======
 }
 
 
@@ -13492,8 +13487,7 @@ body.admin-comments-page .admin-data-table button:hover {
 
 /* Member comment history only */
 
-.member-account-page .member-message-group +
-.member-message-group .member-contribution-item {
+.member-account-page .member-message-group+.member-message-group .member-contribution-item {
     margin: 12px 0;
     padding: 16px;
     background: #faf8ef;
@@ -13502,8 +13496,7 @@ body.admin-comments-page .admin-data-table button:hover {
     overflow-wrap: anywhere;
 }
 
-.member-account-page .member-message-group +
-.member-message-group > .member-help {
+.member-account-page .member-message-group+.member-message-group>.member-help {
     padding: 16px;
     background: #eeeee1;
     border: 1px solid #d8d4c1;
@@ -13511,8 +13504,7 @@ body.admin-comments-page .admin-data-table button:hover {
     line-height: 1.6;
 }
 
-.member-account-page .member-message-group +
-.member-message-group .member-admin-reply {
+.member-account-page .member-message-group+.member-message-group .member-admin-reply {
     margin-top: 12px;
     padding: 12px;
     background: #e9ecdf;
@@ -13600,16 +13592,14 @@ body.admin-dashboard-page .dashboard-compact-panel {
     margin-bottom: 14px;
 }
 
-body.admin-dashboard-page .dashboard-compact-panel
-.dashboard-section-heading {
+body.admin-dashboard-page .dashboard-compact-panel .dashboard-section-heading {
     margin: 0 0 10px;
     padding: 0;
     border: 0;
     flex-wrap: wrap;
 }
 
-body.admin-dashboard-page .dashboard-compact-panel
-.dashboard-section-heading h2 {
+body.admin-dashboard-page .dashboard-compact-panel .dashboard-section-heading h2 {
     margin-bottom: 4px;
 }
 
@@ -13618,7 +13608,7 @@ body.admin-dashboard-page .dashboard-fold {
     border-top: 1px solid #e7e7dc;
 }
 
-body.admin-dashboard-page .dashboard-fold > summary {
+body.admin-dashboard-page .dashboard-fold>summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -13631,8 +13621,7 @@ body.admin-dashboard-page .dashboard-fold > summary {
     line-height: 1.6;
 }
 
-body.admin-dashboard-page
-.dashboard-fold > summary::-webkit-details-marker {
+body.admin-dashboard-page .dashboard-fold>summary::-webkit-details-marker {
     display: none;
 }
 
@@ -13652,8 +13641,7 @@ body.admin-dashboard-page .dashboard-fold-toggle::before {
     content: "Show details +";
 }
 
-body.admin-dashboard-page
-.dashboard-fold[open] .dashboard-fold-toggle::before {
+body.admin-dashboard-page .dashboard-fold[open] .dashboard-fold-toggle::before {
     content: "Hide details -";
 }
 
@@ -13661,28 +13649,25 @@ body.admin-dashboard-page .dashboard-fold-content {
     padding-top: 14px;
 }
 
-body.admin-dashboard-page .dashboard-fold-content
-.dashboard-quick-grid {
+body.admin-dashboard-page .dashboard-fold-content .dashboard-quick-grid {
     margin: 0;
 }
 
-body.admin-dashboard-page .dashboard-fold-content
-.dashboard-mini-card {
+body.admin-dashboard-page .dashboard-fold-content .dashboard-mini-card {
     min-height: 76px;
     padding: 12px 16px;
 }
 
-body.admin-dashboard-page
-.dashboard-fold-content .dashboard-recent-item {
+body.admin-dashboard-page .dashboard-fold-content .dashboard-recent-item {
     padding: 12px 14px;
     overflow-wrap: anywhere;
 }
 
-body.admin-dashboard-page .dashboard-fold > summary:hover {
+body.admin-dashboard-page .dashboard-fold>summary:hover {
     color: #293e26;
 }
 
-body.admin-dashboard-page .dashboard-fold > summary:focus-visible {
+body.admin-dashboard-page .dashboard-fold>summary:focus-visible {
     outline: 2px solid #4c6042;
     outline-offset: 4px;
 }
@@ -13696,7 +13681,7 @@ body.admin-dashboard-page .dashboard-recent-grid {
         padding: 14px;
     }
 
-    body.admin-dashboard-page .dashboard-fold > summary {
+    body.admin-dashboard-page .dashboard-fold>summary {
         align-items: flex-start;
         flex-wrap: wrap;
     }
