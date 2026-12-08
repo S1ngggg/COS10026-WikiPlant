@@ -3,8 +3,8 @@
 require_once __DIR__ . '/includes/session.php';
 
 $pageTitle = 'Enhancements - WikiPlant';
-$bodyClass = 'enhancement-page';
-$cssVersion = 'enhancement2-20261207';
+$bodyClass = 'enhancement-page wp-enhancement-page';
+$cssVersion = 'enhancement2-final-ui-20261208';
 
 function enhancement_escape($value): string
 {
@@ -42,455 +42,246 @@ function enhancement_escape($value): string
 
 <?php include __DIR__ . '/includes/header.inc'; ?>
 
-<main id="main-content" class="enhancement2-layout">
+<main id="main-content" class="wp-enhance">
 
-    <section class="page-header">
-        <div class="wrap">
-            <span class="kicker">Assignment 2</span>
-
-            <h1>Website Enhancements</h1>
-
-            <p>
-                This page presents the additional PHP and MySQL features
-                implemented in WikiPlant to improve plant information
-                management, searching, identification and reliability.
-            </p>
-        </div>
+    <section class="wp-enhance-hero">
+        <span class="enhancement-number">Assignment 2</span>
+        <h1>Website Enhancements</h1>
+        <p>Additional functionality developed for WikiPlant using PHP,
+           MySQL and automated web UI testing.</p>
     </section>
 
-    <section class="wrap enhancement-content">
+    <div class="wp-enhance-content">
 
-        <div class="enhancement-introduction">
+        <section class="wp-overview">
             <h2>Overview</h2>
+            <p>WikiPlant extends the essential assignment requirements
+               through two group enhancements: Plants Management and
+               Web UI Testing. Anti-Spam Protection and
+               Contribution Management are supporting features.</p>
+        </section>
 
-            <p>
-                In addition to the essential requirements of Assignment 2,
-                WikiPlant includes additional database-driven features.
-                These enhancements extend the website's functionality
-                by allowing administrators to manage plant information,
-                authenticated users to search the plant database,
-                and the team to verify important web pages systematically.
-            </p>
+        <article class="wp-feature">
+            <div>
+                <span class="enhancement-number">Group Enhancement 01</span>
+                <h2>Plants Management Module</h2>
 
-            <p>
-                <strong>Assessment scope:</strong>
-                WikiPlant presents two group enhancements:
-                Plants Management Module and Web UI Testing
-                using Selenium IDE. Plant Identification is
-                presented separately as an individual enhancement.
-                Anti-Spam Protection, contribution management and activity logging are additional supporting features.
-            </p>
-        </div>
+                <h3>How it goes beyond the specified requirements</h3>
+                <p>Administrators can create, search, view, edit and
+                   delete plant records rather than only viewing submitted
+                   information.</p>
 
-        <!-- Enhancement 1 -->
-        <article class="enhancement-card">
+                <h3>Implementation</h3>
+                <ol>
+                    <li>Create the MySQL <code>plant</code> table.</li>
+                    <li>Restrict management to authenticated administrators.</li>
+                    <li>Implement CRUD forms and operations in
+                        <code>plant_contribution_management.php</code>.</li>
+                    <li>Validate submitted information and uploaded images.</li>
+                    <li>Use prepared statements and transactions where required.</li>
+                    <li>Maintain consistency between linked plant and
+                        contribution records.</li>
+                </ol>
 
-            <span class="enhancement-number">Group Enhancement 01</span>
+                <p>Available from the Admin Dashboard after signing in.</p>
+                <a class="wp-feature-link"
+                   href="plant_contribution_management.php">
+                    Open Plant Management (Admin)
+                </a>
+            </div>
 
-            <h2>Plants Management Module</h2>
-
-            <p class="enhancement-category">
-                Group Enhancement 1 - Plants Management Module
-            </p>
-
-            <h3>How it goes beyond the specified requirements</h3>
-
-            <p>
-                The essential requirements provide administrators with
-                pages to view submitted registration, contribution and
-                enquiry records. The Plants Management Module extends
-                these capabilities by allowing administrators to manage
-                the plant information stored in the website database.
-            </p>
-
-            <p>
-                Administrators can add new plant records, view existing
-                records, edit plant information and delete records.
-                This provides a more complete way to maintain the
-                WikiPlant plant collection instead of only viewing
-                database information.
-            </p>
-
-            <h3>Implementation</h3>
-
-            <p>
-                The module uses the MySQL <code>plant</code> table
-                and the existing administration system.
-            </p>
-
-            <ol>
-                <li>Create the plant table and define its fields.</li>
-                <li>Restrict management access to authenticated administrators.</li>
-                <li>Provide management forms through the protected Plants &amp; Contribution Management module.</li>
-                <li>Implement CRUD operations in <code>plant_contribution_management.php</code>.</li>
-                <li>Use prepared statements to modify database records securely.</li>
-            </ol>
-
-            <h3>Key Functions</h3>
-
-            <ul>
-                <li>Create new plant records.</li>
-                <li>View existing plant information.</li>
-                <li>Edit plant details.</li>
-                <li>Delete plant records.</li>
-            </ul>
-
-
-            <figure class="enhancement-evidence">
+            <div class="wp-feature-media">
+                <figure class="enhancement-evidence">
                 <button type="button"
         class="enhancement-preview-trigger"
         popovertarget="preview-plants-management"
         aria-label="Enlarge Plants Management Module">
     <img src="images/enhancements2/enhancement2-plants-management.png"
-                         alt="Plant creation form and CRUD management controls"
+                         alt="Plant creation form and plant management controls"
                          loading="lazy">
-</button>
-                <figcaption>Figure 1: Plant creation form, existing plant records and CRUD management controls.</figcaption>
+<span class="wp-view-label">View screenshot</span></button>
+                <figcaption>Figure 1: Plant creation form, existing plant records and CRUD controls (earlier implementation evidence).</figcaption>
             </figure>
-<p class="enhancement-action">Available from the Admin Dashboard after signing in.</p>
-
+            </div>
         </article>
 
-        <article class="enhancement-card">
+        <article class="wp-feature">
+            <div>
+                <span class="enhancement-number">Group Enhancement 02</span>
+                <h2>Web UI Testing Tool - Selenium IDE</h2>
 
-            <span class="enhancement-number">Group Enhancement 02</span>
+                <h3>How it goes beyond the specified requirements</h3>
+                <p>Selenium IDE provides repeatable browser tests for
+                   important WikiPlant workflows and helps detect
+                   regressions after website changes.</p>
 
-            <h2>Web UI Testing Tool - Selenium IDE</h2>
+                <h3>Implementation</h3>
+                <ol>
+                    <li>Start Apache and MySQL using XAMPP.</li>
+                    <li>Prepare an isolated QA website and database.</li>
+                    <li>Install Selenium IDE in Firefox and open the test project.</li>
+                    <li>Record or create commands using suitable locators.</li>
+                    <li>Add waits and assertions to verify expected outcomes.</li>
+                    <li>Run the Default Suite and review execution logs.</li>
+                </ol>
 
-            <p class="enhancement-category">
-                Group Enhancement 2 - Web UI Testing Tool
-            </p>
-
-            <h3>How it goes beyond the specified requirements</h3>
-
-            <p>
-                This enhancement provides repeatable automated checks for
-                key WikiPlant user-interface workflows. Instead of relying
-                only on manual checking, the team can replay the same browser
-                checks and identify regressions early.
-            </p>
-
-            <h3>Implementation</h3>
-
-            <p>
-                Selenium IDE is an external browser-based testing tool.
-                No additional testing dependencies are required
-                inside the WikiPlant website.
-            </p>
-
-            <ol>
-                <li>Start Apache and MySQL using XAMPP.</li>
-                <li>Install Selenium IDE and open the testing project.</li>
-                <li>Record or create test cases using commands and locators.</li>
-                <li>Add assertions and waits to verify expected behaviour.</li>
-                <li>Run the complete test suite and review execution logs.</li>
-            </ol>
-
-            <h3>Testing Results</h3>
-
-            <div class="enhancement-test-results">
-                <div>
-                    <strong>20</strong>
-                    <span>Total Tests</span>
-                </div>
-                <div>
-                    <strong>20</strong>
-                    <span>Passed</span>
-                </div>
-                <div>
-                    <strong>0</strong>
-                    <span>Failed</span>
-                </div>
-                <div>
-                    <strong>100%</strong>
-                    <span>Pass Rate</span>
-                </div>
+                <h3>Video Tutorial</h3>
+                <p>The tutorial demonstrates QA preparation, commands,
+                   locators, assertions and test execution.
+                   The video link has not yet been added.</p>
             </div>
 
-            <p>
-                On 7 December 2026, all 20 Selenium IDE regression
-                test cases passed in an isolated QA environment
-                after synchronising the latest website source code.
-                The TC15 username generator was corrected to comply
-                with the server-side username validation rules.
-            </p>
+            <div class="wp-feature-media">
+                <h3>Final Group Website Testing Results</h3>
 
-            <h3>Supplementary Functional Verification</h3>
+                <div class="wp-test-stats">
+                    <div><strong>20</strong><span>Test cases</span></div>
+                    <div><strong>20</strong><span>Passed</span></div>
+                    <div><strong>0</strong><span>Failed</span></div>
+                </div>
 
-            <ul>
-                <li>Admin authentication and access control: 19/19 passed.</li>
-                <li>User CRUD and server-side validation: 21/21 passed.</li>
-                <li>Plants Management CRUD: 18/18 passed.</li>
-                <li>Anti-Spam Protection: 28/28 passed.</li>
-            </ul>
+                <p>On 8 December 2026 at approximately 10:58 AM (MYT), all 20 Selenium IDE test cases and the Default Suite passed in the isolated Group QA environment. TC05 and TC10 verified the static Identify page and absence of dynamic search.</p>
 
-            <p>
-                Together with the 20 Selenium IDE test cases,
-                106 functional verification checks passed.
-                Supplementary checks were performed using PowerShell,
-                HTTP requests and MySQL database queries.
-            </p>
-
-            <p>
-                The QA database contained 13 tables.
-                All 99 column definitions matched the main database.
-                Anti-spam restriction expiry was verified by
-                simulating an expired restriction in the QA database.
-                These results apply to the tested scenarios.
-            </p>
-
-            <p>
-                The test suite covers authentication, navigation,
-                form validation, plant identification, comments,
-                enquiries, user management and contribution management.
-            </p>
-
-            <figure class="enhancement-evidence">
+                <figure class="enhancement-evidence">
                 <button type="button"
         class="enhancement-preview-trigger"
         popovertarget="preview-selenium-results"
         aria-label="Enlarge Selenium IDE Testing Results">
     <img src="images/enhancements2/enhancement2-selenium-results.png"
-                         alt="Selenium IDE showing all 20 test cases passing"
+                         alt="Selenium IDE showing 20 passed test cases and a successful Default Suite"
                          loading="lazy">
-</button>
-                <figcaption>Figure 2: Earlier Selenium IDE regression results from 6 December 2026 (historical test evidence).</figcaption>
+<span class="wp-view-label">View screenshot</span></button>
+                <figcaption>Figure 2: Group Selenium IDE regression on 8 December 2026 at 10:58 AM (MYT), showing all 20 test cases and the Default Suite passed.</figcaption>
             </figure>
-</article>
 
-        <!-- Assessed enhancement 2 -->
-        <article class="enhancement-card">
+                <h3>Supplementary Verification</h3><p>Group PHP and INC syntax: 52/52 passed. Fresh Group QA database: 16 plants and one QA test account.</p><p>Earlier integrated website checks (historical evidence):</p><ul>
+                    <li>Database installation: 13 tables and 11 foreign keys.</li>
+                    <li>Database integrity: 6/6 passed.</li>
+                    <li>PHP initialization checks: passed.</li>
+                    <li>Anti-spam restriction and natural expiry: passed.</li>
+                    <li>User deletion and plant synchronization: passed.</li>
+                </ul>
 
-            <span class="enhancement-number">Individual Enhancement 01</span>
-            <h2>Plant Identification Database Search</h2>
+                <p>Earlier testing recorded 106 functional checks,
+                   including 20 Selenium scenarios and 86 supplementary
+                   checks. These are historical results.</p>
 
-            <p class="enhancement-category">
-                Individual Enhancement - Plant Identification
-            </p>
-
-            <h3>How it goes beyond the specified requirements</h3>
-
-            <p>
-                The essential requirements store and display submitted data. This feature adds a searchable plant reference. Logged-in users and administrators can search the plant table by common name, scientific name, plant name, family or genus and view matching records with photo, scientific name, family, genus, category and observations.
-            </p>
-
-
-            <h3>Implementation</h3>
-
-            <p>
-                The feature is implemented in <code>identify.php</code>.
-                A programmer needs to complete the following steps.
-            </p>
-
-            <p>
-                <strong>Step 1:</strong> Create the <code>plant</code> table
-                and seed it with the website species
-                (<code>wikiplant_db.sql</code>).
-            </p>
-
-            <p>
-                <strong>Step 2:</strong> Load <code>includes/session.php</code>
-                and redirect to <code>login.php</code> unless a user or
-                administrator session exists.
-            </p>
-
-            <p>
-                <strong>Step 3:</strong> Add a GET search form and validate the
-                keyword: it must be text, trimmed, not empty and at most
-                100 characters.
-            </p>
-
-            <p>
-                <strong>Step 4:</strong> Connect with mysqli, wrap the keyword with <code>%</code> for a partial match and run one prepared statement that applies <code>LIKE</code> to
-                scientific name, common name, plant name, family and genus,
-                limited to 30 rows.
-            </p>
-
-            <p>
-                <strong>Step 5:</strong> Bind the result columns, loop through
-                the rows and escape every value with
-                <code>htmlspecialchars</code>. Missing optional details are
-                hidden, existing descriptions are used when comments are empty,
-                and a "No plants found" message is shown when nothing matches.
-            </p>
-
-
-
-            <figure class="enhancement-evidence">
-                <button type="button"
-        class="enhancement-preview-trigger"
-        popovertarget="preview-plant-identification"
-        aria-label="Enlarge Plant Identification">
-    <img src="images/enhancements2/enhancement2-plant-identification.png"
-                         alt="Plant database search result for Rosa canina"
-                         loading="lazy">
-</button>
-                <figcaption>Figure 3: Plant identification search result for Rosa canina, including botanical classification and observations.</figcaption>
-            </figure>
-<p class="enhancement-action">
-                <a href="identify.php">
-                    Open Plant Identification
-                </a>
-            </p>
-
+                <p>The results cover selected scenarios and do not
+                   establish exhaustive security or browser compatibility.</p>
+            </div>
         </article>
 
-        <!-- Supporting protection feature -->
-        <article class="enhancement-card">
+        
 
-            <span class="enhancement-number">Supporting feature</span>
+        <article class="wp-feature">
+            <div>
+                <span class="enhancement-number">Supporting Feature</span>
+                <h2>Anti-Spam Protection</h2>
 
-            <h2>Anti-Spam Protection</h2>
+                <h3>How it goes beyond the specified requirements</h3>
+                <p>WikiPlant restricts repeated enquiry submissions.
+                   Five valid submissions are allowed within a ten-minute
+                   window. A further valid submission within that window
+                   triggers a ten-minute website access restriction.</p>
 
-            <p class="enhancement-category">
-                Supporting feature - not submitted as one of the two assessed group enhancements
-            </p>
+                <h3>Implementation</h3>
+                <ol>
+                    <li>Identify submission activity using a hashed IP address.</li>
+                    <li>Store counters and expiry times in
+                        <code>enquiry_rate_limit</code>.</li>
+                    <li>Manage limits using
+                        <code>includes/enquiry_rate_limit.inc</code>
+                        and <code>enquiry_process.php</code>.</li>
+                    <li>Apply transactions, row locking and prepared statements.</li>
+                    <li>Return HTTP 429 during the restriction and allow
+                        normal access after expiry.</li>
+                </ol>
 
-            <h3>How it goes beyond the specified requirements</h3>
+                <h3>Verification</h3>
+                <p>On 8 December 2026, HTTP 429 was observed during
+                   the restriction. Normal access was restored after
+                   the actual ten-minute timeout without a manual
+                   database reset.</p>
 
-            <p>
-                This feature protects the WikiPlant enquiry system
-                against repeated submissions by temporarily restricting
-                visitors who exceed the submission limit.
-            </p>
+                <p>Visitors sharing the same IP address may be affected
+                   by the restriction.</p>
 
-            <p>
-                Visitors can submit up to five enquiries within
-                a ten-minute period. Further submissions are temporarily
-                blocked for ten minutes.
-            </p>
+                <a class="wp-feature-link" href="enquiry.php">
+                    Open Enquiry Form
+                </a>
+            </div>
 
-            <h3>Implementation</h3>
-
-            <p>
-                The feature is implemented through
-                <code>includes/enquiry_rate_limit.inc</code>
-                and integrated into <code>enquiry_process.php</code>.
-            </p>
-
-            <p>
-                PHP uses a hashed IP address to identify submission
-                activity. MySQL transactions, row locking and prepared
-                statements are used to manage submission records and
-                enforce the rate limit.
-            </p>
-
-            <p>
-                When the submission limit is exceeded, the system
-                displays a temporary access restriction page with
-                HTTP status code 429.
-            </p>
-
-
-
-            <figure class="enhancement-evidence">
+            <div class="wp-feature-media">
+                <figure class="enhancement-evidence">
                 <button type="button"
                         class="enhancement-preview-trigger"
                         popovertarget="preview-anti-spam"
                         aria-label="Enlarge Anti-Spam Protection">
                     <img src="images/enhancements2/enhancement2-anti-spam.png"
-                         alt="Enquiry submission limit reached with a ten-minute waiting period"
+                         alt="Temporary website restriction with a 10-minute notice"
                          loading="lazy">
-                </button>
-                <figcaption>
-                    Figure 4: Anti-Spam Protection displaying a temporary
-                    enquiry submission restriction after the submission
-                    limit has been reached.
-                </figcaption>
+                <span class="wp-view-label">View screenshot</span></button>
+                <figcaption>Figure 3: Temporary website restriction following repeated valid enquiry submissions, showing the 10-minute restriction notice.</figcaption>
             </figure>
-<p class="enhancement-action">
-                <a href="enquiry.php">
-                    Open Enquiry Form
-                </a>
-            </p>
-
+            </div>
         </article>
-        <!-- Supporting contribution management feature -->
-        <article class="enhancement-card">
 
-            <span class="enhancement-number">Supporting feature</span>
+        <article class="wp-feature">
+            <div>
+                <span class="enhancement-number">Supporting Feature</span>
+                <h2>Plant Contribution Management</h2>
 
-            <h2>Plant Contribution Management</h2>
+                <h3>How it goes beyond the specified requirements</h3>
+                <p>Administrators can review, approve and reject
+                   submitted plant contributions. Approved contributions
+                   enter the plant database, while rejected contributions
+                   remain unpublished.</p>
 
-            <p class="enhancement-category">
-                Supporting feature - Contribution Review and Activity Logging
-            </p>
+                <h3>Implementation</h3>
+                <ol>
+                    <li>Store submissions in the <code>contribute</code> table.</li>
+                    <li>Protect administrative actions using authentication
+                        and CSRF validation.</li>
+                    <li>Process contribution reviews in
+                        <code>plant_contribution_management.php</code>.</li>
+                    <li>Link approved contributions to plant records using
+                        <code>source_contribute_id</code>.</li>
+                    <li>Synchronize linked records during removal operations
+                        and preserve verified plants when their contributor
+                        account is deleted.</li>
+                    <li>Record administrative actions through the activity logger.</li>
+                </ol>
 
-            <h3>How it goes beyond the specified requirements</h3>
+                <a class="wp-feature-link"
+                   href="plant_contribution_management.php#contribution-management">
+                    Open Contribution Management (Admin)
+                </a>
+            </div>
 
-            <p>
-                The essential requirements allow administrators to view
-                submitted contribution records. This feature extends
-                the contribution process by allowing administrators
-                to review, approve or reject plant submissions.
-            </p>
-
-            <p>
-                Approved contributions are added to the plant database,
-                while rejected contributions remain unpublished.
-                Administrative activity records provide greater
-                accountability and help administrators track changes.
-            </p>
-
-            <h3>Implementation</h3>
-
-            <p>
-                The feature is implemented in
-                <code>plant_contribution_management.php</code>
-                using the MySQL <code>contribute</code> and
-                <code>plant</code> tables.
-            </p>
-
-            <p>
-                Administrator session authentication and CSRF
-                token validation protect contribution review operations.
-                Prepared statements, database transactions and row
-                locking maintain data consistency and prevent
-                repeated approval of reviewed submissions.
-            </p>
-
-            <p>
-                Approval and rejection actions are recorded in the
-                <code>admin_activity_log</code> table through
-                <code>includes/admin_activity_logger.php</code>.
-                Administrators can review these records on
-                <code>activity_log.php</code>.
-            </p>
-
-
-
-            <figure class="enhancement-evidence">
+            <div class="wp-feature-media">
+                <figure class="enhancement-evidence">
                 <button type="button"
         class="enhancement-preview-trigger"
         popovertarget="preview-contribution-management"
         aria-label="Enlarge Contribution Management">
     <img src="images/enhancements2/enhancement2-contribution-management.png"
-                         alt="Contribution records and administrative review statuses"
+                         alt="Contribution records and administrator review controls"
                          loading="lazy">
-</button>
-                <figcaption>Figure 5: Contribution management interface showing submitted records, review statuses and filtering controls.</figcaption>
+<span class="wp-view-label">View screenshot</span></button>
+                <figcaption>Figure 4: Contribution management interface showing submitted records, review statuses and filtering controls (earlier implementation evidence).</figcaption>
             </figure>
-
-
+            </div>
         </article>
 
-        <div class="enhancement-conclusion">
-
+        <section class="wp-overview wp-conclusion">
             <h2>Conclusion</h2>
+            <p>These enhancements extend WikiPlant with database management, contribution review,
+               automated regression testing and anti-spam protection.
+               The observed test results support the functionality of
+               the tested workflows.</p>
+        </section>
 
-            <p>
-                These enhancements improve WikiPlant by providing
-                additional plant management, searching, automated testing,
-                identification, contribution management, activity logging and spam protection capabilities. They make the website
-                more useful for administrators and visitors while
-                improving the functionality, accessibility and
-                reliability of the existing PHP and MySQL system.
-            </p>
-
-        </div>
-
-    </section>
-
+    </div>
 </main>
 
 <div id="preview-anti-spam"
@@ -512,7 +303,7 @@ function enhancement_escape($value): string
     </div>
 
     <img src="images/enhancements2/enhancement2-anti-spam.png"
-         alt="WikiPlant temporary enquiry submission restriction">
+         alt="Temporary website restriction with a 10-minute notice">
 </div>
 
 
@@ -535,7 +326,7 @@ function enhancement_escape($value): string
     </div>
 
     <img src="images/enhancements2/enhancement2-plants-management.png"
-         alt="Plants Management Module">
+         alt="Plant creation form and plant management controls">
 </div>
 
 <div id="preview-selenium-results"
@@ -557,29 +348,7 @@ function enhancement_escape($value): string
     </div>
 
     <img src="images/enhancements2/enhancement2-selenium-results.png"
-         alt="Selenium IDE Testing Results">
-</div>
-
-<div id="preview-plant-identification"
-     class="enhancement-preview"
-     popover="auto"
-     role="dialog"
-     aria-label="Plant Identification">
-
-    <div class="enhancement-preview-header">
-        <strong>Plant Identification</strong>
-
-        <button type="button"
-                class="enhancement-preview-close"
-                popovertarget="preview-plant-identification"
-                popovertargetaction="hide"
-                aria-label="Close image preview">
-            &#215;
-        </button>
-    </div>
-
-    <img src="images/enhancements2/enhancement2-plant-identification.png"
-         alt="Plant Identification">
+         alt="Selenium IDE showing 20 passed test cases and a successful Default Suite">
 </div>
 
 <div id="preview-contribution-management"
@@ -601,7 +370,7 @@ function enhancement_escape($value): string
     </div>
 
     <img src="images/enhancements2/enhancement2-contribution-management.png"
-         alt="Contribution Management">
+         alt="Contribution records and administrator review controls">
 </div>
 
 
