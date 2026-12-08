@@ -1,0 +1,93 @@
+WikiPlant - Group Selenium IDE Testing Guide
+============================================
+
+LOCAL COURSEWORK TESTING ONLY
+
+1. Requirements
+- Windows 11, XAMPP, PHP and MariaDB
+- Firefox with Selenium IDE
+- Group website source and wikiplant_db.sql
+- QA_Seed.sql
+- WikiPlant_Group_QA_Regression.side
+- Prepare_WikiPlant_Group_QA_V2.ps1
+
+2. Verified Environment
+
+Website:
+http://localhost/WikiPlant_Group_QA_20261208_01/
+
+Database:
+wikiplant_group_qa_20261208_01
+
+Selenium project:
+WikiPlant_Group_QA_Regression.side
+
+Project name:
+WikiPlant Group QA Regression
+
+Source branch:
+group-submission
+
+3. Local QA Accounts
+
+Admin username: Admin
+Admin password: Admin
+
+QA username: WikiQATest
+QA password: WikiQA2026
+
+For disposable local coursework testing only.
+
+4. Test Preparation
+
+- Start Apache and MySQL in XAMPP.
+- Use a separate disposable website and database.
+- The V2 script prepares the isolated QA environment
+  and imports the installation SQL and QA seed.
+- Do not import the QA seed twice.
+- For a fresh replay, use a new unused QA directory
+  and database name and update all Selenium URLs.
+- Verify 16 initial plants and one QA test account.
+- Use a separate Firefox profile or clear localhost cookies.
+- Ensure there is no active QA enquiry restriction.
+The V2 PowerShell script requires the original Group Git repository on the group-submission branch and the configured local XAMPP environment.
+
+When using the submitted website ZIP without Git metadata, follow the manual QA preparation instructions in Section 5.6 of the UI Testing Report.
+5. Running Tests
+
+- Open WikiPlant_Group_QA_Regression.side.
+- Select Default Suite.
+- Run all 20 test cases in the saved order.
+- TC19 must precede TC06 and TC08.
+- TC05 verifies the static Identify demonstration.
+- TC10 verifies absence of dynamic Identify search.
+- Inspect each test status and the suite result.
+
+6. Latest Observed Results
+
+Date: 8 December 2026
+Time: Approximately 10:58 AM MYT
+
+Total test cases: 20
+Passed: 20
+Failed: 0
+Default Suite: PASS
+Original Group PHP/INC syntax check: 52/52 passed.
+Packaged Group website syntax check (PHP 8.4.24): 51/51 passed.
+
+The Selenium regression results refer to the verified Group QA environment on 8 December 2026.
+Initial QA plants: 16.
+QA test accounts: 1.
+
+The earlier 106-check integrated website result
+is historical evidence, not a new Group test total.
+
+7. Safety and Limitations
+
+Never run destructive tests against the main database.
+The suite creates and modifies temporary test records.
+Use a fresh disposable QA database for clean replay.
+
+These results cover selected functional scenarios.
+They do not guarantee exhaustive security, accessibility,
+browser compatibility or database integrity.

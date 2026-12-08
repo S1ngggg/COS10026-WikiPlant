@@ -1,0 +1,3079 @@
+{
+  "id": "8d7ec9ab-2fd1-41f9-a18b-5e2228afc8ba",
+  "version": "2.0",
+  "name": "WikiPlant Group QA Regression",
+  "url": "http://localhost/WikiPlant_Group_QA_20261208_01",
+  "tests": [
+    {
+      "id": "0e8ab6c0-f86e-4294-b008-de7ece69cb85",
+      "name": "TC13_Navigation_Test",
+      "commands": [
+        {
+          "id": "65b0a4dc-4758-4ec0-934f-5a3ca490ad2e",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/index.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c9a9c0f9-42ea-4624-b852-00cba98fb704",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var f = document.querySelector('form[action=\"logout.php\"]'); if (f) f.submit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9c97c87e-f603-4777-b39f-861eb0e6c319",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.auth-buttons .login-btn",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "faf8d3ab-aee7-425f-953c-fb12ba2bc869",
+          "comment": "",
+          "command": "setWindowSize",
+          "target": "1936x1048",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "7393ee1a-5bf9-4aa3-be74-068ba46eabfa",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "WikiPlant | Home",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "650a059c-dc57-4a33-ae2b-9c48b86cdb48",
+          "comment": "",
+          "command": "click",
+          "target": "linkText=Explore",
+          "targets": [
+            [
+              "linkText=Explore",
+              "linkText"
+            ],
+            [
+              "css=.nav-drop:nth-child(1) > a",
+              "css:finder"
+            ],
+            [
+              "xpath=//a[contains(text(),'Explore')]",
+              "xpath:link"
+            ],
+            [
+              "xpath=//div[@id='navigation-panel']/nav/ul/li/a",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=//a[contains(@href, 'explorer.php')]",
+              "xpath:href"
+            ],
+            [
+              "xpath=//li/a",
+              "xpath:position"
+            ],
+            [
+              "xpath=//a[contains(.,'Explore')]",
+              "xpath:innerText"
+            ]
+          ],
+          "value": ""
+        },
+        {
+          "id": "8d2ae15a-0cf2-417d-937b-a340a2c303a2",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=main",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "cb3ee215-2077-4d13-b4b8-859b8bf57b3c",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Explore - WikiPlant",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "a5d33a50-e4c3-4015-9e21-05c722583aa8",
+          "comment": "",
+          "command": "click",
+          "target": "linkText=Identify",
+          "targets": [
+            [
+              "linkText=Identify",
+              "linkText"
+            ],
+            [
+              "css=ul:nth-child(1) > li:nth-child(2) > a",
+              "css:finder"
+            ],
+            [
+              "xpath=//a[contains(text(),'Identify')]",
+              "xpath:link"
+            ],
+            [
+              "xpath=//div[@id='navigation-panel']/nav/ul/li[2]/a",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=//a[contains(@href, 'identify.php')]",
+              "xpath:href"
+            ],
+            [
+              "xpath=//nav/ul/li[2]/a",
+              "xpath:position"
+            ],
+            [
+              "xpath=//a[contains(.,'Identify')]",
+              "xpath:innerText"
+            ]
+          ],
+          "value": ""
+        },
+        {
+          "id": "279a85c0-b428-4470-a999-4fd64b9c34d7",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Login - WikiPlant",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3697123c-909b-4244-9e64-841e365c0c71",
+          "comment": "",
+          "command": "click",
+          "target": "linkText=Contributor",
+          "targets": [
+            [
+              "linkText=Contributor",
+              "linkText"
+            ],
+            [
+              "css=.nav-drop:nth-child(3) > a",
+              "css:finder"
+            ],
+            [
+              "xpath=//a[contains(text(),'Contributor')]",
+              "xpath:link"
+            ],
+            [
+              "xpath=//div[@id='navigation-panel']/nav/ul/li[3]/a",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=//a[contains(@href, 'contributor.php')]",
+              "xpath:href"
+            ],
+            [
+              "xpath=//nav/ul/li[3]/a",
+              "xpath:position"
+            ],
+            [
+              "xpath=//a[contains(.,'Contributor')]",
+              "xpath:innerText"
+            ]
+          ],
+          "value": ""
+        },
+        {
+          "id": "979c3469-6d6d-43f0-a605-7457124805f4",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Community contributors | WikiPlant",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "2d6924d5-1853-4132-bfa3-f1ac87a6579e",
+          "comment": "",
+          "command": "click",
+          "target": "linkText=About Us",
+          "targets": [
+            [
+              "linkText=About Us",
+              "linkText"
+            ],
+            [
+              "css=.nav-drop:nth-child(4) > a",
+              "css:finder"
+            ],
+            [
+              "xpath=//a[contains(text(),'About Us')]",
+              "xpath:link"
+            ],
+            [
+              "xpath=//div[@id='navigation-panel']/nav/ul/li[4]/a",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=//a[contains(@href, 'profile.php')]",
+              "xpath:href"
+            ],
+            [
+              "xpath=//li[4]/a",
+              "xpath:position"
+            ],
+            [
+              "xpath=//a[contains(.,'About Us')]",
+              "xpath:innerText"
+            ]
+          ],
+          "value": ""
+        },
+        {
+          "id": "46d3f56f-319b-4592-94d0-ea4edf17a1c9",
+          "comment": "",
+          "command": "click",
+          "target": "linkText=Enquiry",
+          "targets": [
+            [
+              "linkText=Enquiry",
+              "linkText"
+            ],
+            [
+              "css=ul:nth-child(1) > li:nth-child(5) > a",
+              "css:finder"
+            ],
+            [
+              "xpath=//a[contains(text(),'Enquiry')]",
+              "xpath:link"
+            ],
+            [
+              "xpath=//div[@id='navigation-panel']/nav/ul/li[5]/a",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=//a[contains(@href, 'enquiry.php')]",
+              "xpath:href"
+            ],
+            [
+              "xpath=//li[5]/a",
+              "xpath:position"
+            ],
+            [
+              "xpath=//a[contains(.,'Enquiry')]",
+              "xpath:innerText"
+            ]
+          ],
+          "value": ""
+        },
+        {
+          "id": "7d5db9af-2742-4757-adc5-982104c0507f",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Enquiry - WikiPlant",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "14d32535-dedd-4be6-9aca-6920047446eb",
+          "comment": "",
+          "command": "click",
+          "target": "linkText=Register",
+          "targets": [
+            [
+              "linkText=Register",
+              "linkText"
+            ],
+            [
+              "css=.register-btn",
+              "css:finder"
+            ],
+            [
+              "xpath=//a[contains(text(),'Register')]",
+              "xpath:link"
+            ],
+            [
+              "xpath=//div[@id='navigation-panel']/div[2]/a",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=//a[contains(@href, 'register.php')]",
+              "xpath:href"
+            ],
+            [
+              "xpath=//div[2]/a",
+              "xpath:position"
+            ],
+            [
+              "xpath=//a[contains(.,'Register')]",
+              "xpath:innerText"
+            ]
+          ],
+          "value": ""
+        },
+        {
+          "id": "db1450b1-ba90-4afe-ac72-33a3d6283045",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Register - WikiPlant",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "af6ff1db-80a4-42d2-b475-842228912fa0",
+          "comment": "",
+          "command": "click",
+          "target": "linkText=Login",
+          "targets": [
+            [
+              "linkText=Login",
+              "linkText"
+            ],
+            [
+              "css=.login-btn",
+              "css:finder"
+            ],
+            [
+              "xpath=//a[contains(text(),'Login')]",
+              "xpath:link"
+            ],
+            [
+              "xpath=//div[@id='navigation-panel']/div[2]/a[2]",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=//a[contains(@href, 'login.php')]",
+              "xpath:href"
+            ],
+            [
+              "xpath=//a[2]",
+              "xpath:position"
+            ],
+            [
+              "xpath=//a[contains(.,'Login')]",
+              "xpath:innerText"
+            ]
+          ],
+          "value": ""
+        },
+        {
+          "id": "6e957d7a-81fe-495a-8066-017c57ae6a81",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Login - WikiPlant",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "bde3b919-ad38-4fe6-a7de-7a7ad04ce041",
+      "name": "TC01_Guest_Access_To_Contribute",
+      "commands": [
+        {
+          "id": "ab0c1469-d497-48a7-ade1-86f28b318271",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/contribute.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "bb54af5b-f862-468e-bae7-35736de3f628",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "name=loginId",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "745cb775-2b7d-4f36-b7a6-474f0eb78f7e",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Login - WikiPlant",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "116d6734-d6df-4667-88c8-b9804208ea64",
+      "name": "TC02_Valid_User_Login",
+      "commands": [
+        {
+          "id": "b524b05f-401e-420b-ac95-cfa81f3d8fb5",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "4f0e97a7-05e6-413e-b29d-06d5deaafde3",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'WikiQATest';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "797a6e26-8a74-49bc-8bd9-5879c9786336",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'WikiQA2026';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "482931af-9c5f-4509-9896-57a9f10787a1",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "148f248d-7794-4dd3-a711-1a86c61d1f8f",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=home-title",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "5e3e8569-e654-4650-9d91-b2c55b4a531f",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "WikiPlant | Home",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "44542871-4bb9-441a-aa2e-c2a6154f9f44",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/account.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "f547e0d9-6a13-42fc-a96d-487faf9e1081",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=h1",
+          "targets": [],
+          "value": "My Account."
+        }
+      ]
+    },
+    {
+      "id": "23b59589-7d62-46c2-8867-a569156e6c73",
+      "name": "TC03_Admin_Login",
+      "commands": [
+        {
+          "id": "d586ecca-6c27-429d-bef3-fe0515abf83f",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "70edb199-0a44-439e-aec1-5baa6fbb2d19",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'Admin';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "86d053a4-95a5-4471-b10c-220ee20591a3",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'Admin';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "60170719-612d-407c-8bde-9bc41bca9c3c",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b103a41a-39f6-4520-b82a-b02db83254f1",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=h1",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "a4d2179e-427a-4f18-832c-216672cf23a7",
+          "comment": "",
+          "command": "executeScript",
+          "target": "return window.location.href;",
+          "targets": [],
+          "value": "currentUrl"
+        },
+        {
+          "id": "d509827f-9cf0-4292-b380-e15ab1dd4c39",
+          "comment": "",
+          "command": "assert",
+          "target": "currentUrl",
+          "targets": [],
+          "value": "http://localhost/WikiPlant_Group_QA_20261208_01/admin.php"
+        }
+      ]
+    },
+    {
+      "id": "ecb5e9ca-ceef-4e8e-9eaa-e691380edfc8",
+      "name": "TC05_Static_Identify_Sample",
+      "commands": [
+        {
+          "id": "88be3ce5-a314-4bb0-82fb-16c680a0cbbe",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5339287f-4160-4fa5-afb1-91e50912e956",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'WikiQATest';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "76753b96-483e-4645-8156-db32c6da87de",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'WikiQA2026';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "095b9b57-8d45-4aef-8dd2-678063db476f",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "7e29ccd5-3e9c-4d99-a2f2-1c607ea79348",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=home-title",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "9f8f9d19-7065-4143-b527-ab170c1a85ac",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "WikiPlant | Home",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "a93a2941-6dea-4959-9b57-cdef84540582",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/identify.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "417bf2c4-7156-4cab-b02f-0af0a1e5b304",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.identifier-intro h1",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "32f2d07a-a31f-4193-9a76-57c4c4ee69b2",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Identify - WikiPlant",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "538ceee9-7c3d-4a3d-b3bd-fd11d06bf309",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=.identifier-intro h1",
+          "targets": [],
+          "value": "Plant Identification Demonstration"
+        },
+        {
+          "id": "6c583580-934d-4c48-9af7-9152f5203cab",
+          "comment": "",
+          "command": "assertText",
+          "target": "id=sample-result-heading",
+          "targets": [],
+          "value": "Sample Identification Result"
+        },
+        {
+          "id": "babfc40e-20a5-4d03-95ed-b37af717784d",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=#plant-photo",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "7a8c6fba-de07-4ac5-9acd-3a1c8120ee68",
+          "comment": "",
+          "command": "executeScript",
+          "target": "return Array.from(document.querySelectorAll('dd')).some(e => e.textContent.trim() === 'Dog Rose') ? 'PRESENT' : 'ABSENT';",
+          "targets": [],
+          "value": "qaStaticSample"
+        },
+        {
+          "id": "3edf8763-1305-4f94-a760-a8c390053eb9",
+          "comment": "",
+          "command": "assert",
+          "target": "qaStaticSample",
+          "targets": [],
+          "value": "PRESENT"
+        }
+      ]
+    },
+    {
+      "id": "488a1f10-5375-42f7-bd66-de2234b23ffd",
+      "name": "TC07_Invalid_Login",
+      "commands": [
+        {
+          "id": "8f5a7c8a-912c-4051-97e8-3ec67c71d175",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "df5d4cd9-ef97-4072-bea7-f8d8f752489a",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'InvalidTestUser';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "529d0f70-5938-477c-9e1c-6696bdabb68a",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'WrongPassword123';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "7398be75-9bbf-4afc-81f3-dc37c8d591eb",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "53b57a77-9faf-47b1-b19c-8a36fa9ecb4a",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "xpath=//*[normalize-space(text())='Incorrect username or password.']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "604014d7-db80-4201-b953-56ac9733283d",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Login - WikiPlant",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "d45a240c-fabd-4784-8c6b-6f31ce221401",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//*[normalize-space(text())='Incorrect username or password.']",
+          "targets": [],
+          "value": "Incorrect username or password."
+        }
+      ]
+    },
+    {
+      "id": "d251feff-011e-43ca-939e-d7fb33a65d1a",
+      "name": "TC04_Admin_View_Records",
+      "commands": [
+        {
+          "id": "1c89214e-fc2e-4823-9c14-03d0ac3e79d3",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "6bf7c7c8-a00b-42b4-8cd4-37e3feb9398e",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'Admin';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "877fc8d8-da8e-4aef-84fe-217c000667b4",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'Admin';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "81ba5725-2fca-4bbd-b132-b1483b08274c",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "1503ff4d-15f0-4276-ba8d-c18f21e5ff53",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.admin-sidebar",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "fa53cd16-d11a-47ca-acd8-e5142829a38b",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Admin Dashboard - WikiPlant",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b288e6d5-3a11-4ef0-a547-479fdca6990b",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/view_register.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "56b2b526-366c-43c6-98a4-53362b90df01",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=h1",
+          "targets": [],
+          "value": "User Management"
+        },
+        {
+          "id": "f028902d-7cbc-438f-abb1-8c8388e1b10d",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/view_contribute.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "64dff1ca-a359-4298-b38a-66d90c420c74",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=h1",
+          "targets": [],
+          "value": "Plant & Contribution Management"
+        },
+        {
+          "id": "0218a1b6-dc9d-4d23-a100-12b92adbc197",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/view_enquiry.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "a290f07a-1ffc-4d60-a98d-db944f0c410f",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=h1",
+          "targets": [],
+          "value": "Enquiries"
+        },
+        {
+          "id": "ae1698cc-5b28-4cff-81c9-5f4c5e7da6c2",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/view_comments.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5e501b8a-b668-4347-a19b-f31219614e3e",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=h1",
+          "targets": [],
+          "value": "Comment Records"
+        }
+      ]
+    },
+    {
+      "id": "693391b1-3280-4861-a0f8-5e3fa609598d",
+      "name": "TC09_Admin_Logout_Protection",
+      "commands": [
+        {
+          "id": "6baddd4d-5f5c-4b6e-a26c-e4414f0e2801",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "f5193e41-852c-4d22-b3ac-8432585b2cfa",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'Admin';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ab63f614-d3ec-46c4-a6ec-1cd600f6d02b",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'Admin';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ee232e49-103b-4d64-9c78-9cf436afe567",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "cfff8260-4d99-486a-acba-d6a5709683b7",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.admin-sidebar",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "61914fe0-a0b0-40f9-b672-26e92b3e24ab",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Admin Dashboard - WikiPlant",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "552147e4-dce1-4f9e-b4fc-06095873f934",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.querySelector('form[action=\"logout.php\"]').submit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c58e3686-9ab8-459b-ba34-0c307ac81bca",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.auth-buttons .login-btn",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "b92dec01-269d-4799-9c34-85506ff9d782",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/view_contribute.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "178372e9-7788-4068-8c17-1fe1f648331d",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "name=loginId",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "1e8fd2dc-3ffc-450e-8c8e-22e0d62d627d",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Login - WikiPlant",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "dfe020e2-6405-4191-9478-bb9f309781a8",
+      "name": "TC10_Static_Identify_No_Dynamic_Search",
+      "commands": [
+        {
+          "id": "0f5815b0-cc5b-4bfd-a2c9-42ace513acda",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/index.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9a944567-1461-465c-8e27-fe16055a0083",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var f = document.querySelector('form[action=\"logout.php\"]'); if (f) f.submit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "aedd2754-afde-4ec7-a1ba-f28f73298027",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.auth-buttons .login-btn",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "c2f81ddc-f763-4f19-930c-5ce5db3b7a25",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "f84c5812-cc67-4645-b379-1e4495648936",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=loginId",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "24e15d37-aae9-42f7-9d92-ddc103804135",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'WikiQATest';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "647f7d1d-fc12-4ee5-94ec-f3349de99d56",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'WikiQA2026';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "09f8dc04-fdb6-4957-8826-51a5b6d02224",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "001e3a2b-c82a-47f8-9c0a-a43a99c1c158",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=home-title",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "78f83bbd-bb48-430d-aa54-d512a122de71",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "WikiPlant | Home",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "71a67ac9-8b1c-4d0b-bf9c-3000093302db",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/identify.php?plant_search=QAUnknownPlant9Z7X6",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ac22ec01-e3ba-4698-a9f0-a78ab8f2e1ea",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=sample-result-heading",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "be63cda2-f7c7-4ff6-8fda-9485d71ea54a",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=.identifier-intro h1",
+          "targets": [],
+          "value": "Plant Identification Demonstration"
+        },
+        {
+          "id": "b6b63b08-e180-476b-a2d6-080d2ef9a834",
+          "comment": "",
+          "command": "executeScript",
+          "target": "return (!document.querySelector('#plant-search, #plant-search-output, .plant-search-form') && document.querySelector('#identify-btn') && document.querySelector('#identify-btn').disabled) ? 'STATIC_ONLY' : 'UNEXPECTED';",
+          "targets": [],
+          "value": "qaIdentifyMode"
+        },
+        {
+          "id": "3b580d73-2e1a-4ed7-98b0-519717f6d1bc",
+          "comment": "",
+          "command": "assert",
+          "target": "qaIdentifyMode",
+          "targets": [],
+          "value": "STATIC_ONLY"
+        }
+      ]
+    },
+    {
+      "id": "a542f53c-76fa-44f7-b402-ca0114a2a1e0",
+      "name": "TC11_Valid_User_Registration",
+      "commands": [
+        {
+          "id": "124061cc-0af4-4e58-8dbc-ec29483f063b",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/index.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3bc155f0-07d7-49ea-ad37-c5a5b8dc3430",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var f = document.querySelector('form[action=\"logout.php\"]'); if (f) f.submit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ed6df18f-3fe2-40db-95a9-26be63e5868a",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.auth-buttons .login-btn",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "826c7c1f-37f7-4e9c-8f8c-fbcbd48cbfe1",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/register.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ef426b6e-5c68-48b7-85a1-1de99e75c10f",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=firstName",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "4bae9bee-e436-43a5-8e42-f66ba80984f2",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var u = 'QATC' + Array.from(crypto.getRandomValues(new Uint8Array(6)), n => String.fromCharCode(65+n%26)).join(''); var fields = {firstName:'Selenium',lastName:'Registration',regEmail:u.toLowerCase()+'@example.com',phoneNumber:'0123456789',streetAddress:'QA Test Street',cityTown:'Kuching',state:'Sarawak',postcode:'93000',logUser:u,regPassword:'WikiTest123!',confirmPassword:'WikiTest123!'}; Object.keys(fields).forEach(function(id){var e=document.getElementById(id); e.value=fields[id]; e.dispatchEvent(new Event(\"input\",{bubbles:true})); e.dispatchEvent(new Event(\"change\",{bubbles:true}));}); return u;",
+          "targets": [],
+          "value": "qaRegUser"
+        },
+        {
+          "id": "e365a991-a7df-4d89-bdce-a676d1267698",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "1e45d1a3-9cd0-4e1e-a325-4a729d7cb520",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.registration-table",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "1a51e12b-d76c-4d84-855e-71587d938c05",
+          "comment": "",
+          "command": "assertText",
+          "target": "id=account-title",
+          "targets": [],
+          "value": "Registration Submitted."
+        },
+        {
+          "id": "cb1c2efe-6e06-4a8f-8e54-68f6ef142d19",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//tr[th='Username']/td",
+          "targets": [],
+          "value": "${qaRegUser}"
+        },
+        {
+          "id": "f2ca2930-15bf-40ef-a398-9086320bfbb5",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Registration Details - WikiPlant",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "5318352c-0707-4390-acdd-74d10bc7f3dc",
+      "name": "TC12_Invalid_Email_Validation",
+      "commands": [
+        {
+          "id": "eb0c1d3a-0158-450f-8f52-20c456bac0e5",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/index.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "40f775eb-8551-4b42-973c-011402a8dbb4",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var f = document.querySelector('form[action=\"logout.php\"]'); if (f) f.submit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5b4bcc39-952d-435a-9b66-ba71cad45839",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.auth-buttons .login-btn",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "74fa18a1-1448-4e6e-b856-2a8a3fe0b482",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/register.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "94a59121-aa5c-4c75-aa87-d2bf843dca1c",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=regEmail",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "a9b2df35-7d07-403a-ba8e-f5b2f28c09f1",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var u = 'QATC' + Array.from(crypto.getRandomValues(new Uint8Array(6)), n => String.fromCharCode(65+n%26)).join(''); var fields = {firstName:'Selenium',lastName:'Registration',regEmail:u.toLowerCase()+'@example.com',phoneNumber:'0123456789',streetAddress:'QA Test Street',cityTown:'Kuching',state:'Sarawak',postcode:'93000',logUser:u,regPassword:'WikiTest123!',confirmPassword:'WikiTest123!'}; Object.keys(fields).forEach(function(id){var e=document.getElementById(id); e.value=fields[id]; e.dispatchEvent(new Event(\"input\",{bubbles:true})); e.dispatchEvent(new Event(\"change\",{bubbles:true}));}); var e=document.getElementById('regEmail'); e.value='not-an-email'; window.qaEmailInvalid=false; e.addEventListener('invalid',function(){window.qaEmailInvalid=true;});",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "a278be12-b85b-4bc2-a2be-bca1c856de7d",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "0b9649b9-3b73-44df-abdf-14803536ebbc",
+          "comment": "",
+          "command": "executeScript",
+          "target": "return window.qaEmailInvalid===true && document.getElementById('regEmail').validity.typeMismatch ? 'BLOCKED' : 'FAILED';",
+          "targets": [],
+          "value": "qaEmailResult"
+        },
+        {
+          "id": "451b2b75-684d-4391-a162-672eca6b368b",
+          "comment": "",
+          "command": "assert",
+          "target": "qaEmailResult",
+          "targets": [],
+          "value": "BLOCKED"
+        },
+        {
+          "id": "5c067d6d-917d-462c-af6f-95b655f65513",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Register - WikiPlant",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "81bae3d5-32ca-493e-8794-2d5201c61f5d",
+      "name": "TC14_Valid_Enquiry_Submission",
+      "commands": [
+        {
+          "id": "1bf6f5c9-5db5-460e-a6b6-6e2c1afe9529",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/index.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "1778beca-54a7-41fe-a9ea-1f0dd02753bd",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var f = document.querySelector('form[action=\"logout.php\"]'); if (f) f.submit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "0912596d-b590-4fda-a7f0-828c8d240e22",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.auth-buttons .login-btn",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "e1394c6d-9bfa-4c75-bed2-d5271f183c38",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/enquiry.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c2e1ffe6-5fe9-4688-938c-f1353d66af6c",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=firstName",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "15cdff83-1db6-4ecc-ba2c-d1948526e673",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var u = 'qatc14' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); var fields = {firstName:'Selenium',lastName:'Enquiry',email:u+'@example.com',phoneNumber:'0123456789',categories:'species',description:'QA Selenium TC14 '+u}; Object.keys(fields).forEach(function(id){var e=document.getElementById(id); e.value=fields[id]; e.dispatchEvent(new Event(\"input\",{bubbles:true})); e.dispatchEvent(new Event(\"change\",{bubbles:true}));}); return u;",
+          "targets": [],
+          "value": "qaEnquiry"
+        },
+        {
+          "id": "3ee2830c-2203-4c10-b446-57ee09bb75ee",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "390d9009-fcff-40e8-98f5-6476b0541a8e",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.account-intro h1",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "22a02cf8-16ac-44ae-8fdf-876cb62ae620",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Enquiry Submitted - WikiPlant",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9907d773-b63d-4fcb-91ad-4db78fa616e9",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=.account-intro h1",
+          "targets": [],
+          "value": "Enquiry Submitted."
+        },
+        {
+          "id": "86e1b653-af3a-462e-abb7-0643eac685c2",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=.account-intro p",
+          "targets": [],
+          "value": "Thank you for contacting WikiPlant. Your enquiry has been successfully saved."
+        }
+      ]
+    },
+    {
+      "id": "680a11c8-022d-46e2-a5f4-a5fdaa6fee9e",
+      "name": "TC15_Admin_Edit_User",
+      "commands": [
+        {
+          "id": "5a285f3c-b5ce-4498-8487-f69dfd8d0cbf",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/index.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "1cfe7f01-ef0e-42ff-8809-3542c89c87a3",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var f = document.querySelector('form[action=\"logout.php\"]'); if (f) f.submit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "7c2d859c-06d6-4a7f-ae5a-4eb2b8d20307",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.auth-buttons .login-btn",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "e3278abc-99c1-471c-92c4-6279046b1e9a",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5b026410-36ba-4205-a83c-27f5d90d20ef",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=loginId",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "f50d5810-9c47-417e-b677-032706a41245",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'Admin';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "727e47dc-92cd-4c64-9e1a-550320cff5c7",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'Admin';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5cd6eea6-0ffc-47cb-8a8b-0346b7ee47a2",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "93cdf5ea-a6d9-4f96-9c83-3744e37d3281",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.admin-sidebar",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "5cf9c6e5-4be9-4ee8-a65e-def1e8a92bf0",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Admin Dashboard - WikiPlant",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "f1ac50a6-3676-4264-a784-5f5dc54ac05f",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/view_register.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5af73c94-014d-4380-99df-4a735ab6405d",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=username",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "a889218a-b8c4-4526-98ed-37ef09520555",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var u = 'QATE' + Array.from(crypto.getRandomValues(new Uint8Array(6)), n => String.fromCharCode(65+n%26)).join(''); var fields = {username:u,email:u.toLowerCase()+'@example.com',phone:'0123456789',address:'QA Selenium TC15',password:'WikiTest123!'}; Object.keys(fields).forEach(function(id){var e=document.getElementById(id); e.value=fields[id]; e.dispatchEvent(new Event(\"input\",{bubbles:true})); e.dispatchEvent(new Event(\"change\",{bubbles:true}));}); return u;",
+          "targets": [],
+          "value": "qaEditUser"
+        },
+        {
+          "id": "0790eef4-3aa3-4dfb-8f29-256bdce5b419",
+          "comment": "",
+          "command": "click",
+          "target": "css=.admin-user-form-card button[type=\"submit\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "067d806e-86e9-4488-b9c7-0c2471fbc849",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.admin-message[role=\"status\"]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "4d710c5e-a361-4f98-bc01-c2477b587056",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=.admin-message[role=\"status\"]",
+          "targets": [],
+          "value": "User created successfully."
+        },
+        {
+          "id": "f84fa944-afd3-4a95-a52e-cceb4d334212",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/view_register.php?search=${qaEditUser}",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ea7d695d-811e-4db8-ab2b-2c2ec3faff04",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "xpath=//table[caption[normalize-space(.)='Registered User Accounts']]//tr[td[3][normalize-space(.)='${qaEditUser}']]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "6a57dd89-1f7c-4ed2-968f-7d4788500240",
+          "comment": "",
+          "command": "storeText",
+          "target": "xpath=//table[caption[normalize-space(.)='Registered User Accounts']]//tr[td[3][normalize-space(.)='${qaEditUser}']]/td[1]",
+          "targets": [],
+          "value": "qaEditId"
+        },
+        {
+          "id": "4fd83a65-dd2f-4cfc-8284-f9c7246325c6",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/view_register.php?edit=${qaEditId}",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "60c96488-0fa0-4863-9141-16ce4032d9b9",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=input[name=\"action\"][value=\"update\"]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "e3369c5e-db88-40c2-853d-5f38a3a2abbf",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var fields = {phone:'0198765432',address:'QA Selenium TC15 Updated'}; Object.keys(fields).forEach(function(id){var e=document.getElementById(id); e.value=fields[id]; e.dispatchEvent(new Event(\"input\",{bubbles:true})); e.dispatchEvent(new Event(\"change\",{bubbles:true}));}); ",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "f5d0d18d-3f11-4253-8677-d0258bcc5540",
+          "comment": "",
+          "command": "click",
+          "target": "css=.admin-user-form-card button[type=\"submit\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "2e2b7a8b-15eb-4dce-8190-2869769d174f",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.admin-message[role=\"status\"]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "efecdf57-fd13-4d22-8abd-6010a625076c",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=.admin-message[role=\"status\"]",
+          "targets": [],
+          "value": "User updated successfully."
+        },
+        {
+          "id": "0ae6eafc-3c55-49f5-b31a-2cf136ce4819",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/view_register.php?search=${qaEditUser}",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b7130972-79ba-4992-baa0-c1e06719dd8e",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "xpath=//table[caption[normalize-space(.)='Registered User Accounts']]//tr[td[3][normalize-space(.)='${qaEditUser}']]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "f65b0e4e-a04b-44ca-8937-8f022ba32ab1",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//table[caption[normalize-space(.)='Registered User Accounts']]//tr[td[3][normalize-space(.)='${qaEditUser}']]/td[5]",
+          "targets": [],
+          "value": "0198765432"
+        },
+        {
+          "id": "02f05dce-1e0e-4fc5-b3e0-f708bf00bb64",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//table[caption[normalize-space(.)='Registered User Accounts']]//tr[td[3][normalize-space(.)='${qaEditUser}']]/td[6]",
+          "targets": [],
+          "value": "QA Selenium TC15 Updated"
+        }
+      ]
+    },
+    {
+      "id": "fb9b3020-5253-498d-8fb1-c0051e39f055",
+      "name": "TC16_Valid_Contribution_Submission",
+      "commands": [
+        {
+          "id": "dae55fa6-ba60-4e7a-89f0-428303d3bdb2",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/index.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "72f12c8f-4dca-40d1-aec5-f90aac5afdc2",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var f = document.querySelector('form[action=\"logout.php\"]'); if (f) f.submit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "fb21d0db-dddd-4350-a693-4e990303402e",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.auth-buttons .login-btn",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "7a1fe646-2ff7-44bf-ae12-af75507d1cdd",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "88519a60-46f1-4435-a4b5-ed124e1d4cb0",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=loginId",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "a98eb9f4-1655-4651-b010-9719102c3d10",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'WikiQATest';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5d5f445c-02e9-46a1-be8c-fb07475ccf39",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'WikiQA2026';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b9d049ca-cc41-49c1-8bca-c3da6609d372",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "802f46a2-d3e1-4532-b89a-d95998e8ef1c",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=home-title",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "efc88cae-0c02-4cf4-8ea5-5bfac9672cd0",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "WikiPlant | Home",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3cbb76f6-fcb2-468f-a50c-194c0311791d",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/contribute.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3a19e40f-d2a6-49e4-b453-59b6ed13dc6a",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=fullname",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "6a0a017e-095c-47be-a43e-ab076aa83c47",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var u = 'QATC16' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); var fields = {fullname:'Selenium Tester',plantname:u,'plant-category':'Species','observation-location':'Kuching, Sarawak',comments:'QA Selenium TC16 '+u}; Object.keys(fields).forEach(function(id){var e=document.getElementById(id); e.value=fields[id]; e.dispatchEvent(new Event(\"input\",{bubbles:true})); e.dispatchEvent(new Event(\"change\",{bubbles:true}));}); document.getElementById('accuracy').checked=true; var cv=document.createElement('canvas'); cv.width=64; cv.height=64; var cx=cv.getContext('2d'); cx.fillStyle='#197a40'; cx.fillRect(0,0,64,64); var bytes=Uint8Array.from(atob(cv.toDataURL('image/png').split(',')[1]),function(x){return x.charCodeAt(0);}); var file=new File([bytes],'qa-fixture.png',{type:'image/png'}); var dt=new DataTransfer(); dt.items.add(file); var e=document.getElementById('photo'); e.files=dt.files; e.dispatchEvent(new Event('change',{bubbles:true})); return u;",
+          "targets": [],
+          "value": "qaPlant"
+        },
+        {
+          "id": "87e707e3-7b7d-4e7f-a847-f2f23f524b59",
+          "comment": "",
+          "command": "click",
+          "target": "css=form[action=\"contribute_process.php\"] button[type=\"submit\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "d578e157-35a9-4478-8e21-36a8838e4bdc",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.account-intro h1",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "4f9812e3-144a-41f9-b591-cbeeada0252d",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Contribution Submitted - WikiPlant",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "df8de9d5-e85f-4b92-a0de-4cd8c88a74ff",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=.account-intro h1",
+          "targets": [],
+          "value": "Contribution Submitted."
+        },
+        {
+          "id": "c79af1b7-54db-459f-8373-635de6386017",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=.account-intro p",
+          "targets": [],
+          "value": "Thank you for contributing to WikiPlant. Your plant contribution has been saved successfully and is pending review."
+        },
+        {
+          "id": "aa5c1dae-485b-49da-85b4-9933ef5142ba",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/index.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "d812e48a-af1d-4fcb-9f74-d43a9166a9a2",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var f = document.querySelector('form[action=\"logout.php\"]'); if (f) f.submit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "19b79917-ff62-4f4e-b55c-4e292c97928a",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.auth-buttons .login-btn",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "6271f5d1-03b0-4b4c-b9a9-d58d522a50d5",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "f329adaa-1e33-44a7-b362-61399cd68ecf",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=loginId",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "e77cdcb7-4e32-4da6-8f90-8c19d12b3629",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'Admin';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3c474ca1-003c-4557-85fc-c5d9a7f146e3",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'Admin';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "2d779955-1a72-4d9e-ad0a-7292169fb7db",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "d5e9899a-4862-4d72-a880-6667d26e4800",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.admin-sidebar",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "ba676bf7-8622-494c-92bc-d2fe0b62e656",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Admin Dashboard - WikiPlant",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9ff711ba-81b6-4613-a7fb-1bbccc2a2969",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/view_contribute.php?contribution_status=pending#contribution-management",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "cf453286-2286-4e31-939e-21c8f0c87224",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "xpath=//section[@id='contribution-management']//tr[td//strong[normalize-space(.)='${qaPlant}']]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "4b1cc708-3f3b-4b02-8c0a-6b2186f1fd5d",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//section[@id='contribution-management']//tr[td//strong[normalize-space(.)='${qaPlant}']]//span[contains(@class,'plant-status-badge')]",
+          "targets": [],
+          "value": "Pending"
+        }
+      ]
+    },
+    {
+      "id": "63f5e765-8d72-459e-bb41-79958851d56f",
+      "name": "TC17_Invalid_Contribution_Submission",
+      "commands": [
+        {
+          "id": "275e68a1-441e-4ae1-9f98-a89eef522ef2",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/index.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "477fd8a8-cc6f-488b-ad91-2024c0a53a27",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var f = document.querySelector('form[action=\"logout.php\"]'); if (f) f.submit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "420bbccf-c7af-455d-9ed5-05ebf5b797e4",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.auth-buttons .login-btn",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "d8fbe9e2-8978-4a48-8140-a685fd751a47",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c270f0f2-eeb7-476e-a2b4-91e269dea582",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=loginId",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "ecb515ea-dc66-4cae-80f5-0b33d4b4fa84",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'WikiQATest';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "e6cb4c7c-4aa7-4d9e-9101-def722478315",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'WikiQA2026';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b11e6657-c1b2-4bcc-80bf-3f72f5d44fc8",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "0bb6ab54-f0dd-45ef-a2ef-cb1d3da789f8",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=home-title",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "aa622afc-0295-49b4-95d5-d34db7017d77",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "WikiPlant | Home",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "7aa96eb5-44e2-45c4-a83d-9f78af57f900",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/contribute.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "395d89e9-16fa-47d8-874e-7b1ac912fe53",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=fullname",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "deb7b14c-e063-451d-860d-c50175a79d8e",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var u = 'QATC17' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); var fields = {fullname:'Selenium123',plantname:u,'plant-category':'Species','observation-location':'Kuching, Sarawak',comments:'QA Selenium TC17 '+u}; Object.keys(fields).forEach(function(id){var e=document.getElementById(id); e.value=fields[id]; e.dispatchEvent(new Event(\"input\",{bubbles:true})); e.dispatchEvent(new Event(\"change\",{bubbles:true}));}); document.getElementById('accuracy').checked=true; var cv=document.createElement('canvas'); cv.width=64; cv.height=64; var cx=cv.getContext('2d'); cx.fillStyle='#197a40'; cx.fillRect(0,0,64,64); var bytes=Uint8Array.from(atob(cv.toDataURL('image/png').split(',')[1]),function(x){return x.charCodeAt(0);}); var file=new File([bytes],'qa-fixture.png',{type:'image/png'}); var dt=new DataTransfer(); dt.items.add(file); var e=document.getElementById('photo'); e.files=dt.files; e.dispatchEvent(new Event('change',{bubbles:true})); return u;",
+          "targets": [],
+          "value": "qaPlant"
+        },
+        {
+          "id": "0e0e9795-d9e0-45d8-b193-07dd26f0c3f0",
+          "comment": "",
+          "command": "click",
+          "target": "css=form[action=\"contribute_process.php\"] button[type=\"submit\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "35da60ad-feec-436f-9bd1-4019c76675df",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.account-form-message[role=\"alert\"]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "03e9d567-43db-45c3-9472-b7b561935b18",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=.account-form-message[role=\"alert\"]",
+          "targets": [],
+          "value": "Error: Invalid contributor name."
+        },
+        {
+          "id": "897993af-302d-4b2b-bc2a-a720d6e47385",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=main h1",
+          "targets": [],
+          "value": "Submit a Contribution"
+        }
+      ]
+    },
+    {
+      "id": "e95f06fe-9d63-432c-9d0f-670fe63d5ec0",
+      "name": "TC18_Invalid_Image_Upload",
+      "commands": [
+        {
+          "id": "67ff0165-bff9-42dc-9f9d-1d4ed88c146e",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/index.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3926f45b-3810-4044-b49c-28b4b72c7e9d",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var f = document.querySelector('form[action=\"logout.php\"]'); if (f) f.submit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5d5d84ab-c3bf-4269-9078-7cb454ff5e86",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.auth-buttons .login-btn",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "08b0bd5c-81f6-4017-bbff-f62213dcc1ef",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "546cbd81-5d64-43fd-ad7b-371fdbf83d12",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=loginId",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "3ed4f68d-d202-474f-907a-fa2eb6eae52f",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'WikiQATest';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "6541dd4b-f577-41cb-a9f7-2524ea9ea8e6",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'WikiQA2026';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c4c948fb-2033-4a41-a618-ec86aa1ea652",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5cd862f5-cd47-4eee-9855-b5ae9d712bcb",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=home-title",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "1911c2b4-3417-486a-ad54-556e11e3a73f",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "WikiPlant | Home",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c310ce5e-c6e6-4ae1-b4ae-40137bef1093",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/contribute.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "a04269f8-d116-4af7-bd9b-a480877e2d3f",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=fullname",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "56ddc973-1f91-413f-90ff-e0ab6356f21c",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var u = 'QATC18' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); var fields = {fullname:'Selenium Tester',plantname:u,'plant-category':'Species','observation-location':'Kuching, Sarawak',comments:'QA Selenium TC18 '+u}; Object.keys(fields).forEach(function(id){var e=document.getElementById(id); e.value=fields[id]; e.dispatchEvent(new Event(\"input\",{bubbles:true})); e.dispatchEvent(new Event(\"change\",{bubbles:true}));}); document.getElementById('accuracy').checked=true; var file=new File(['QA invalid image contents'],'qa-invalid.png',{type:'image/png'}); var dt=new DataTransfer(); dt.items.add(file); var e=document.getElementById('photo'); e.files=dt.files; e.dispatchEvent(new Event('change',{bubbles:true})); return u;",
+          "targets": [],
+          "value": "qaPlant"
+        },
+        {
+          "id": "41540a99-f9b4-40cb-b5d5-767c1d49b243",
+          "comment": "",
+          "command": "click",
+          "target": "css=form[action=\"contribute_process.php\"] button[type=\"submit\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "e3311c7d-906b-4140-94b7-b254e66abfe6",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.account-form-message[role=\"alert\"]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "e78dbd58-5dff-4dc9-b048-bb04a0337b9e",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=.account-form-message[role=\"alert\"]",
+          "targets": [],
+          "value": "Error: Invalid image file."
+        },
+        {
+          "id": "99a24ba7-cbee-4a37-8130-622e52a0e561",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=main h1",
+          "targets": [],
+          "value": "Submit a Contribution"
+        }
+      ]
+    },
+    {
+      "id": "6605879f-e9d1-4f22-a1c4-66dabe97d0ff",
+      "name": "TC19_Approve_Contribution",
+      "commands": [
+        {
+          "id": "ffd1ae57-b19d-49fc-bd61-de3b296391f2",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/index.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "777b241a-b4c6-41a2-af7f-82aece1a55c0",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var f = document.querySelector('form[action=\"logout.php\"]'); if (f) f.submit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ea4b15aa-5e47-4c1b-99bd-18897e96d351",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.auth-buttons .login-btn",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "8d46a168-0fbe-42a6-8b13-e821cef39b45",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "1ba046f5-114c-48ba-9b34-0ba1a4ca6ed3",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=loginId",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "3afd31c8-e627-4e5d-b707-28ed04ce6da9",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'WikiQATest';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "89e1ff68-cc66-4d52-bdd2-582a6c4d051b",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'WikiQA2026';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "36ff683f-1c0f-4abe-a1b1-faab627cf776",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "13537ec3-7d2c-4362-87b8-b9f89be99781",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=home-title",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "60c06c84-6341-4e1d-b68b-98d1774f52d2",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "WikiPlant | Home",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "1848d567-4c1a-4416-afaf-692c739936d6",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/contribute.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "a3c9de2d-605d-4902-bb85-603ccdce604c",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=fullname",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "11ea070d-0966-4ab2-b6db-ff7fd3d651e6",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var u = 'QATC19' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); var fields = {fullname:'Selenium Tester',plantname:u,'plant-category':'Species','observation-location':'Kuching, Sarawak',comments:'QA Selenium TC19 '+u}; Object.keys(fields).forEach(function(id){var e=document.getElementById(id); e.value=fields[id]; e.dispatchEvent(new Event(\"input\",{bubbles:true})); e.dispatchEvent(new Event(\"change\",{bubbles:true}));}); document.getElementById('accuracy').checked=true; var cv=document.createElement('canvas'); cv.width=64; cv.height=64; var cx=cv.getContext('2d'); cx.fillStyle='#197a40'; cx.fillRect(0,0,64,64); var bytes=Uint8Array.from(atob(cv.toDataURL('image/png').split(',')[1]),function(x){return x.charCodeAt(0);}); var file=new File([bytes],'qa-fixture.png',{type:'image/png'}); var dt=new DataTransfer(); dt.items.add(file); var e=document.getElementById('photo'); e.files=dt.files; e.dispatchEvent(new Event('change',{bubbles:true})); return u;",
+          "targets": [],
+          "value": "qaPlant"
+        },
+        {
+          "id": "5ff4b00f-2260-4185-9a12-38bcefdc718b",
+          "comment": "",
+          "command": "click",
+          "target": "css=form[action=\"contribute_process.php\"] button[type=\"submit\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "43ff6250-c8ba-4692-a467-d00d2c00448b",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.account-intro h1",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "548507bd-937d-42e8-8cdc-6d2e9037161c",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Contribution Submitted - WikiPlant",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "03106b0f-35c9-4fe8-80d2-bbb9d6596c27",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=.account-intro h1",
+          "targets": [],
+          "value": "Contribution Submitted."
+        },
+        {
+          "id": "b169e1c7-61e9-43fe-b346-c7dd5e84cfc8",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=.account-intro p",
+          "targets": [],
+          "value": "Thank you for contributing to WikiPlant. Your plant contribution has been saved successfully and is pending review."
+        },
+        {
+          "id": "6db3013e-7724-405f-a1e1-4dfd4925049d",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/index.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "4079ad59-b47d-4d1a-8bce-b19407a4ca13",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var f = document.querySelector('form[action=\"logout.php\"]'); if (f) f.submit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c8af02dc-6d2c-4fa7-817e-021255f22a56",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.auth-buttons .login-btn",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "e229f838-87d2-446f-8824-e8532a1c0e08",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3f11a568-e04f-4f94-ac47-1e5678cbf0c5",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=loginId",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "96de4cb8-4687-4b19-87c2-7befd6228f37",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'Admin';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "925399c0-5a3c-4474-8bc9-6da81c43dd10",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'Admin';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "0a1226c7-ee9c-4392-afd3-277c58202e13",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "33970986-316a-4a9a-86e9-cf78ba726168",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.admin-sidebar",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "f105ed7e-6a94-4a5b-b130-093658b7a1ba",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Admin Dashboard - WikiPlant",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "d4cfdae9-812c-479a-b3a5-92b237a91c57",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/view_contribute.php?contribution_status=pending#contribution-management",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "66038468-64c0-491d-bd38-202287085a26",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "xpath=//section[@id='contribution-management']//tr[td//strong[normalize-space(.)='${qaPlant}']]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "1dfc778f-3087-4dd5-b018-c4c8c6ef2098",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//section[@id='contribution-management']//tr[td//strong[normalize-space(.)='${qaPlant}']]//span[contains(@class,'plant-status-badge')]",
+          "targets": [],
+          "value": "Pending"
+        },
+        {
+          "id": "f24d687f-f3bb-4285-b244-564af91dc7c2",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//section[@id='contribution-management']//tr[td//strong[normalize-space(.)='${qaPlant}']]//button[@name='status' and @value='approved']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "0de68690-43a9-41b6-bb51-a31301978b5f",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.admin-message[role=\"status\"]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "28929202-e1a7-4c43-ab28-b1925030786d",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=.admin-message[role=\"status\"]",
+          "targets": [],
+          "value": "Contribution approved and added to Plant Records successfully."
+        },
+        {
+          "id": "03f1f4ea-b90d-46ad-bee5-68672d1db84f",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/view_contribute.php?contribution_status=approved#contribution-management",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9aefcfa0-d611-4eb3-b06e-2447b7d107b0",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "xpath=//section[@id='contribution-management']//tr[td//strong[normalize-space(.)='${qaPlant}']]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "1b71c550-dbb5-4496-99c5-113417ef8154",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//section[@id='contribution-management']//tr[td//strong[normalize-space(.)='${qaPlant}']]//span[contains(@class,'plant-status-badge')]",
+          "targets": [],
+          "value": "Approved"
+        },
+        {
+          "id": "7ccd74fd-31d0-4b74-8fd8-6b7be95f9111",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/view_contribute.php?search=${qaPlant}#plant-records",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ac906dd1-5020-462c-b3ce-20265e8b57a0",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "xpath=//section[@id='plant-records']//tr[td//strong[normalize-space(.)='${qaPlant}']]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "6f04a133-7bb7-437b-aaa4-0baf367200a8",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//section[@id='plant-records']//tr[td//strong[normalize-space(.)='${qaPlant}']]//strong",
+          "targets": [],
+          "value": "${qaPlant}"
+        }
+      ]
+    },
+    {
+      "id": "6593863b-5fd4-4acf-863a-42c12fb26585",
+      "name": "TC06_Submit_Valid_Comment",
+      "commands": [
+        {
+          "id": "8da9174c-560e-4f5f-a5f5-697ba986b9be",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/index.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "8b064a23-f32b-447f-8b49-6276082798a7",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var f = document.querySelector('form[action=\"logout.php\"]'); if (f) f.submit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b2758c5b-3444-4a09-8a6b-30584cff7dab",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.auth-buttons .login-btn",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "80fa8d7d-3bac-43dd-833d-ecf30cc9f666",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "0e93710f-ae13-4cd4-99d8-452e1439d8e2",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=loginId",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "20be627a-b5bd-421a-8a01-33905ab4a7bf",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'WikiQATest';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "384dec2c-485c-44db-a67d-3b9d9c37b107",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'WikiQA2026';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ef724570-6922-438d-81e5-21a5e09435b4",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "df097aa4-1a43-42ed-b600-fe65dc890813",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=home-title",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "0e9e8de5-dc11-465b-8acd-9dc25b992e33",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/contributor.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "fc8b9c1c-bead-403e-ac97-c755a1125af6",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "xpath=(//details[.//form[.//*[@name=\"comment_text\"]]]/summary)[1]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "14cc7190-04ed-4841-b42c-91e6206de15a",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=(//details[.//form[.//*[@name=\"comment_text\"]]]/summary)[1]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "e1d08f46-a0f6-4c0c-8082-e91147b2c5e1",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=(//form[.//*[@name=\"comment_text\"]]//*[@name=\"comment_text\"])[1]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "7176675d-8027-433d-b208-9266b518c39a",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var el = document.querySelector('textarea[name=\"comment_text\"]'); el.value = 'QA Selenium TC06 valid comment.'; el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true}));",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "1f8db30f-b8a4-4b24-9510-74c99a23e22d",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=(//form[.//*[@name=\"comment_text\"]]//button[@type=\"submit\" and contains(concat(\" \",normalize-space(@class),\" \"),\" comment-submit \")])[1]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "872c7a96-7b3c-4d4a-a1b0-c03878199262",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "xpath=//*[@role=\"status\" and normalize-space(.)=\"Your comment has been submitted and is awaiting administrator approval.\"]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "39621f54-f9b4-4646-b8fa-d32a90ddcacf",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//*[@role=\"status\" and normalize-space(.)=\"Your comment has been submitted and is awaiting administrator approval.\"]",
+          "targets": [],
+          "value": "Your comment has been submitted and is awaiting administrator approval."
+        }
+      ]
+    },
+    {
+      "id": "e490858b-5b7b-42a0-ae26-4e26c081fd1c",
+      "name": "TC08_Required_Form_Validation",
+      "commands": [
+        {
+          "id": "dcbf8c4d-d948-49f6-835b-9186f1a95bae",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/index.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9b29b33d-192e-4034-af30-6da747e117a3",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var f = document.querySelector('form[action=\"logout.php\"]'); if (f) f.submit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ff66c68e-604b-45d1-90ad-541cfc2f8e74",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.auth-buttons .login-btn",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "cb1f6c2f-2cce-42a7-92a2-687a59ebef59",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c9caf6f3-1108-4207-9a59-fd14caaf2d87",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=loginId",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "2e8de54e-d228-44c6-97c4-ad1e35fa7c5a",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'WikiQATest';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "09be52e4-ab2f-4ff8-a2c0-ae5a92919393",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'WikiQA2026';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "6ca87f1d-fd82-41d1-a8c1-f73407ca2f95",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b9ed5bd9-95b7-4dab-8452-aac81033c738",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=home-title",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "aee4fdc1-9bac-4b19-85a3-ba936bee33d5",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/contributor.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "533d9926-b8cf-4b87-bb5d-60d5f62425ca",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "xpath=(//details[.//form[.//*[@name=\"comment_text\"]]]/summary)[1]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "a4f4cd71-5373-408e-a4a5-618a4b5ab957",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=(//details[.//form[.//*[@name=\"comment_text\"]]]/summary)[1]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "f90a68ef-8e78-49b3-92de-9137f3c51100",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=(//form[.//*[@name=\"comment_text\"]]//*[@name=\"comment_text\"])[1]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "7487d3c6-1aca-4aaa-86fc-fb9d34946967",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var e=document.querySelector('form [name=\"comment_text\"]'); e.value=\"\"; window.tc08Blocked=false; e.addEventListener(\"invalid\",function(){window.tc08Blocked=true;});",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b2946f6a-8016-438f-9862-c4e1b38c6a6b",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=(//form[.//*[@name=\"comment_text\"]]//button[@type=\"submit\" and contains(concat(\" \",normalize-space(@class),\" \"),\" comment-submit \")])[1]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "f3c2f9ff-9493-4691-9f57-58724e4f534c",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var e=document.querySelector('form [name=\"comment_text\"]'); return window.tc08Blocked===true && e && e.validity.valueMissing ? \"BLOCKED\" : \"FAILED\";",
+          "targets": [],
+          "value": "validationResult"
+        },
+        {
+          "id": "198dd6fa-930f-44e7-af5e-b617dab05002",
+          "comment": "",
+          "command": "assert",
+          "target": "validationResult",
+          "targets": [],
+          "value": "BLOCKED"
+        }
+      ]
+    },
+    {
+      "id": "2ca2d967-5537-4bd4-8c09-dfeb45c19551",
+      "name": "TC20_Reject_Contribution",
+      "commands": [
+        {
+          "id": "1b3d1fd5-463c-4bfe-b2e7-6c7c5ad583e6",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/index.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "65eba0e0-8414-428b-9f81-665e900e1267",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var f = document.querySelector('form[action=\"logout.php\"]'); if (f) f.submit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9dc5af05-4690-4da9-b971-9af8ba41d876",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.auth-buttons .login-btn",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "3c5d22e1-b3c3-4b83-bbcd-1f3c51b42e7a",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "d477e6b5-037e-4e2c-a457-c8c9ede753ab",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=loginId",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "23e255c1-7a3c-4cec-8047-130230059709",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'WikiQATest';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "a2d39496-2253-4357-b0e2-db6d1d746cc8",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'WikiQA2026';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "a0717625-e226-4d8f-a478-7596020862c5",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b9d46d1b-acd6-49d4-bc20-170bc653179b",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=home-title",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "d730bd26-7587-4da1-ac44-3e577819600a",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "WikiPlant | Home",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "67e89caa-1f71-4a05-9551-f5e48ef5c07a",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/contribute.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "952d502f-44b6-40ff-b3c5-1906cc528477",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=fullname",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "1ed22b3d-b410-438a-b697-b545cfc4406f",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var u = 'QATC20' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); var fields = {fullname:'Selenium Tester',plantname:u,'plant-category':'Species','observation-location':'Kuching, Sarawak',comments:'QA Selenium TC20 '+u}; Object.keys(fields).forEach(function(id){var e=document.getElementById(id); e.value=fields[id]; e.dispatchEvent(new Event(\"input\",{bubbles:true})); e.dispatchEvent(new Event(\"change\",{bubbles:true}));}); document.getElementById('accuracy').checked=true; var cv=document.createElement('canvas'); cv.width=64; cv.height=64; var cx=cv.getContext('2d'); cx.fillStyle='#197a40'; cx.fillRect(0,0,64,64); var bytes=Uint8Array.from(atob(cv.toDataURL('image/png').split(',')[1]),function(x){return x.charCodeAt(0);}); var file=new File([bytes],'qa-fixture.png',{type:'image/png'}); var dt=new DataTransfer(); dt.items.add(file); var e=document.getElementById('photo'); e.files=dt.files; e.dispatchEvent(new Event('change',{bubbles:true})); return u;",
+          "targets": [],
+          "value": "qaPlant"
+        },
+        {
+          "id": "0c8ded48-2a31-4488-8857-188e454bff03",
+          "comment": "",
+          "command": "click",
+          "target": "css=form[action=\"contribute_process.php\"] button[type=\"submit\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "120d1564-7f82-485f-8fd0-0228145628cf",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.account-intro h1",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "a4dffb09-5849-40db-864c-bcc2693fe52a",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Contribution Submitted - WikiPlant",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "12a48809-676f-4736-8744-f463b6749861",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=.account-intro h1",
+          "targets": [],
+          "value": "Contribution Submitted."
+        },
+        {
+          "id": "6d340f02-b7a9-49a3-a796-b1fc00830eae",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=.account-intro p",
+          "targets": [],
+          "value": "Thank you for contributing to WikiPlant. Your plant contribution has been saved successfully and is pending review."
+        },
+        {
+          "id": "dee54a04-a1d6-4382-9d80-3893f0f51cdc",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/index.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "eee224fe-132e-4035-9606-cd5ff6e8f6cf",
+          "comment": "",
+          "command": "executeScript",
+          "target": "var f = document.querySelector('form[action=\"logout.php\"]'); if (f) f.submit();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "064ac078-0bff-439e-90c0-a52df5e14d17",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.auth-buttons .login-btn",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "bed5eb9f-41c8-4bb5-a406-8401fbabf65f",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "7c098c73-9f0b-4fa2-b740-98ed57a46f42",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=loginId",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "2b613619-01ce-4ae3-b1a2-cd133edbc889",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginId').value = 'Admin';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ce02ab3a-8860-4239-81f9-d4e93e5fafe3",
+          "comment": "",
+          "command": "executeScript",
+          "target": "document.getElementById('loginPassword').value = 'Admin';",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "15db221f-1c22-4884-927e-af727099df01",
+          "comment": "",
+          "command": "click",
+          "target": "css=button.btn-submit",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "278bca0e-6476-4943-a4d2-bc3df8963436",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.admin-sidebar",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "6bbd0499-2120-41ab-b596-6de2fa6c1661",
+          "comment": "",
+          "command": "assertTitle",
+          "target": "Admin Dashboard - WikiPlant",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "18808f18-f07c-412e-b5ce-a12364ce61ab",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/view_contribute.php?contribution_status=pending#contribution-management",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "8b0ac77c-3a0b-4c2d-a9b1-43cb92571f50",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "xpath=//section[@id='contribution-management']//tr[td//strong[normalize-space(.)='${qaPlant}']]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "5d23a5a4-e7d9-4760-9df1-e8dd37e7c640",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//section[@id='contribution-management']//tr[td//strong[normalize-space(.)='${qaPlant}']]//span[contains(@class,'plant-status-badge')]",
+          "targets": [],
+          "value": "Pending"
+        },
+        {
+          "id": "4a607d33-d5fd-408b-add3-7ce4bd3fdca9",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//section[@id='contribution-management']//tr[td//strong[normalize-space(.)='${qaPlant}']]//button[@name='status' and @value='rejected']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "bc848f83-1925-43d1-ae2e-ee6ca4501b95",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "css=.admin-message[role=\"status\"]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "219923e6-b0fc-4ecd-a5fd-40f7b637e5c9",
+          "comment": "",
+          "command": "assertText",
+          "target": "css=.admin-message[role=\"status\"]",
+          "targets": [],
+          "value": "Contribution rejected successfully."
+        },
+        {
+          "id": "05578a5f-85e3-4f4e-b802-6178a847babc",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/view_contribute.php?contribution_status=rejected#contribution-management",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "7db8ea4e-1d60-48b3-b7d6-6b804530dea9",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "xpath=//section[@id='contribution-management']//tr[td//strong[normalize-space(.)='${qaPlant}']]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "7ac59c95-640d-4e32-894a-ee5dce478cf1",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//section[@id='contribution-management']//tr[td//strong[normalize-space(.)='${qaPlant}']]//span[contains(@class,'plant-status-badge')]",
+          "targets": [],
+          "value": "Rejected"
+        },
+        {
+          "id": "e0194507-4d3c-40f1-ba98-909feec294b1",
+          "comment": "",
+          "command": "open",
+          "target": "http://localhost/WikiPlant_Group_QA_20261208_01/view_contribute.php?search=${qaPlant}#plant-records",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "149ca05d-b3e9-42be-92de-267cf4ef97bc",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=plant-records",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "0caac67a-f08c-4b43-adf7-a3352ecb5b9a",
+          "comment": "",
+          "command": "executeScript",
+          "target": "return Array.from(document.querySelectorAll('#plant-records tbody tr strong')).some(function(e){return e.textContent.trim()==='${qaPlant}';}) ? 'FOUND' : 'ABSENT';",
+          "targets": [],
+          "value": "qaPlantCheck"
+        },
+        {
+          "id": "065e9176-b7f3-47ee-bd1a-c895770913b7",
+          "comment": "",
+          "command": "assert",
+          "target": "qaPlantCheck",
+          "targets": [],
+          "value": "ABSENT"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "dc435efc-5a3b-4206-879b-e06558e03ba0",
+      "name": "Default Suite",
+      "persistSession": false,
+      "parallel": false,
+      "timeout": 300,
+      "tests": [
+        "0e8ab6c0-f86e-4294-b008-de7ece69cb85",
+        "bde3b919-ad38-4fe6-a7de-7a7ad04ce041",
+        "116d6734-d6df-4667-88c8-b9804208ea64",
+        "23b59589-7d62-46c2-8867-a569156e6c73",
+        "ecb5e9ca-ceef-4e8e-9eaa-e691380edfc8",
+        "488a1f10-5375-42f7-bd66-de2234b23ffd",
+        "d251feff-011e-43ca-939e-d7fb33a65d1a",
+        "693391b1-3280-4861-a0f8-5e3fa609598d",
+        "dfe020e2-6405-4191-9478-bb9f309781a8",
+        "a542f53c-76fa-44f7-b402-ca0114a2a1e0",
+        "5318352c-0707-4390-acdd-74d10bc7f3dc",
+        "81bae3d5-32ca-493e-8794-2d5201c61f5d",
+        "680a11c8-022d-46e2-a5f4-a5fdaa6fee9e",
+        "fb9b3020-5253-498d-8fb1-c0051e39f055",
+        "63f5e765-8d72-459e-bb41-79958851d56f",
+        "e95f06fe-9d63-432c-9d0f-670fe63d5ec0",
+        "6605879f-e9d1-4f22-a1c4-66dabe97d0ff",
+        "6593863b-5fd4-4acf-863a-42c12fb26585",
+        "e490858b-5b7b-42a0-ae26-4e26c081fd1c",
+        "2ca2d967-5537-4bd4-8c09-dfeb45c19551"
+      ]
+    }
+  ],
+  "urls": [
+    "http://localhost/WikiPlant_Group_QA_20261208_01/",
+    "http://localhost/WikiPlant_Group_QA_20261208_01"
+  ],
+  "plugins": []
+}

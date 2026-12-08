@@ -165,7 +165,6 @@ function enhancement_escape($value): string
 
                 <figure class="enhancement-evidence">
                     <video controls preload="metadata"
-                           style="width: 100%; height: auto; border-radius: 8px;"
                            aria-label="Selenium IDE automated UI testing tutorial">
                         <source src="images/enhancements2/selenium-ide-tutorial.mp4"
                                 type="video/mp4">
