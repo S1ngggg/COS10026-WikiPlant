@@ -1,6 +1,6 @@
 <?php
 /**
- * Read-only catalogue helpers shared by Explore and Identify.
+ * Read-only catalogue helpers shared by Explore and Plants Management.
  *
  * All values originate from the plant table.  Presentation pages should use
  * these helpers instead of maintaining a second hard-coded catalogue.

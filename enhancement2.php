@@ -52,8 +52,7 @@ function enhancement_escape($value): string
 
             <p>
                 This page presents the additional PHP and MySQL features
-                implemented in WikiPlant to improve plant information
-                management, searching, identification and reliability.
+                implemented in WikiPlant to improve plant information management, contribution review, testing and reliability.
             </p>
         </div>
     </section>
@@ -67,17 +66,14 @@ function enhancement_escape($value): string
                 In addition to the essential requirements of Assignment 2,
                 WikiPlant includes additional database-driven features.
                 These enhancements extend the website's functionality
-                by allowing administrators to manage plant information,
-                authenticated users to search the plant database,
-                and the team to verify important web pages systematically.
+                by allowing administrators to manage plant information and the team to verify important web pages systematically.
             </p>
 
             <p>
                 <strong>Assessment scope:</strong>
                 WikiPlant presents two group enhancements:
                 Plants Management Module and Web UI Testing
-                using Selenium IDE. Plant Identification is
-                presented separately as an individual enhancement.
+                using Selenium IDE. 
                 Anti-Spam Protection, contribution management and activity logging are additional supporting features.
             </p>
         </div>
@@ -246,94 +242,14 @@ function enhancement_escape($value): string
             </p>
 
             <figure class="enhancement-evidence">
-                <button type="button"
-        class="enhancement-preview-trigger"
-        popovertarget="preview-selenium-results"
-        aria-label="Enlarge Selenium IDE Testing Results">
-    <img src="images/enhancements2/enhancement2-selenium-results.png"
-                         alt="Selenium IDE showing all 20 test cases passing"
-                         loading="lazy">
-</button>
-                <figcaption>Figure 2: Earlier Selenium IDE regression results from 6 December 2026 (historical test evidence).</figcaption>
-            </figure>
-</article>
+                <button type="button" class="enhancement-preview-trigger" popovertarget="preview-selenium-results" aria-label="Enlarge Selenium IDE Testing Results">
+            <img src="images/enhancements2/enhancement2-selenium-results.png" alt="Selenium IDE showing all 20 test cases passing" loading="lazy">
+            </button>
+                            <figcaption>Figure 2: Earlier Selenium IDE regression results from 6 December 2026 (historical test evidence).</figcaption>
+                        </figure>
+            </article>
 
-        <!-- Assessed enhancement 2 -->
-        <article class="enhancement-card">
-
-            <span class="enhancement-number">Individual Enhancement 01</span>
-            <h2>Plant Identification Database Search</h2>
-
-            <p class="enhancement-category">
-                Individual Enhancement - Plant Identification
-            </p>
-
-            <h3>How it goes beyond the specified requirements</h3>
-
-            <p>
-                The essential requirements store and display submitted data. This feature adds a searchable plant reference. Logged-in users and administrators can search the plant table by common name, scientific name, plant name, family or genus and view matching records with photo, scientific name, family, genus, category and observations.
-            </p>
-
-
-            <h3>Implementation</h3>
-
-            <p>
-                The feature is implemented in <code>identify.php</code>.
-                A programmer needs to complete the following steps.
-            </p>
-
-            <p>
-                <strong>Step 1:</strong> Create the <code>plant</code> table
-                and seed it with the website species
-                (<code>wikiplant_db.sql</code>).
-            </p>
-
-            <p>
-                <strong>Step 2:</strong> Load <code>includes/session.php</code>
-                and redirect to <code>login.php</code> unless a user or
-                administrator session exists.
-            </p>
-
-            <p>
-                <strong>Step 3:</strong> Add a GET search form and validate the
-                keyword: it must be text, trimmed, not empty and at most
-                100 characters.
-            </p>
-
-            <p>
-                <strong>Step 4:</strong> Connect with mysqli, wrap the keyword with <code>%</code> for a partial match and run one prepared statement that applies <code>LIKE</code> to
-                scientific name, common name, plant name, family and genus,
-                limited to 30 rows.
-            </p>
-
-            <p>
-                <strong>Step 5:</strong> Bind the result columns, loop through
-                the rows and escape every value with
-                <code>htmlspecialchars</code>. Missing optional details are
-                hidden, existing descriptions are used when comments are empty,
-                and a "No plants found" message is shown when nothing matches.
-            </p>
-
-
-
-            <figure class="enhancement-evidence">
-                <button type="button"
-        class="enhancement-preview-trigger"
-        popovertarget="preview-plant-identification"
-        aria-label="Enlarge Plant Identification">
-    <img src="images/enhancements2/enhancement2-plant-identification.png"
-                         alt="Plant database search result for Rosa canina"
-                         loading="lazy">
-</button>
-                <figcaption>Figure 3: Plant identification search result for Rosa canina, including botanical classification and observations.</figcaption>
-            </figure>
-<p class="enhancement-action">
-                <a href="identify.php">
-                    Open Plant Identification
-                </a>
-            </p>
-
-        </article>
+    
 
         <!-- Supporting protection feature -->
         <article class="enhancement-card">
@@ -480,7 +396,7 @@ function enhancement_escape($value): string
 
             <p>
                 These enhancements improve WikiPlant by providing
-                additional plant management, searching, automated testing,
+                additional plant management, automated testing,
                 identification, contribution management, activity logging and spam protection capabilities. They make the website
                 more useful for administrators and visitors while
                 improving the functionality, accessibility and
