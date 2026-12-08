@@ -13728,3 +13728,215 @@ body.wp-enhancement-page { background: #F3EFE2; color: #2B3323; font-family: 'Wo
 .wp-enhance .wp-conclusion { border-top: 1px solid #C7BC98; padding-top: 24px; }
 @media (max-width: 800px) { .wp-enhance .wp-feature { grid-template-columns: minmax(0, 1fr); padding: 22px; gap: 20px; } .wp-enhance .wp-feature-link { width: 100%; } }
 /* End WikiPlant Enhancement 2 - Scoped Final UI */
+
+
+/* WikiPlant compact enhancement layout V3 */
+
+.wp-enhancement-page .wp-enhance-hero {
+    min-height: 0;
+    height: auto;
+    padding: 40px 20px 30px;
+}
+
+.wp-enhancement-page .wp-enhance-hero h1 {
+    margin: 10px 0;
+}
+
+.wp-enhancement-page .wp-enhance-hero p {
+    margin: 8px auto 0;
+}
+
+.wp-enhancement-page .wp-enhance-content {
+    width: calc(100% - 40px);
+    max-width: 1240px;
+    margin: 24px auto 40px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+.wp-enhancement-page .wp-enhance-content > * {
+    min-width: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.wp-enhancement-page .wp-overview {
+    grid-column: 1 / -1;
+    padding: 20px 24px;
+    min-height: 0;
+    height: auto;
+}
+
+.wp-enhancement-page .wp-feature {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+    align-content: start;
+    gap: 24px;
+    padding: 24px;
+    min-height: 0;
+    height: auto;
+    border-radius: 14px;
+    box-sizing: border-box;
+}
+
+.wp-enhancement-page .wp-feature > div {
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+}
+
+.wp-enhancement-page .wp-feature h2 {
+    margin: 8px 0 16px;
+    line-height: 1.3;
+}
+
+.wp-enhancement-page .wp-feature h3 {
+    margin: 14px 0 8px;
+}
+
+.wp-enhancement-page .wp-feature p {
+    margin: 8px 0 12px;
+    line-height: 1.65;
+}
+
+.wp-enhancement-page .wp-feature ol,
+.wp-enhancement-page .wp-feature ul {
+    margin: 8px 0 14px;
+    padding-left: 22px;
+}
+
+.wp-enhancement-page .wp-feature li {
+    margin-bottom: 6px;
+    line-height: 1.55;
+}
+
+.wp-enhancement-page .wp-feature-media {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+}
+
+.wp-enhancement-page .enhancement-evidence {
+    width: 100%;
+    max-width: 100%;
+    margin: 8px 0;
+    box-sizing: border-box;
+}
+
+.wp-enhancement-page .enhancement-evidence img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 320px;
+    object-fit: contain;
+}
+
+.wp-enhancement-page .enhancement-evidence figcaption {
+    margin: 8px 0 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.wp-enhancement-page .wp-feature-link {
+    margin: 10px 0 0;
+    max-width: 100%;
+    white-space: normal;
+}
+
+.wp-enhancement-page .wp-test-stats {
+    margin: 8px 0;
+    gap: 10px;
+}
+
+.wp-enhancement-page .wp-feature.wp-selenium-feature {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 24px;
+}
+
+.wp-enhancement-page .wp-video-panel,
+.wp-enhancement-page .wp-verification-panel {
+    padding: 18px;
+    background: rgba(85, 105, 69, 0.045);
+    border: 1px solid rgba(85, 105, 69, 0.15);
+    border-radius: 12px;
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.wp-enhancement-page .wp-video-panel h3,
+.wp-enhancement-page .wp-verification-panel h3 {
+    margin-top: 0;
+}
+
+.wp-enhancement-page .wp-video-panel video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    background: #172019;
+    border-radius: 10px;
+}
+
+.wp-enhancement-page .wp-feature.wp-support-feature {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 22px;
+}
+
+.wp-enhancement-page .wp-support-feature
+.enhancement-evidence img {
+    max-height: 280px;
+}
+
+.wp-enhancement-page .wp-conclusion {
+    padding: 22px 24px;
+    background: rgba(85, 105, 69, 0.08);
+    border-radius: 12px;
+}
+
+@media (max-width: 900px) {
+    .wp-enhancement-page .wp-enhance-content {
+        grid-template-columns: minmax(0, 1fr);
+        width: calc(100% - 32px);
+        gap: 16px;
+    }
+
+    .wp-enhancement-page .wp-feature,
+    .wp-enhancement-page .wp-feature.wp-selenium-feature,
+    .wp-enhancement-page .wp-feature.wp-support-feature {
+        grid-column: 1 / -1;
+        grid-template-columns: minmax(0, 1fr);
+        padding: 20px;
+        gap: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .wp-enhancement-page .wp-enhance-hero {
+        padding: 28px 16px 20px;
+    }
+
+    .wp-enhancement-page .wp-enhance-content {
+        width: calc(100% - 24px);
+    }
+
+    .wp-enhancement-page .wp-feature,
+    .wp-enhancement-page .wp-overview {
+        padding: 16px;
+    }
+
+    .wp-enhancement-page .wp-video-panel,
+    .wp-enhancement-page .wp-verification-panel {
+        padding: 12px;
+    }
+}

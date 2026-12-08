@@ -4,7 +4,7 @@ require_once __DIR__ . '/includes/session.php';
 
 $pageTitle = 'Enhancements - WikiPlant';
 $bodyClass = 'enhancement-page wp-enhancement-page';
-$cssVersion = 'enhancement2-final-ui-20261208';
+$cssVersion = 'enhancement2-compact-v3';
 
 function enhancement_escape($value): string
 {
@@ -57,9 +57,8 @@ function enhancement_escape($value): string
             <h2>Overview</h2>
             <p>WikiPlant extends the essential assignment requirements
                through two group enhancements: Plants Management and
-               Web UI Testing. Plant Identification is presented as an
-               individual enhancement. Anti-Spam Protection and
-               Contribution Management are supporting features.</p>
+               Web UI Testing. Anti-Spam Protection and Contribution
+               Management are supporting features.</p>
         </section>
 
         <article class="wp-feature">
@@ -101,12 +100,12 @@ function enhancement_escape($value): string
                          alt="Plant creation form and plant management controls"
                          loading="lazy">
 <span class="wp-view-label">View screenshot</span></button>
-                <figcaption>Figure 1: Plant creation form, existing plant records and CRUD controls (earlier implementation evidence).</figcaption>
+                <figcaption>Figure 1: Historical Plants Management evidence showing plant creation, existing records and CRUD controls. The final form has since been expanded with botanical classification and location fields.</figcaption>
             </figure>
             </div>
         </article>
 
-        <article class="wp-feature">
+        <article class="wp-feature wp-selenium-feature">
             <div>
                 <span class="enhancement-number">Group Enhancement 02</span>
                 <h2>Web UI Testing Tool - Selenium IDE</h2>
@@ -126,13 +125,11 @@ function enhancement_escape($value): string
                     <li>Run the Default Suite and review execution logs.</li>
                 </ol>
 
-                <h3>Video Tutorial</h3>
-                <p>The tutorial demonstrates QA preparation, commands,
-                   locators, assertions and test execution.
-                   The video link has not yet been added.</p>
             </div>
 
             <div class="wp-feature-media">
+
+
                 <h3>Final Testing Results</h3>
 
                 <div class="wp-test-stats">
@@ -157,9 +154,37 @@ function enhancement_escape($value): string
                 <figcaption>Figure 2: Final Selenium IDE regression on 8 December 2026, showing all 20 test cases and the Default Suite passed.</figcaption>
             </figure>
 
-                <h3>Supplementary Verification</h3>
+
+            </div>
+        <div class="wp-video-panel">
+<h3>Selenium IDE Video Tutorial</h3>
+
+                <p>This tutorial demonstrates how to record test cases,
+                   add assertions, execute automated browser tests and
+                   review regression testing results using WikiPlant.</p>
+
+                <figure class="enhancement-evidence">
+                    <video controls preload="metadata"
+                           style="width: 100%; height: auto; border-radius: 8px;"
+                           aria-label="Selenium IDE automated UI testing tutorial">
+                        <source src="images/enhancements2/selenium-ide-tutorial.mp4"
+                                type="video/mp4">
+                        Your browser does not support video playback.
+                    </video>
+                    <figcaption>Selenium IDE Tutorial: Recording, assertions,
+                        automated execution and regression testing.</figcaption>
+                </figure>
+
+                <a class="wp-feature-link"
+                   href="images/enhancements2/selenium-ide-tutorial.mp4"
+                   target="_blank" rel="noopener">
+                    Open Full Tutorial Video
+                </a>
+</div>
+<div class="wp-verification-panel">
+<h3>Supplementary Verification</h3>
                 <ul>
-                    <li>PHP and INC syntax: 52/52 passed.</li>
+                    <li>PHP and INC syntax: 51/51 passed.</li>
                     <li>Database installation: 13 tables and 11 foreign keys.</li>
                     <li>Database integrity: 6/6 passed.</li>
                     <li>PHP initialization checks: passed.</li>
@@ -173,54 +198,10 @@ function enhancement_escape($value): string
 
                 <p>The results cover selected scenarios and do not
                    establish exhaustive security or browser compatibility.</p>
-            </div>
-        </article>
+</div>
+</article>
 
-        <article class="wp-feature">
-            <div>
-                <span class="enhancement-number">Individual Enhancement 01</span>
-                <h2>Plant Identification Database Search</h2>
-
-                <h3>How it goes beyond the specified requirements</h3>
-                <p>Authenticated users can search stored plant records by
-                   common name, scientific name, plant name, family or genus
-                   and view matching botanical information.</p>
-
-                <h3>Implementation</h3>
-                <ol>
-                    <li>Create and populate the MySQL <code>plant</code> table.</li>
-                    <li>Require authentication through the session system.</li>
-                    <li>Create a GET search form in <code>identify.php</code>.</li>
-                    <li>Validate search terms with a 100-character limit.</li>
-                    <li>Use <code>explorer_catalog_search()</code> in
-                        <code>includes/explorer_catalog.inc</code>.</li>
-                    <li>Use prepared LIKE queries with escaped wildcard
-                        characters and a default limit of 30 records.</li>
-                    <li>Display matching records with escaped output and
-                        appropriate empty-result messages.</li>
-                </ol>
-
-                <a class="wp-feature-link" href="identify.php">
-                    Open Plant Identification
-                </a>
-            </div>
-
-            <div class="wp-feature-media">
-                <figure class="enhancement-evidence">
-                <button type="button"
-        class="enhancement-preview-trigger"
-        popovertarget="preview-plant-identification"
-        aria-label="Enlarge Plant Identification">
-    <img src="images/enhancements2/enhancement2-plant-identification.png"
-                         alt="Plant database search result for Rosa canina"
-                         loading="lazy">
-<span class="wp-view-label">View screenshot</span></button>
-                <figcaption>Figure 3: Plant identification search result for Rosa canina, including botanical classification and observations.</figcaption>
-            </figure>
-            </div>
-        </article>
-
-        <article class="wp-feature">
+        <article class="wp-feature wp-support-feature">
             <div>
                 <span class="enhancement-number">Supporting Feature</span>
                 <h2>Anti-Spam Protection</h2>
@@ -268,12 +249,12 @@ function enhancement_escape($value): string
                          alt="Temporary website restriction with a 10-minute notice"
                          loading="lazy">
                 <span class="wp-view-label">View screenshot</span></button>
-                <figcaption>Figure 4: Temporary website restriction following repeated valid enquiry submissions, showing the 10-minute restriction notice.</figcaption>
+                <figcaption>Figure 3: Temporary website restriction following repeated valid enquiry submissions, showing the 10-minute HTTP 429 restriction notice.</figcaption>
             </figure>
             </div>
         </article>
 
-        <article class="wp-feature">
+        <article class="wp-feature wp-support-feature">
             <div>
                 <span class="enhancement-number">Supporting Feature</span>
                 <h2>Plant Contribution Management</h2>
@@ -315,7 +296,7 @@ function enhancement_escape($value): string
                          alt="Contribution records and administrator review controls"
                          loading="lazy">
 <span class="wp-view-label">View screenshot</span></button>
-                <figcaption>Figure 5: Contribution management interface showing submitted records, review statuses and filtering controls (earlier implementation evidence).</figcaption>
+                <figcaption>Figure 4: Historical Contribution Management evidence showing submitted records, review statuses and filtering controls. The final interface additionally supports removed-record status and public-visibility controls.</figcaption>
             </figure>
             </div>
         </article>
@@ -323,8 +304,8 @@ function enhancement_escape($value): string
         <section class="wp-overview wp-conclusion">
             <h2>Conclusion</h2>
             <p>These enhancements extend WikiPlant with database
-               management, authenticated plant search, contribution review,
-               automated regression testing and anti-spam protection.
+               management, contribution review, automated regression
+               testing and anti-spam protection.
                The observed test results support the functionality of
                the tested workflows.</p>
         </section>
@@ -397,28 +378,6 @@ function enhancement_escape($value): string
 
     <img src="images/enhancements2/enhancement2-selenium-results.png"
          alt="Selenium IDE showing 20 passed test cases and a successful Default Suite">
-</div>
-
-<div id="preview-plant-identification"
-     class="enhancement-preview"
-     popover="auto"
-     role="dialog"
-     aria-label="Plant Identification">
-
-    <div class="enhancement-preview-header">
-        <strong>Plant Identification</strong>
-
-        <button type="button"
-                class="enhancement-preview-close"
-                popovertarget="preview-plant-identification"
-                popovertargetaction="hide"
-                aria-label="Close image preview">
-            &#215;
-        </button>
-    </div>
-
-    <img src="images/enhancements2/enhancement2-plant-identification.png"
-         alt="Plant database search result for Rosa canina">
 </div>
 
 <div id="preview-contribution-management"
