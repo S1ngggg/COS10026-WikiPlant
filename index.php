@@ -138,7 +138,7 @@ require_once __DIR__ . '/includes/session.php'; ?>
                 <p class="home-eyebrow">Behind the project</p>
                 <p>Get to know the people growing WikiPlant through this video!</p>
             </div>
-            <a class="home-text-link" href="https://youtu.be/2st_r7BqXh4?si=a2CA2bM9iO3gzzOl" target="_blank"
+            <a class="home-text-link" href="https://www.youtube.com/watch?v=kumB-j_r-pc" target="_blank"
                 rel="noopener noreferrer">View
                 team demonstration </a>
         </aside>
