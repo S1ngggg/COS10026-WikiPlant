@@ -67,12 +67,12 @@ function explorer_escape($value): string
 
             <p>
                 Explore <?= $catalogCounts['plants'] ?> plant record<?= $catalogCounts['plants'] === 1 ? '' : 's' ?> in the live WikiPlant collection by family, genus or species.
-                Use Identify to search the same plant database.
+                View the plant identification demonstration.
             </p>
 
             <p class="fam-common">
                 <a href="identify.php" class="cta-btn">
-                    Verify your plant
+                    View Identification Demo
                 </a>
             </p>
 

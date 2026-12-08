@@ -18,6 +18,8 @@ $cssVersion = "group-identify-20261208";
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="WikiPlant Project Team">
+    <meta name="keywords" content="WikiPlant, plants, biodiversity, identification">
     <meta name="description" content="Explore a static plant identification demonstration and sample Dog Rose characteristics.">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="css/style.css?v=<?= urlencode($cssVersion) ?>">
