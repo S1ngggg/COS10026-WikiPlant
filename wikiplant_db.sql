@@ -169,7 +169,7 @@ CREATE TABLE IF NOT EXISTS `plant` (
         ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- Initialize the 16 built-in website species once for Plant Identification
+-- Initialize the 16 built-in website species once for the Explorer pages and Plants Management
 -- Shared seed history prevents deleted plants from returning on re-import.
 START TRANSACTION;
 

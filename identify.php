@@ -1,12 +1,7 @@
 <?php
 /** Displays the static plant identification demonstration. */
 require_once __DIR__ . '/includes/session.php';
-requireActiveMemberSession();
-
-if (empty($_SESSION['user_id']) && empty($_SESSION['admin_id'])) {
-    header('Location: login.php');
-    exit;
-}
+// requireActiveMemberSession();
 
 $pageTitle = "Identify - WikiPlant";
 $bodyClass = "identify-page";
@@ -17,6 +12,8 @@ $cssVersion = "group-identify-20261208";
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="author" content="WikiPlant Project Team">
+    <meta name="keywords" content="WikiPlant, plants, search">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="WikiPlant Project Team">
     <meta name="keywords" content="WikiPlant, plants, biodiversity, identification">
