@@ -1,7 +1,7 @@
 <?php
 /** Displays the static plant identification demonstration. */
 require_once __DIR__ . '/includes/session.php';
-requireActiveMemberSession();
+// requireActiveMemberSession();
 
 $pageTitle = "Identify - WikiPlant";
 $bodyClass = "identify-page";
