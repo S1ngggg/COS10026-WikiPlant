@@ -176,50 +176,7 @@ function enhancement_escape($value): string
             </div>
         </article>
 
-        <article class="wp-feature">
-            <div>
-                <span class="enhancement-number">Individual Enhancement 01</span>
-                <h2>Plant Identification Database Search</h2>
-
-                <h3>How it goes beyond the specified requirements</h3>
-                <p>Authenticated users can search stored plant records by
-                   common name, scientific name, plant name, family or genus
-                   and view matching botanical information.</p>
-
-                <h3>Implementation</h3>
-                <ol>
-                    <li>Create and populate the MySQL <code>plant</code> table.</li>
-                    <li>Require authentication through the session system.</li>
-                    <li>Create a GET search form in <code>identify.php</code>.</li>
-                    <li>Validate search terms with a 100-character limit.</li>
-                    <li>Use <code>explorer_catalog_search()</code> in
-                        <code>includes/explorer_catalog.inc</code>.</li>
-                    <li>Use prepared LIKE queries with escaped wildcard
-                        characters and a default limit of 30 records.</li>
-                    <li>Display matching records with escaped output and
-                        appropriate empty-result messages.</li>
-                </ol>
-
-                <a class="wp-feature-link" href="identify.php">
-                    Open Plant Identification
-                </a>
-            </div>
-
-            <div class="wp-feature-media">
-                <figure class="enhancement-evidence">
-                <button type="button"
-        class="enhancement-preview-trigger"
-        popovertarget="preview-plant-identification"
-        aria-label="Enlarge Plant Identification">
-    <img src="images/enhancements2/enhancement2-plant-identification.png"
-                         alt="Plant database search result for Rosa canina"
-                         loading="lazy">
-<span class="wp-view-label">View screenshot</span></button>
-                <figcaption>Figure 3: Plant identification search result for Rosa canina, including botanical classification and observations.</figcaption>
-            </figure>
-            </div>
-        </article>
-
+    
         <article class="wp-feature">
             <div>
                 <span class="enhancement-number">Supporting Feature</span>
