@@ -13699,32 +13699,217 @@ body.admin-dashboard-page .dashboard-recent-grid {
 /* END COMPACT ADMIN DASHBOARD */
 
 /* WikiPlant Enhancement 2 - Scoped Final UI */
-body.wp-enhancement-page { background: #F3EFE2; color: #2B3323; font-family: 'Work Sans', sans-serif; }
-#main-content.wp-enhance { background: #F3EFE2; color: #2B3323; }
-.wp-enhance .wp-enhance-hero { text-align: center; padding: 56px 24px 36px; border-bottom: 1px solid #DAD0AE; }
-.wp-enhance h1 { font-family: 'Fraunces', Georgia, serif; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.2; margin: 12px 0; }
-.wp-enhance .wp-enhance-hero p { max-width: 700px; margin: 0 auto; line-height: 1.75; }
-.wp-enhance .wp-enhance-content { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 32px 0 56px; display: grid; gap: 24px; }
-.wp-enhance .wp-overview { padding: 12px 4px; }
-.wp-enhance .wp-feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 32px; padding: 30px; background: #F8F5EA; border: 1px solid #C7BC98; border-radius: 12px; box-shadow: 0 3px 10px rgba(43, 51, 35, .05); }
-.wp-enhance .wp-feature > div { min-width: 0; }
-.wp-enhance h2 { font-family: 'Fraunces', Georgia, serif; font-size: clamp(1.4rem, 2.2vw, 1.8rem); line-height: 1.3; margin: 8px 0 18px; }
-.wp-enhance h3 { font-size: 1rem; color: #4E6144; margin: 24px 0 10px; line-height: 1.5; }
-.wp-enhance p, .wp-enhance li { font-size: .95rem; line-height: 1.75; color: #56604A; overflow-wrap: anywhere; }
-.wp-enhance p { margin: 0 0 16px; }
-.wp-enhance ul, .wp-enhance ol { padding-left: 22px; margin: 8px 0 20px; }
-.wp-enhance li { margin-bottom: 7px; }
-.wp-enhance code { background: #EAE2CB; border-radius: 4px; padding: 2px 5px; font-size: .85em; overflow-wrap: anywhere; }
-#main-content.wp-enhance .wp-feature-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 12px; padding: 12px 20px; background: #4E6144; border: 1px solid #4E6144; color: #FFF; border-radius: 8px; font-size: .9rem; font-weight: 600; text-decoration: none; text-align: center; }
-#main-content.wp-enhance .wp-feature-link:hover { background: #35452E; color: #FFF; }
-#main-content.wp-enhance figure.enhancement-evidence { margin: 12px 0 20px !important; }
-#main-content.wp-enhance .enhancement-preview-trigger { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 1px solid #C7BC98; background: #F3EFE2; border-radius: 10px; box-shadow: none; cursor: zoom-in; }
-#main-content.wp-enhance figure.enhancement-evidence img { max-width: 100% !important; max-height: 380px !important; height: auto !important; width: auto !important; object-fit: contain; }
-.wp-enhance .wp-view-label { display: block; padding: 8px 16px; border-radius: 6px; background: #4E6144; color: #FFF; font-size: .85rem; font-weight: 600; }
-.wp-enhance .wp-test-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0 20px; }
-.wp-enhance .wp-test-stats > div { padding: 14px 6px; text-align: center; border: 1px solid #CBD7C5; background: #E5EEE2; border-radius: 8px; color: #35452E; }
-.wp-enhance .wp-test-stats strong { display: block; font-size: 1.9rem; }
-.wp-enhance .wp-test-stats span { display: block; font-size: .78rem; }
-.wp-enhance .wp-conclusion { border-top: 1px solid #C7BC98; padding-top: 24px; }
-@media (max-width: 800px) { .wp-enhance .wp-feature { grid-template-columns: minmax(0, 1fr); padding: 22px; gap: 20px; } .wp-enhance .wp-feature-link { width: 100%; } }
+
+body.wp-enhancement-page {
+    background: #F3EFE2;
+    color: #2B3323;
+    font-family: 'Work Sans', sans-serif;
+}
+
+#main-content.wp-enhance {
+    background: #F3EFE2;
+    color: #2B3323;
+}
+
+/* Hero */
+.wp-enhance .wp-enhance-hero {
+    text-align: center;
+    padding: 56px 24px 36px;
+    border-bottom: 1px solid #DAD0AE;
+}
+
+.wp-enhance h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.2;
+    margin: 12px 0;
+}
+
+.wp-enhance .wp-enhance-hero p {
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.75;
+}
+
+/* Content layout */
+.wp-enhance .wp-enhance-content {
+    width: min(1120px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 32px 0 56px;
+    display: grid;
+    gap: 24px;
+}
+
+.wp-enhance .wp-overview {
+    padding: 12px 4px;
+}
+
+/* Feature cards */
+.wp-enhance .wp-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 32px;
+    padding: 30px;
+    background: #F8F5EA;
+    border: 1px solid #C7BC98;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(43, 51, 35, 0.05);
+}
+
+.wp-enhance .wp-feature>div {
+    min-width: 0;
+}
+
+/* Typography */
+.wp-enhance h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+    line-height: 1.3;
+    margin: 8px 0 18px;
+}
+
+.wp-enhance h3 {
+    font-size: 1rem;
+    color: #4E6144;
+    margin: 24px 0 10px;
+    line-height: 1.5;
+}
+
+.wp-enhance p,
+.wp-enhance li {
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: #56604A;
+    overflow-wrap: anywhere;
+}
+
+.wp-enhance p {
+    margin: 0 0 16px;
+}
+
+.wp-enhance ul,
+.wp-enhance ol {
+    padding-left: 22px;
+    margin: 8px 0 20px;
+}
+
+.wp-enhance li {
+    margin-bottom: 7px;
+}
+
+.wp-enhance code {
+    background: #EAE2CB;
+    border-radius: 4px;
+    padding: 2px 5px;
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+}
+
+/* Feature link button */
+#main-content.wp-enhance .wp-feature-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 12px 20px;
+    background: #4E6144;
+    border: 1px solid #4E6144;
+    color: #FFF;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+}
+
+#main-content.wp-enhance .wp-feature-link:hover {
+    background: #35452E;
+    color: #FFF;
+}
+
+/* Screenshots */
+#main-content.wp-enhance figure.enhancement-evidence {
+    margin: 12px 0 20px !important;
+}
+
+#main-content.wp-enhance .enhancement-preview-trigger {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #C7BC98;
+    background: #F3EFE2;
+    border-radius: 10px;
+    box-shadow: none;
+    cursor: zoom-in;
+}
+
+#main-content.wp-enhance figure.enhancement-evidence img {
+    max-width: 100% !important;
+    max-height: 380px !important;
+    height: auto !important;
+    width: auto !important;
+    object-fit: contain;
+}
+
+.wp-enhance .wp-view-label {
+    display: block;
+    padding: 8px 16px;
+    border-radius: 6px;
+    background: #4E6144;
+    color: #FFF;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Test result stats */
+.wp-enhance .wp-test-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0 20px;
+}
+
+.wp-enhance .wp-test-stats>div {
+    padding: 14px 6px;
+    text-align: center;
+    border: 1px solid #CBD7C5;
+    background: #E5EEE2;
+    border-radius: 8px;
+    color: #35452E;
+}
+
+.wp-enhance .wp-test-stats strong {
+    display: block;
+    font-size: 1.9rem;
+}
+
+.wp-enhance .wp-test-stats span {
+    display: block;
+    font-size: 0.78rem;
+}
+
+/* Conclusion */
+.wp-enhance .wp-conclusion {
+    border-top: 1px solid #C7BC98;
+    padding-top: 24px;
+}
+
+/* Mobile */
+@media (max-width: 800px) {
+    .wp-enhance .wp-feature {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 22px;
+        gap: 20px;
+    }
+
+    .wp-enhance .wp-feature-link {
+        width: 100%;
+    }
+}
+
 /* End WikiPlant Enhancement 2 - Scoped Final UI */
